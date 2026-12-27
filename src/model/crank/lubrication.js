@@ -1,0 +1,65 @@
+import { cylinderCenters, mainBearings } from '../dimensions.js';
+
+// 11_9078. Oil spray nozzles, crankcase solenoid and slotted windage tray.
+export function lubrication({ part, m, box, cyl, ring, pipe, socket, screw, bolt }) {
+  const jets = part('oilJets'),
+    baffle = part('oilBaffle');
+  for (const x of cylinderCenters) {
+    cyl(jets, m.brass, x - 23, 75, -41, 6, 12, 'y', 16);
+    cyl(jets, m.steel, x - 23, 71, -41, 7, 5, 'y', 6);
+    pipe(
+      jets,
+      m.brass,
+      [
+        [x - 23, 73, -41],
+        [x - 24, 72, -36],
+        [x - 24, 72, -27],
+        [x - 22, 75, -23],
+        [x - 19, 80, -21],
+      ],
+      2.25,
+    );
+    const tip = ring(jets, m.brass, x - 19, 80, -21, 2.9, 1.3, 4, 'y', 12);
+    tip.rotation.z = -0.52;
+    // Arched transverse ribs and open drain slots between adjacent bays.
+    for (const dx of [-28, 0, 28]) {
+      for (let j = -3; j <= 3; j++) {
+        const a = j * 0.215;
+        const rib = box(
+          baffle,
+          m.steel,
+          x + dx,
+          -17 - 61 * Math.cos(a),
+          61 * Math.sin(a),
+          20,
+          2.1,
+          13.4,
+          0.7,
+        );
+        rib.rotation.x = -a;
+      }
+    }
+    for (const side of [-1, 1]) box(baffle, m.steel, x, -65, side * 41, 91, 3, 9, 1);
+  }
+  for (const x of mainBearings)
+    for (const side of [-1, 1]) {
+      box(baffle, m.steel, x, -65, side * 48, 12, 3, 16, 1);
+      ring(baffle, m.light, x, -65, side * 54, 7, 4.2, 4, 'y', 18);
+      screw(part('baffleBolts'), [x, -67, side * 54], [0, -1, 0], 8, 35);
+    }
+  const valve = part('oilValve');
+  cyl(valve, m.steel, 111, 89, 78, 9, 36, 'z');
+  for (const z of [72, 82]) ring(valve, m.rubber, 111, 89, z, 9.5, 8, 2, 'z', 18);
+  box(valve, m.steel, 111, 89, 94, 46, 15, 5, 3);
+  for (const x of [94, 128]) screw(valve, [x, 89, 96.5], [0, 0, 1], 6, 18);
+  cyl(valve, m.black, 111, 89, 103, 10.5, 16, 'z');
+  box(valve, m.dark, 111, 89, 115, 17, 13, 12, 3);
+  socket('oilValve', valve, 111, 89, 121);
+  const covers = part('endCovers');
+  for (const z of [-88, 93]) {
+    ring(covers, m.rubber, -193, 31, z, 18, 14, 2, 'x', 24);
+    cyl(covers, m.steel, -196, 31, z, 21, 5, 'x');
+    ring(covers, m.light, -199, 31, z, 17, 13, 3, 'x');
+    bolt(covers, -200, 31, z, 'x', 7, -1);
+  }
+}

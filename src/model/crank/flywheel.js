@@ -1,16 +1,46 @@
-export function flywheel({ T, part, m, box, cyl, ring, bolt, pi, group, cheek, gear }) {
-  // Twin mass flywheel: starter ring, splined hub and six damper sectors.
-  const wheel = part('flywheel');
+export function flywheel({ T, part, m, box, cyl, ring, screw, pi, group, cheek, gear, shaft }) {
+  const wheel = part('dualMass');
+  const bolts = part('flywheelScrews'),
+    pin = part('locatingPin');
+  // 11_9053 and 11_9083 show the same dowel. Both mating faces share
+  // a drilling pattern. Only the fastener dimensions are catalog sizes.
+  const seats = Array.from({ length: 8 }, (_, i) => [
+    36 * Math.cos((i * pi) / 4),
+    36 * Math.sin((i * pi) / 4),
+  ]);
+  function flange(parent, material, x, depth, r, bore, holeRadius, withPin) {
+    const plate = new T.Shape();
+    plate.absarc(0, 0, r, 0, 2 * pi, false);
+    function drill(y, z, radius) {
+      const cut = new T.Path();
+      cut.absarc(-z, y, radius, 0, 2 * pi, true);
+      plate.holes.push(cut);
+    }
+    drill(0, 0, bore);
+    for (const [y, z] of seats) drill(y, z, holeRadius);
+    if (withPin) drill(15, 39, 4.12);
+    cheek(parent, material, plate, x, depth, 0);
+  }
+  flange(shaft, m.al, 245.2, 10.4, 48, 24, 6.1, true);
+  flange(wheel, m.steel, 260, 16, 135, 18, 6.3, true);
+  flange(wheel, m.dark, 278, 20, 73, 16, 11.3, false);
+  flange(wheel, m.al, 294, 12, 69, 16, 11.3, false);
+  cyl(pin, m.chrome, 252, 15, 39, 4, 14, 'x', 24);
+  for (const [y, z] of seats) {
+    screw(bolts, [268, y, z], [1, 0, 0], 12, 26, 1.5);
+    ring(wheel, m.steel, 300.5, y, z, 12.5, 11.3, 1, 'x', 28);
+  }
   gear(group(wheel, 258, 0, 0), 145, 132, 11, 130);
   for (const [x, r, ri, d, mat] of [
-    [266, 135, 17, 27, m.steel],
+    [274, 135, 70, 12, m.steel],
     [281, 141, 125, 32, m.iron],
     [301, 139, 133, 29, m.steel],
     [287, 128, 73, 14, m.dark],
     [293, 86, 75, 18, m.steel],
-    [287, 71, 16, 16, m.al],
-    [297, 62, 15, 8, m.steel],
-    [302, 27, 15, 7, m.dark],
+    [297, 72, 67, 8, m.steel],
+    [302, 23, 15, 7, m.dark],
+    [301, 65, 60, 2, m.light],
+    [305, 83, 80, 5, m.chrome],
     [310, 138, 133, 19, m.al],
   ]) {
     ring(wheel, mat, x, 0, 0, r, ri, d, 'x', 72);
@@ -21,10 +51,8 @@ export function flywheel({ T, part, m, box, cyl, ring, bolt, pi, group, cheek, g
   }
   for (let i = 0; i < 8; i++) {
     const w = group(wheel, 0, 0, 0, (i * pi) / 4);
-    cyl(w, m.dark, 301, 36, 0, 12, 1, 'x');
-    ring(w, m.chrome, 301.7, 36, 0, 12, 10, 1.3, 'x', 24);
-    bolt(w, 304, 36, 0, 'x', 8);
-    cyl(w, m.dark, 301, 51, 18, 3.8, 1, 'x', 12);
+    cyl(w, m.dark, 300.4, 51, 18, 3.8, 1, 'x', 12);
+    ring(w, m.steel, 301, 51, 18, 4.8, 3.8, 1, 'x', 12);
   }
   for (let i = 0; i < 6; i++) {
     const w = group(wheel, 0, 0, 0, (i * pi) / 3);

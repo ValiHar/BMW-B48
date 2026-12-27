@@ -37,13 +37,20 @@ export function electrics(api) {
   injectionCables(wiring);
   gearboxCable(wiring);
   powerCables(wiring);
+  // Open carrier with a snap-on lid around the upper sensor branch.
   const duct = part('duct');
-  for (const z of [40, 109]) {
-    api.box(duct, m.black, -220, 378, z, 30, 30, 8, 2);
-    api.bolt(duct, -220, 394, z, 'y', 4.4);
+  api.box(duct, m.rubber, -220, 363, 74, 26, 4, 85, 1);
+  for (const s of [-1, 1]) {
+    api.box(duct, m.black, -220 + s * 12, 375, 74, 3, 22, 85, 1);
+    for (const z of [55, 91]) api.box(duct, m.dark, -220 + s * 14, 384, z, 4, 10, 9, 1);
   }
-  api.box(duct, m.rubber, -220, 374, 74, 25, 24, 85, 5);
-  api.box(duct, m.black, -220, 386, 74, 28, 9, 86, 3);
+  for (const z of [45, 104]) {
+    api.box(duct, m.black, -204, 376, z, 8, 10, 12, 1);
+    api.ring(duct, m.black, -196, 376, z, 9, 3.3, 12, 'y', 18);
+    api.ring(duct, m.steel, -196, 382, z, 6, 3.2, 1, 'y', 18);
+    api.screw(part('ductScrews'), [-196, 382.5, z], [0, 1, 0], 6, 20);
+  }
+  api.box(duct, m.black, -220, 388, 74, 28, 4, 86, 2);
   for (const z of [54, 68, 82, 96]) api.box(duct, m.dark, -220, 391, z, 22, 2, 4, 1);
   api.checkConnections();
 }

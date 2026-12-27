@@ -1,6 +1,8 @@
 import { cylinderCenters } from '../dimensions.js';
 import { intake } from './intake.js';
+import { evaporation } from './evaporation.js';
 import { injection } from './injection.js';
+import { exhaust } from './exhaust.js';
 import { turbo } from './turbo.js';
 import { chargeAir } from './chargeAir.js';
 import { airbox } from './airbox.js';
@@ -44,8 +46,10 @@ export function buildInduction(api) {
   }
   const tools = { ...api, tau, sin, cos, X, Y, Z, K, sub, shaft, bead, hex, plug };
   intake(tools);
+  evaporation(tools);
   injection(tools);
   turbo(tools);
+  exhaust(tools);
   chargeAir(tools);
   airbox(tools);
 }

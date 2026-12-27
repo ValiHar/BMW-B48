@@ -1,8 +1,10 @@
-export const aboutPanel =
-  '<p>Vierzylinder-Turbobenziner im BMW X1 xDrive23i (U11).</p><dl><dt>Hubraum</dt><dd>1.998 cm³</dd><dt>Bohrung × Hub</dt><dd>82 × 94,6 mm</dd><dt>Verbrennungsmotor</dt><dd>204 PS</dd><dt>Mit 48-V-System</dt><dd>218 PS</dd></dl><p>Zum Drehen ziehen, zum Zoomen Mausrad oder zwei Finger verwenden. Über „Baugruppen“ lässt sich ein ganzes System oder ein einzelnes Teil auswählen.</p><div class="refs"><a href="https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3" target="_blank" rel="noopener noreferrer">BMW-Pressemappe zum X1 ↗</a><a href="https://www.realoem.com/bmw/enUS/partgrp?id=61EE-EUR---U11-BMW-X1+23iX" target="_blank" rel="noopener noreferrer">Teilekatalog U11 · 61EE ↗</a></div><p class="small">Eigenständiges 3D-Lernmodell nach BMW-Daten und Teilezeichnungen. Die Katalogvariante 61EE dient als Referenz. Baujahr und Ausstattung können Details verändern. Konturen, Innenkanäle, Schlauchwege und Abstände sind angenähert. Die Farben der Kabelstränge folgen der Teilezeichnung. Ihre Verlegung, die Steckerbelegung und einzelne Kleinteile sind schematisch. Das Getriebe mit dem 48-V-Elektromotor ist ausgelassen. Die Bewegung erklärt die Anordnung. Sie ist keine Montageanleitung.</p>';
 import { assemblies, catalog, families, breakdowns, members, parentOf } from '../catalog/index.js';
 import { references } from '../catalog/references.js';
+import { partRows } from '../catalog/lookup.js';
+import { partsList } from './catalogPanel.js';
+export { resultRows } from './catalogPanel.js';
 import { icon } from './ui.js';
+const motionButton = `<button id="motion">${icon('drive', 18)} Kurbeltrieb bewegen</button>`;
 
 function externalLink(href, label) {
   return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
@@ -18,7 +20,8 @@ function componentList(id, attribute) {
 }
 export function partPanel(id, alone) {
   const part = catalog[id];
-  const refs = references(part.plates, part.callout)
+  const plates = [...new Set([...part.plates, ...partRows(id).map((row) => row.plate)])];
+  const refs = references(plates, part.callout)
     .map(
       ({ code, position, realOEM, drawing }) =>
         `<div>${externalLink(realOEM, code + (position ? ' · Pos. ' + position : ''))}
@@ -31,10 +34,11 @@ export function partPanel(id, alone) {
   <div class="fact">${icon('cube', 17)}${fact}</div>
   <div class="actions">
     ${drill ? `<button id="explode" class="main">${icon('cube', 17)} ${members[id].length} Einzelteile aufklappen</button>` : ''}
+    ${['pistons', 'crank', 'caps'].includes(parentOf[id] ?? id) ? motionButton : ''}
     <button id="solo" class="${drill ? '' : 'main'}">${alone ? 'Zur Übersicht' : 'Einzeln ansehen'}</button>
     <button id="all">Baugruppen</button>
   </div>
-  ${drill ? `<div class="components">${componentList(id, 'data-component')}</div>` : ''}
+  ${drill ? `<div class="components">${componentList(id, 'data-component')}</div>` : partsList(id)}
   <div class="refs">Teilekatalog · RealOEM und BMW Sklep${refs}</div>`;
 }
 
@@ -55,6 +59,35 @@ export function menuPanel(assembly) {
       .join('');
     return `<section><div class="section"><h3>${name}</h3><button data-show="${i}">Ansehen</button></div><div class="parts">${rows}</div></section>`;
   });
-  return `<button id="showall">Gesamter Motor · ${Object.keys(assemblies).length} Gruppen</button>
-    ${selected}<p class="small">Mit dem Würfel öffnest du die Einzelteile einer Baugruppe.</p>${sections.join('')}`;
+  return `<input id="partSearch" type="search" aria-label="Name, Tafel oder Teilenummer" placeholder="Name, Tafel oder Teilenummer" autocomplete="off">
+    <div id="results" aria-live="polite" hidden></div>
+    <div id="groups"><button id="showall">Gesamter Motor · ${Object.keys(assemblies).length} Gruppen</button>
+    ${motionButton}${selected}<p class="small">Mit dem Würfel öffnest du die Einzelteile einer Baugruppe.</p>${sections.join('')}</div>`;
 }
+
+export const aboutPanel = `
+<p>BMW X1 xDrive23i · U11 · Europa. Der aufgeladene Reihenvierzylinder arbeitet mit variablem Ventilhub, verstellbaren Nockenwellen und zwei Einspritzsystemen.</p>
+<dl>
+  <dt>Hubraum</dt><dd>1.998 cm³</dd>
+  <dt>Bohrung × Hub</dt><dd>82 × 94,6 mm</dd>
+  <dt>Pleuellänge</dt><dd>148,2 mm</dd>
+  <dt>Verdichtung</dt><dd>11,1 : 1</dd>
+  <dt>Ventile</dt><dd>4 je Zylinder</dd>
+  <dt>Benzinmotor</dt><dd>150 kW · 204 PS<br>5.000–6.500 min⁻¹</dd>
+  <dt>Drehmoment</dt><dd>320 Nm<br>1.500–4.000 min⁻¹</dd>
+  <dt>E-Motor · 48 V</dt><dd>14 kW · 55 Nm</dd>
+  <dt>Systemleistung</dt><dd>160 kW · 218 PS</dd>
+  <dt>Systemmoment</dt><dd>360 Nm</dd>
+</dl>
+<p>Im Miller-Verfahren schließen die Einlassventile früher. Die Saugrohreinspritzung ergänzt die Direkteinspritzung. Der 48-V-Motor sitzt im Doppelkupplungsgetriebe außerhalb des Modells.</p>
+<p>Das Kolbensymbol öffnet den Kurbeltrieb. Drehe die Kurbelwelle mit dem Regler oder starte die Zeitlupe. Der Kolbenweg wird ab dem oberen Totpunkt für die Zylinderpaare 1 und 4 sowie 2 und 3 angezeigt.</p>
+${partsList('engine')}
+<p class="small">Unter „Baugruppen“ kannst du nach Bezeichnung, Tafel oder BMW-Teilenummer suchen. Der Würfel öffnet eine Explosionsansicht. Ziehen dreht das Modell, das Mausrad oder zwei Finger ändern die Vergrößerung.</p>
+<div class="refs">
+  ${externalLink('https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3', 'BMW X1 · technische Daten')}
+  ${externalLink('https://www.press.bmwgroup.com/france/article/attachment/T0395413FR/556080#page=23', 'BMW · Motorentechnik')}
+  ${externalLink(references(['11_9077'], '01')[0].realOEM, 'B48A20P · Tafel 11_9077')}
+  ${externalLink(references(['11_9055'], '04')[0].realOEM, 'Pleuelsatz · Tafel 11_9055')}
+  ${externalLink('https://www.realoem.com/bmw/enUS/partgrp?id=61EE-EUR---U11-BMW-X1+23iX', 'Teilekatalog U11 · 61EE')}
+</div>
+<p class="small">Lernmodell für die Katalogvariante 61EE. Die Farben unterscheiden die Kabelstränge nach Zeichnung. Konturen, Schlauch- und Kabelwege, Steckerzuordnung sowie einzelne Einbauorte sind angenähert. Bauzeit und Ausstattung beeinflussen die Teileauswahl. Keine Montageanleitung.</p>`;

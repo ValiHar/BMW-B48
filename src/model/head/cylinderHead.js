@@ -6,6 +6,8 @@ export function cylinderHead({
   cyl,
   ring,
   bolt,
+  socket,
+  screw,
   pi,
   tau,
   X,
@@ -18,6 +20,32 @@ export function cylinderHead({
   face,
   mirrored,
 }) {
+  const bracket = part('headBracket');
+  box(bracket, m.al, -212, 285, -3, 31, 23, 123, 7);
+  for (const z of [-48, 0, 42]) {
+    ring(bracket, m.steel, -219, 285, z, 11, 5, 21, 'x');
+    screw(bracket, [-229.5, 285, z], [-1, 0, 0], 8, 35);
+  }
+  for (const z of [-33, 24]) {
+    ring(bracket, m.al, -244, 285, z, 16, 8, 24);
+    box(bracket, m.al, -235, 285, z, 20, 20, 24, 3);
+  }
+  const eye = part('liftingEye');
+  ring(eye, m.steel, -169, 341, -103, 21, 12, 6, 'z');
+  box(eye, m.steel, -169, 308, -103, 28, 40, 6, 3);
+  for (const x of [-178, -160]) {
+    cyl(eye, m.steel, x, 298, -93, 9, 16, 'z', 16);
+    screw(eye, [x, 298, -106], [0, 0, -1], 8, 22);
+  }
+  const sensor = part('coolantSender');
+  cyl(sensor, m.brass, 119, 284, -84, 6, 22, 'z');
+  cyl(sensor, m.steel, 119, 284, -97, 9, 9, 'z', 6);
+  box(sensor, m.black, 119, 284, -109, 16, 14, 18, 3);
+  socket('headTemp', sensor, 119, 284, -118, 0, Math.PI);
+  const vent = part('bleedFitting');
+  cyl(vent, m.steel, -96, 252, 81, 8, 25, 'z');
+  for (const z of [77, 88, 92]) ring(vent, m.rubber, -96, 252, z, 9, 7, 2, 'z');
+  ring(vent, m.dark, -96, 252, 98, 6, 4, 11, 'z');
   const base = mirrored([
     [-196, 63],
     [-185, 74],
@@ -251,9 +279,9 @@ export function cylinderHead({
       ring(head, m.al, x, 263, s * 56, 10.5, 6.2, 45, 'y', 16);
       // Open bolt seats between the risers. Ten M11 x 188 head bolts, 11_9081.
       ring(head, m.al, x, 298, s * 56, 12, 6.2, 16, 'y', 24);
-      const fix = part('headbolts'),
+      const fix = part('headScrews'),
         z = s * 56;
-      ring(fix, m.steel, x, 307.2, z, 10.7, 5.75, 2.4, 'y', 24);
+      ring(part('headWashers'), m.steel, x, 307.2, z, 10.7, 5.75, 2.4, 'y', 24);
       cyl(fix, m.steel, x, 214.4, z, 4.87, 188, 'y', 18);
       for (let j = 0; j < 20; j++) cyl(fix, m.iron, x, 121.2 + j * 1.55, z, 5.5, 0.85, 'y', 14, 5.04);
       cyl(fix, m.al, x, 309.6, z, 9.3, 2.4, 'y', 24);

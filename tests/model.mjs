@@ -7,6 +7,8 @@ import { positions, position, compactView, bounds, initPitch, initYaw } from '..
 import { decodeGeometry } from '../src/viewer/decode.js';
 import { encode } from '../scripts/geometry.mjs';
 import * as T from 'three';
+import { checkCatalog } from './catalog.mjs';
+import { checkMotion } from './crankMotion.mjs';
 let groups = build();
 for (let g of Object.values(groups)) g.updateMatrixWorld(true);
 let bad = 0;
@@ -42,11 +44,39 @@ for (let x of [-136.5, -45.5, 45.5, 136.5]) {
     for (let t of [-1, 1])
       test([x + 18 * t, 231, 16.9 * s], [0, Math.cos(0.242), s * Math.sin(0.242)], 94, ['head'], 'valve');
 }
-console.log('intersections along centerlines', bad);
+for (let i = 0; i < 8; i++) {
+  const angle = (i * Math.PI) / 4;
+  test(
+    [241, 36 * Math.cos(angle), 36 * Math.sin(angle)],
+    [1, 0, 0],
+    62,
+    ['dualMass', 'crank', 'triggerWheel'],
+    'M12',
+  );
+}
+test([245, 15, 39], [1, 0, 0], 14, ['dualMass', 'crank', 'triggerWheel'], 'dowel');
+const dowel = new T.Box3().setFromObject(groups.locatingPin, true).getSize(new T.Vector3());
+assert(dowel.distanceTo(new T.Vector3(14, 8, 8)) < 1e-6);
+// The pump has a 30 mm impeller inside a 33 mm radius opening. Check
+// the annulus as well as the centre to catch ribs crossing the aperture.
+for (const radius of [0, 12, 24, 31]) {
+  for (let i = 0; i < (radius ? 36 : 1); i++) {
+    const theta = (i * Math.PI) / 18;
+    test(
+      [-221, 149 + radius * Math.cos(theta), -10 + radius * Math.sin(theta)],
+      [1, 0, 0],
+      26,
+      ['pumpSupport'],
+      'pump',
+    );
+  }
+}
+console.log('intersections along centerlines and pump clearance samples', bad);
 
 assert.equal(bad, 0);
 assert.deepEqual(Object.values(families).flat().sort(), [...assemblyIds].sort());
 assert.deepEqual(Object.keys(groups), meshIds);
+checkCatalog(groups);
 const names = Object.keys(catalog);
 for (const id of names) {
   const entry = catalog[id];
@@ -103,6 +133,15 @@ for (const id of [
   'shutoff',
   'throttle',
   'temperature',
+  'oilValve',
+  'blind',
+  'headTemp',
+  'regulatingProbe',
+  'monitorProbe',
+  'filterPressure',
+  'purge',
+  'auxPump',
+  'coolantValve',
 ])
   assert(plugs.has(id), id);
 console.log(sockets.size, 'matching electrical connector pairs');
@@ -111,6 +150,7 @@ console.log(sockets.size, 'matching electrical connector pairs');
 // that needs the native baker. Coordinate resolution is 1/64 mm.
 const raw = gunzipSync(encode(true, groups));
 const decoded = decodeGeometry(new DataView(raw.buffer, raw.byteOffset, raw.byteLength));
+checkMotion(decoded);
 const parts = {};
 for (const id of meshIds) {
   const box = new T.Box3().setFromObject(groups[id], true);
@@ -179,5 +219,5 @@ console.log(
   assemblyIds.length,
   'assemblies,',
   Object.keys(breakdowns).length,
-  'detail views, 34 component axes and 101 animation positions verified',
+  'detail views, 43 component axes and 101 animation positions verified',
 );

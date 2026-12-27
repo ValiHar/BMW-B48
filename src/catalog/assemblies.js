@@ -7,9 +7,9 @@ export const assemblies = {
     side: 1,
     description:
       'Die obere Akustikabdeckung ist abnehmbar. Durch ihre Aussparung bleibt der Öleinfülldeckel zugänglich.',
-    fact: 'Abdeckung · Position 10',
+    fact: '4 Gummipuffer und 4 Kugelzapfen',
     plates: ['11_9080'],
-    callout: '10',
+    callout: '10–12',
   },
   ignition: {
     title: 'Zündanlage',
@@ -17,7 +17,7 @@ export const assemblies = {
     anchor: [-136.5, 403, 0],
     side: -1,
     description:
-      'Eine Zündspule sitzt direkt über jeder Zündkerze. Der Funke entzündet das Gemisch im Brennraum.',
+      'Über jeder Zündkerze sitzt eine aktive Zündspule mit integrierter Elektronik. Der Funke entzündet das Gemisch im Brennraum.',
     fact: '4 Zündspulen und 4 Zündkerzen',
     plates: ['12_2911'],
     callout: '01, 02',
@@ -30,8 +30,8 @@ export const assemblies = {
     description:
       'Die Zylinderkopfhaube schließt den Ventiltrieb nach oben ab. Die Öffnungen nehmen die Zündspulen auf. Öleinfüllstutzen und Entlüftung sitzen an der Haube.',
     fact: 'Mit Dichtung und Öleinfülldeckel',
-    plates: ['11_9080'],
-    callout: '01, 02, 13, 17, 18',
+    plates: ['11_9080', '11_9049'],
+    callout: '01, 02, 04, 05, 13, 17, 18',
   },
   valvetronic: {
     title: 'Valvetronic',
@@ -96,7 +96,7 @@ export const assemblies = {
     description:
       'Sechs farblich unterschiedene Stränge führen zu Sensoren, Zündung, Valvetronic, Einspritzung und Getriebe. Die Farben folgen der Zeichnung. Leitungswege und Stecker sind rekonstruiert.',
     fact: '6 Kabelstränge · Kabelkanal · DME · Plus und Masse',
-    plates: ['12_2916', '12_2915'],
+    plates: ['12_2916', '12_2915', '12_2902'],
     callout: '01–09',
   },
   starter: {
@@ -119,7 +119,7 @@ export const assemblies = {
       'Diese Leitung transportiert die verdichtete Luft vom Verdichter zum Ladeluftkühler. Die Biegungen sind an den verkürzten Abstand zum Kühler angepasst.',
     fact: 'Warme Seite des Ladeluftsystems',
     plates: ['13_2529'],
-    callout: '04',
+    callout: '04–07',
   },
   coldpipe: {
     title: 'Druckrohr zur Drosselklappe',
@@ -130,7 +130,7 @@ export const assemblies = {
       'Diese Leitung führt die abgekühlte Luft vom Ladeluftkühler zur Drosselklappe. Der räumliche Verlauf ist angenähert.',
     fact: 'Kalte Seite des Ladeluftsystems',
     plates: ['13_2529', '13_2526'],
-    callout: '08',
+    callout: '08, 09',
   },
   headbolts: {
     title: 'Zylinderkopfschrauben',
@@ -182,7 +182,7 @@ export const assemblies = {
     anchor: [-136.5, 194, 33],
     side: -1,
     description:
-      'Die Pleuel übertragen die Kolbenkraft auf die Kurbelwelle. Die äußeren Kolben bewegen sich gemeinsam, ebenso die beiden inneren. Das Modell zeigt die beiden Paare an ihren gegenüberliegenden Totpunkten.',
+      'Die Pleuel übertragen die Kolbenkraft auf die Kurbelwelle. Die äußeren Kolben bewegen sich gemeinsam, ebenso die beiden inneren. Bei 0° steht das äußere Paar am oberen und das innere am unteren Totpunkt.',
     fact: '148,2 mm Pleuellänge · 94,6 mm Hub',
     plates: ['11_9055'],
     callout: '01–04',
@@ -218,7 +218,7 @@ export const assemblies = {
       'Die Lagerdeckel schließen die Hauptlager der Kurbelwelle nach unten ab. Die Lagerschalen laufen auf den Hauptlagerzapfen.',
     fact: '5 Lagerstellen',
     plates: ['11_9083', '11_9500'],
-    callout: '05, 06',
+    callout: '03–06, 09',
   },
   balance: {
     title: 'Ausgleichswellen',
@@ -238,9 +238,9 @@ export const assemblies = {
     side: 1,
     description:
       'Das getriebeseitige Schwungrad dämpft Drehschwingungen zwischen Motor und Getriebe. Die innere Federmechanik ist vereinfacht.',
-    fact: 'Getriebeseite',
+    fact: '8 Schrauben M12 × 1,5 × 26 · Passstift 8 × 14 mm',
     plates: ['11_9053'],
-    callout: '01',
+    callout: '01–03',
   },
   chain: {
     title: 'Steuerkette',
@@ -273,7 +273,7 @@ export const assemblies = {
       'Die beiden außen liegenden Aktuatoren betätigen die Zentralventile. Diese steuern den Ölstrom in den Nockenwellenverstellern.',
     fact: 'Ansteuerung der beiden Zentralventile',
     plates: ['11_9063'],
-    callout: '08, 09',
+    callout: '08, 09, 14',
   },
   timingcase: {
     title: 'Steuergehäuse',
@@ -284,7 +284,7 @@ export const assemblies = {
       'Der gerippte untere Gehäusedeckel umschließt den hinteren Kurbelwellendichtring. Für die Übersicht fasst das Modell ihn mit der oberen Kettenabdeckung zusammen.',
     fact: 'Dichtring 90 × 104 × 9 mm',
     plates: ['11_9047', '11_9063'],
-    callout: '01–04',
+    callout: '01–10',
   },
   airbox: {
     title: 'Luftfilterkasten',
@@ -303,10 +303,21 @@ export const assemblies = {
     anchor: [-72, 220, -220],
     side: 1,
     description:
-      'Abgas treibt die Turbine an. Über eine gemeinsame Welle dreht sie den Verdichter. Die beiden Auslassöffnungen des Zylinderkopfs münden in den Turbineneinlass. Hitzeschilde und Leitungen sind vereinfacht.',
-    fact: 'Abgasseite · mit Hitzeschilden',
-    plates: ['11_9091', '11_9090', '11_9088', '18_1953'],
-    callout: '01–04, 09–15',
+      'Abgas treibt die Turbine an. Über eine gemeinsame Welle dreht sie den Verdichter. Die beiden Auslassöffnungen des Zylinderkopfs münden in den Turbineneinlass. Öl und Kühlmittel werden über separate Leitungen zugeführt.',
+    fact: 'Zwei Abgaskanäle · Öl- und Kühlmittelleitungen',
+    plates: ['11_9091', '11_9088'],
+    callout: '01–17',
+  },
+  aftertreatment: {
+    title: 'Abgasnachbehandlung',
+    target: [965, 845, -502],
+    anchor: [132, 272, -184],
+    side: 1,
+    description:
+      'Der motornahe Partikelfilter sitzt hinter der Turbine. Zwei Lambdasonden und ein Differenzdrucksensor mit zwei Druckleitungen überwachen die Abgase und den Filter.',
+    fact: 'Ottopartikelfilter · 2 Lambdasonden · Druckmessung',
+    plates: ['18_1953', '18_1484', '18_1952', '11_9090'],
+    callout: '01–04, 11–13',
   },
   intercooler: {
     title: 'Ladeluftkühler',
@@ -327,7 +338,7 @@ export const assemblies = {
     description:
       'Die gekühlte Ladeluft strömt über die Drosselklappe in den Sammler. Vier Ansaugkanäle führen sie zu den Einlassventilen.',
     fact: 'Saugrohr und Drosselklappe',
-    plates: ['11_9089', '13_2526'],
+    plates: ['11_9089', '13_2526', '13_2527'],
     callout: '01',
   },
   high: {
@@ -405,7 +416,7 @@ export const assemblies = {
       'Die Riemenscheibe mit Schwingungsdämpfer sitzt am freien Ende der Kurbelwelle. Ein mechanischer Spanner hält den Keilrippenriemen unter Spannung. Der dargestellte Verlauf ist rekonstruiert.',
     fact: '6PK 1145 · sechs Rippen',
     plates: ['11_9082'],
-    callout: '01, 02, 05',
+    callout: '01–07',
   },
   water: {
     title: 'Kühlmittelpumpe',
@@ -416,17 +427,17 @@ export const assemblies = {
       'Der Nebenaggregateriemen treibt die Pumpe an. Sie hält das Kühlmittel in Bewegung. Das Pumpengehäuse sitzt an einem Träger auf der Riemenseite.',
     fact: 'Mechanischer Antrieb',
     plates: ['11_9066'],
-    callout: '01–03, 05–11',
+    callout: '01–11',
   },
   thermostat: {
-    title: 'Thermostatgehäuse',
+    title: 'Wärmemanagement',
     target: [-514, -499, 184],
     anchor: [-40, 81, 186],
     side: -1,
     description:
       'Das Wärmemanagement verteilt das Kühlmittel je nach Temperatur auf die beteiligten Kreisläufe. Die Schlauchwege sind verkürzt.',
-    fact: 'Kühlmittelmodul und Anschlüsse',
-    plates: ['11_9067'],
+    fact: 'Kühlmittelmodul · Zusatzpumpe · Absperrventil',
+    plates: ['11_9067', '17_1821', '17_1823'],
     callout: '01–04',
   },
   ac: {
@@ -458,7 +469,17 @@ export const families = {
   ],
   'Kurbeltrieb und Block': ['block', 'pistons', 'caps', 'crank', 'mains', 'balance', 'flywheel', 'starter'],
   Steuertrieb: ['chain', 'vanos', 'solenoids', 'timingcase'],
-  'Luft und Kraftstoff': ['airbox', 'turbo', 'hotpipe', 'intercooler', 'coldpipe', 'intake', 'high', 'low'],
+  'Luft und Kraftstoff': [
+    'airbox',
+    'turbo',
+    'aftertreatment',
+    'hotpipe',
+    'intercooler',
+    'coldpipe',
+    'intake',
+    'high',
+    'low',
+  ],
   Schmierung: ['pan', 'oilpump', 'filter', 'cartridge'],
   'Nebenaggregate und Kühlung': ['belt', 'water', 'thermostat', 'ac'],
 };

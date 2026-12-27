@@ -1,4 +1,4 @@
-export function chargeAir({ part, m, box, cyl, ring, pipe, bolt, Y, Z, K, shaft }) {
+export function chargeAir({ part, screw, m, box, cyl, ring, pipe, bolt, Y, Z, K, shaft }) {
   const c = part('chargeCore'),
     trim = part('chargeTrim');
   box(trim, m.black, 0, -18, 404, 492, 6, 56, 2);
@@ -27,8 +27,8 @@ export function chargeAir({ part, m, box, cyl, ring, pipe, bolt, Y, Z, K, shaft 
     for (let j = 0; j < 3; j++)
       ring(c, j === 1 ? m.steel : m.dark, x, 48, 337 + j * 6, 27 - (j % 2), 21, 5, 'z', 28);
   }
-  const hot = part('hotpipe'),
-    cold = part('coldpipe');
+  const hot = part('hotPipeBody'),
+    cold = part('coldPipeBody');
   pipe(
     hot,
     m.steel,
@@ -65,6 +65,15 @@ export function chargeAir({ part, m, box, cyl, ring, pipe, bolt, Y, Z, K, shaft 
   ring(cold, m.steel, 231, 48, 329, 26, 21, 9, 'z');
   ring(cold, m.black, 231, 48, 320, 25, 21, 7, 'z');
   box(hot, m.al, -254, 47, 253, 27, 9, 23, 3);
-  bolt(hot, -265, 54, 253, 'y', 5);
+  box(hot, m.al, -285, 82, 125, 23, 11, 15, 3);
+  for (const [x, y, z] of [
+    [-262, 51.5, 253],
+    [-278, 87.5, 125],
+  ])
+    screw(part('hotPipeBolts'), [x, y, z], [0, 1, 0], 8, 28);
+  ring(part('hotInSeal'), m.rubber, -161, 157, K, 24, 21, 3.8, 'x');
+  ring(part('hotOutSeal'), m.rubber, -231, 48, 334, 25.5, 21.5, 3.4, 'z');
+  ring(part('coldSeals'), m.dark, 231, 48, 334, 26, 23.5, 3, 'z');
+  ring(part('coldSeals'), m.dark, 274, Y, Z, 27.8, 23, 3, 'x');
   for (let x of [269, 278]) shaft(cold, x === 269 ? m.steel : m.black, x, Y, Z, 7, 28);
 }

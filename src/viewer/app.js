@@ -4,9 +4,11 @@ import { catalog, assemblies, families, meshIds, parentOf, breakdowns } from '..
 import { arrange } from './labels.js';
 import { clamp, $, setButton } from './ui.js';
 import { initDocument } from './document.js';
-import { partPanel, menuPanel, aboutPanel } from './panels.js';
+import { partPanel, menuPanel, aboutPanel, resultRows } from './panels.js';
+import { groupFor } from '../catalog/lookup.js';
 import { initYaw, initPitch, positions } from './motion.js';
 import { frameModel } from './frame.js';
+import { makeCrankMotion } from './crankMotion.js';
 initDocument();
 const ids = Object.keys(catalog);
 const anchors = {},
@@ -46,6 +48,8 @@ async function begin() {
     }
   }
   let assembly = '',
+    driving = false,
+    crankMotion,
     overviewProgress = 1;
   const pick = (x, y) => {
     const mesh = pickMesh(x, y);
@@ -96,7 +100,10 @@ async function begin() {
   }
   function frame(now) {
     raf = 0;
-    if (animation) {
+    if (animation && driving) {
+      progress = (Math.max(0, now - animation.begin) % animation.ms) / animation.ms;
+      schedule(true);
+    } else if (animation) {
       const t = clamp((now - animation.begin) / animation.ms, 0, 1);
       progress = animation.from + (animation.to - animation.from) * (t * t * (3 - 2 * t));
       if (t >= 1) stop();
@@ -139,7 +146,8 @@ async function begin() {
       panX,
       panY,
       zoom,
-      labels,
+      labels: labels && !driving,
+      driving,
       mode,
       family,
       assembly,
@@ -148,10 +156,16 @@ async function begin() {
       hot,
       progress,
     });
-    const percent = Math.round(progress * 100);
-    slider.value = percent;
-    $('pct').value = percent + ' %';
-    slider.style.setProperty('--pct', percent + '%');
+    const reading = Math.round(progress * slider.max);
+    slider.value = reading;
+    $('pct').value = reading + (driving ? '°' : ' %');
+    slider.style.setProperty('--pct', 100 * progress + '%');
+    if (driving) {
+      const [outer, inner] = crankMotion
+        .pose(progress * Math.PI * 2)
+        .map((mm) => mm.toFixed(1).replace('.', ','));
+      $('travel').textContent = '1 + 4  ·  ' + outer + ' mm     2 + 3  ·  ' + inner + ' mm';
+    }
     $('zoomin').disabled = zoom >= 5;
     $('zoomout').disabled = zoom <= 0.5;
     arrange({
@@ -159,7 +173,7 @@ async function begin() {
       landscape,
       W,
       H,
-      labels,
+      labels: labels && !driving,
       alone,
       mode,
       zoom,
@@ -193,12 +207,15 @@ async function begin() {
     if (progress >= 1) direction = -1;
     if (mode) close();
     const to = direction > 0 ? 1 : 0;
-    animation = {
-      begin: performance.now(),
-      from: progress,
-      to,
-      ms: Math.max(700, Math.abs(to - progress) * 6900),
-    };
+    const cycleMs = 4800;
+    animation = driving
+      ? { begin: performance.now() - progress * cycleMs, ms: cycleMs }
+      : {
+          begin: performance.now(),
+          from: progress,
+          to,
+          ms: Math.max(700, Math.abs(to - progress) * 6900),
+        };
     setButton('play', 'pause', 'Animation anhalten');
     schedule();
   }
@@ -209,6 +226,7 @@ async function begin() {
   }
   function reset() {
     stop();
+    leaveAssembly();
     close();
     alone = '';
     assembly = '';
@@ -223,21 +241,27 @@ async function begin() {
     fit();
   }
   function update() {
-    $('family').hidden = !(family || assembly) || !!alone || !!mode;
-    $('familyName').textContent = assembly ? assemblies[assembly].title : family;
+    $('family').hidden = !(family || assembly || driving) || !!alone || !!mode;
+    $('familyName').textContent = driving ? 'Kurbeltrieb' : assembly ? assemblies[assembly].title : family;
     $('family').title = assembly ? 'Zur vorherigen Ansicht' : 'Alle Baugruppen einblenden';
     $('return').lastChild.textContent = assembly
       ? 'Zurück zu ' + assemblies[assembly].title
       : 'Alle Baugruppen';
     $('wiring').hidden = !!alone;
     $('wiring').setAttribute('aria-pressed', String(assembly === 'harness'));
-    const fragment = assembly ? '#' + assembly : '';
+    $('drive').hidden = !!alone;
+    $('drive').setAttribute('aria-pressed', String(driving));
+    $('quantity').textContent = driving ? 'Kurbelwinkel' : 'Explosionsgrad';
+    $('travel').hidden = !driving;
+    dock.setAttribute('aria-label', driving ? 'Kurbeltrieb' : 'Explosionsansicht');
+    slider.max = driving ? 360 : 100;
+    const fragment = driving ? '#kurbeltrieb' : assembly ? '#' + assembly : '';
     if (location.protocol.startsWith('http') && location.hash !== fragment) {
       history.replaceState(null, '', location.pathname + location.search + fragment);
     }
     dock.hidden = !!alone;
     $('return').hidden = !alone;
-    $('tag').hidden = !!alone;
+    $('tag').hidden = !!alone || driving;
     $('tag').setAttribute('aria-pressed', String(labels));
     panel.hidden = !mode;
     panel.classList.toggle('detail', mode === 'detail');
@@ -274,11 +298,13 @@ async function begin() {
     selected = id;
     open('detail', catalog[id].title, partPanel(id, alone));
     $('solo').onclick = () => {
+      if (driving) leaveAssembly();
       alone = alone ? '' : id;
       close();
       fit();
     };
     $('all').onclick = menu;
+    if ($('motion')) $('motion').onclick = startDrive;
     if (breakdowns[id]) $('explode').onclick = () => explore(id);
     for (const b of panel.querySelectorAll('[data-component]')) {
       b.onclick = () => {
@@ -290,7 +316,30 @@ async function begin() {
   function menu() {
     selected = '';
     open('list', 'Baugruppen', menuPanel(assembly));
+    const search = $('partSearch'),
+      results = $('results');
+    search.oninput = () => {
+      const query = search.value.trim();
+      results.hidden = !query;
+      $('groups').hidden = !!query;
+      results.innerHTML = query ? resultRows(query) : '';
+      panel.scrollTop = 0;
+    };
+    results.onclick = (event) => {
+      const button = event.target.closest('[data-result]');
+      if (!button) return;
+      const id = button.dataset.result,
+        parent = groupFor(id);
+      if (id === 'engine') return about();
+      if (parent) explore(parent);
+      else choose('');
+      detail(id);
+    };
+    search.onkeydown = (event) => {
+      if (event.key === 'Enter') results.querySelector('button')?.click();
+    };
     $('showall').onclick = () => choose('');
+    $('motion').onclick = startDrive;
     for (const b of panel.querySelectorAll('[data-show]'))
       b.onclick = () => choose(Object.keys(families)[+b.dataset.show]);
     for (const b of panel.querySelectorAll('[data-part]'))
@@ -305,13 +354,29 @@ async function begin() {
     for (const b of panel.querySelectorAll('[data-explode]')) b.onclick = () => explore(b.dataset.explode);
   }
   function leaveAssembly() {
-    if (assembly) {
+    if (assembly || driving) {
+      if (driving) crankMotion.hide();
+      driving = false;
       progress = overviewProgress;
       assembly = '';
     }
   }
+  function startDrive() {
+    stop();
+    leaveAssembly();
+    overviewProgress = progress;
+    crankMotion ??= makeCrankMotion(parts);
+    driving = true;
+    progress = 45 / 360;
+    yaw = 0.38;
+    pitch = 0.2;
+    alone = '';
+    close();
+    fit();
+  }
   function explore(id) {
     stop();
+    if (driving) leaveAssembly();
     if (!assembly) overviewProgress = progress;
     assembly = id;
     alone = '';
@@ -333,7 +398,8 @@ async function begin() {
     close();
     fit();
   }
-  $('family').onclick = () => choose(assembly ? family : '');
+  $('family').onclick = () => choose(assembly || driving ? family : '');
+  $('drive').onclick = () => (driving ? choose(family) : startDrive());
   $('wiring').onclick = () => (assembly === 'harness' ? choose(family) : explore('harness'));
   function about() {
     selected = '';
@@ -365,7 +431,7 @@ async function begin() {
   };
   slider.oninput = () => {
     let prev = progress;
-    progress = +slider.value / 100;
+    progress = +slider.value / slider.max;
     direction = progress > prev ? 1 : -1;
     stop();
     schedule(true);
@@ -466,11 +532,12 @@ async function begin() {
   };
   window.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.type === 'search' && (e.key !== 'Escape' || e.target.value)) return;
     if (e.key === 'Escape') {
       if (mode) close();
       else if (alone) $('return').click();
       else if (animation) stop();
-      else if (assembly || family) $('family').click();
+      else if (assembly || family || driving) $('family').click();
       else stop();
       return;
     }
@@ -512,8 +579,9 @@ async function begin() {
   // Stable diagram links such as #harness work in the offline file too.
   function openFragment() {
     const id = location.hash.slice(1);
-    if (Object.hasOwn(breakdowns, id)) explore(id);
-    else if (assembly) choose('');
+    if (id === 'kurbeltrieb') startDrive();
+    else if (Object.hasOwn(breakdowns, id)) explore(id);
+    else if (assembly || driving) choose('');
   }
   window.addEventListener('hashchange', openFragment);
   openFragment();

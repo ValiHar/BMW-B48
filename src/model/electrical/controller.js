@@ -2,6 +2,21 @@
 // The face has six wells. The body harness beyond the sixth is omitted.
 export function controller({ part, m, box, cyl, ring, bolt }) {
   const ecu = part('dme');
+  // 12_2902. Open carrier, mounting ears, strut and removable cover.
+  const tray = part('dmeHolder'),
+    lid = part('dmeCover');
+  box(tray, m.black, 328, 253, 0, 6, 137, 234, 3);
+  box(tray, m.dark, 351, 187, 0, 50, 8, 234, 3);
+  for (const side of [-1, 1]) {
+    box(tray, m.black, 350, 253, 113 * side, 46, 137, 8, 2);
+    box(tray, m.dark, 321, 268, 125 * side, 16, 38, 25, 4);
+    bolt(tray, 331, 268, 124 * side, 'x', 7);
+    box(lid, m.black, 373, 332, 105 * side, 33, 66, 8, 3);
+  }
+  box(lid, m.black, 380, 360, 0, 5, 16, 206, 2);
+  for (let z = -90; z <= 90; z += 30) box(tray, m.dark, 326, 252, z, 8, 98, 4, 1);
+  box(lid, m.black, 376, 325, 0, 6, 71, 216, 3);
+  for (const z of [-85, -53, -21, 11, 43, 75]) box(lid, m.dark, 380, 328, z, 4, 49, 6, 1);
   box(ecu, m.al, 350, 253, 0, 30, 116, 208, 6);
   box(ecu, m.steel, 334, 253, 0, 4, 117, 209, 2);
   box(ecu, m.light, 350, 309, 0, 44, 12, 220, 3);

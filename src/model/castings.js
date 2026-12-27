@@ -1,6 +1,6 @@
 import { cylinderCenters, mainBearings } from './dimensions.js';
 // Nominal dimensions are in mm. Each casting stays local to its assembly.
-export function castings({ T, part, m, box, cyl, ring, bolt, extrude, socket }) {
+export function castings({ T, part, m, box, cyl, ring, bolt, extrude, socket, screw }) {
   const b = part('crankcase'),
     g = part('gasket'),
     p = part('sump');
@@ -274,7 +274,7 @@ export function castings({ T, part, m, box, cyl, ring, bolt, extrude, socket }) 
   for (const s of sides)
     for (const x of fast) {
       cyl(p, m.al, x, -84, s * 83, 9, 19, 'y', 18);
-      bolt(p, x, -95, s * 83, 'y', 5.4, -1);
+      screw(part('sumpBolts'), [x, -93.5, s * 83], [0, -1, 0], 8, 30);
       if (x < 205) {
         box(p, m.al, x, -115, s * 80, 6, 74, 12, 1);
         const rib = box(p, m.al, x + 24, -118, s * 80, 4, 79, 10, 0.7);
@@ -315,8 +315,8 @@ export function castings({ T, part, m, box, cyl, ring, bolt, extrude, socket }) 
   ];
   for (const [x, z] of studs) {
     hole(flange, x, z, 3.3, 14);
-    cyl(level, m.steel, x, -159, z, 3, 30, 'y', 14);
-    bolt(level, x, -172, z, 'y', 5.3, -1);
+    cyl(part('senderStuds'), m.steel, x, -159, z, 3, 30, 'y', 14);
+    bolt(part('senderStuds'), x, -172, z, 'y', 5.3, -1);
   }
   plate(level, m.black, flange, -164, 6);
   cyl(level, m.dark, -81, -159, 0, 16.9, 11);
@@ -343,6 +343,6 @@ export function castings({ T, part, m, box, cyl, ring, bolt, extrude, socket }) 
   cyl(drain, m.steel, -147, -139, 71, 6, 16, 'z', 20);
   for (let i = 0; i < 7; i++) cyl(drain, m.steel, -147, -139, 68 + 2 * i, 6.6, 0.7, 'z', 16);
   cyl(p, m.al, -147, -139, 76, 15, 12, 'z');
-  ring(drain, m.copper, -147, -139, 83, 8, 6, 2, 'z');
+  ring(part('drainSeal'), m.copper, -147, -139, 83, 8, 6, 2, 'z');
   bolt(drain, -147, -139, 87, 'z', 9);
 }

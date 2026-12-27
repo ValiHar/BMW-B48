@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { primitives } from './primitives.js';
+import { fasteners } from './fasteners.js';
 import { buildCrankDrive } from './crank/index.js';
 import { castings } from './castings.js';
 import { buildHead } from './head/index.js';
@@ -21,6 +22,7 @@ export function build() {
     return groups[id];
   };
   const api = { T, part, m, ...primitives(m) };
+  Object.assign(api, fasteners(api));
   Object.assign(api, createConnectors(api));
   buildHead(api);
   castings(api);

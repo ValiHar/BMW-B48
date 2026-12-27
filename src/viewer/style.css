@@ -749,6 +749,50 @@ dd {
 #showall:hover {
   background: #47515e;
 }
+#motion {
+  width: 100%;
+  margin: 4px 0;
+  padding: 11px 6px;
+  gap: 8px;
+  background: #fff0eb;
+  color: #b43e0e;
+  border-radius: 9px;
+}
+#motion:hover {
+  background: #ffdfd2;
+}
+#travel {
+  font-size: 13px;
+  white-space: pre;
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px), (max-height: 520px) {
+  #travel {
+    font-size: clamp(9px, 3vw, 12px);
+    letter-spacing: -0.03em;
+  }
+  #app:has(#drive[aria-pressed='true']) #dock {
+    padding-block: 8px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #dock {
+    left: 42%;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 730px) {
+  #dock {
+    left: 62px;
+    transform: none;
+    width: calc(100% - 338px);
+  }
+  #dock #reset,
+  #dock .rule {
+    display: none;
+  }
+}
 .section {
   display: flex;
   justify-content: space-between;
@@ -883,4 +927,90 @@ dd {
 }
 #explode {
   width: 100%;
+}
+#partSearch {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  border: 1px solid #c8d0d9;
+  background: #f7f9fb;
+  border-radius: 10px;
+}
+#partSearch:focus-visible {
+  outline: 2px solid #dc531f;
+}
+#results button {
+  display: grid;
+  text-align: left;
+  justify-items: start;
+  justify-content: start;
+  width: 100%;
+  gap: 4px;
+  padding: 13px 3px;
+  border-bottom: var(--border);
+  white-space: normal;
+}
+#results button:hover,
+#results button:focus-visible {
+  background: #fff3ec;
+}
+#results b,
+.oem b {
+  font-weight: 600;
+}
+#results small,
+.oem small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.oem {
+  margin-top: 22px;
+  font-size: 14px;
+}
+.oem h3 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  margin: 0 0 9px;
+}
+.oem h4 {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.oem section {
+  border-top: var(--border);
+  padding: 11px 0;
+  user-select: text;
+}
+.oem .item {
+  display: grid;
+  grid-template-columns: 24px auto max-content;
+  gap: 7px;
+  align-items: baseline;
+}
+.oem .item span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.variant {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 9px;
+  align-items: baseline;
+  margin: 6px 0 0 31px;
+}
+.variant code {
+  font:
+    600 13px ui-monospace,
+    Menlo,
+    monospace;
+  color: #245481;
+  user-select: all;
+  cursor: text;
 }

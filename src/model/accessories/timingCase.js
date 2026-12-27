@@ -5,6 +5,7 @@ export function timingCase({
   cyl,
   ring,
   bolt,
+  screw,
   socket,
   tau,
   s,
@@ -32,7 +33,44 @@ export function timingCase({
     [23, 138],
     [-66, 138],
   ];
-  let lower = shape(outline);
+  // 11_9047. Eleven axial M6 bolts, three top and four bottom M8 bolts.
+  // The hole spacing and locations of the two pairs of dowels are inferred.
+  const axial = [[97, 0]];
+  for (const sign of [-1, 1])
+    for (const [y, z] of [
+      [-49, 128],
+      [17, 125],
+      [60, 108],
+      [109, 61],
+      [204, 62],
+    ])
+      axial.push([y, sign * z]);
+  const lower = shape(outline);
+  for (const [y, z] of axial) {
+    bore(lower, y, z, 3.35);
+    ring(cas, m.al, 228, y, z, 8, 3.3, 23, 'x', 22);
+    screw(part('caseBolts'), [239.5, y, z], [1, 0, 0], 6, 31);
+  }
+  for (const sign of [-1, 1]) {
+    for (const [y, z] of [
+      [-22, 123],
+      [155, 63],
+    ]) {
+      ring(cas, m.al, 215, y, z * sign, 10, 7.3, 37, 'x', 22);
+      ring(part('caseDowels'), m.steel, 196, y, z * sign, 7.25, 5.6, 17, 'x', 22);
+    }
+    for (const [z, len] of [
+      [68, 110],
+      [116, 30],
+    ]) {
+      cyl(cas, m.al, 210, -56, z * sign, 10, 20, 'y', 18);
+      screw(part('caseVertical'), [210, -66, z * sign], [0, -1, 0], 8, len);
+    }
+  }
+  for (const z of [-55, 0, 55]) {
+    cyl(cas, m.al, 212, 214, z, 10, 20, 'y', 18);
+    screw(part('caseVertical'), [212, 224, z], [0, 1, 0], 8, 40);
+  }
   bore(lower, 0, 0, 52.4);
   yz(cas, m.al, 235, 5, lower, 0.8);
   ring(cas, m.al, 235.1, 0, 0, 57.5, 52, 9, 'x', 64);
@@ -57,15 +95,14 @@ export function timingCase({
     ]) {
       let a = Math.atan2(sign * z, y);
       rib(cas, m.al, 238, [57 * c(a), 57 * s(a)], [y, sign * z], 3.7, 3.9);
-      cyl(cas, m.al, 233, y, sign * z, 7.5, 11, 'x', 20);
-      bolt(cas, 240, y, sign * z, 'x', 4.9);
     }
     rib(cas, m.steel, 239, [115, sign * 72], [115, 0], 2.6, 4);
   }
   const trigger = shape(
     Array.from({ length: 64 }, (_, i) => [57 * c((i * tau) / 64), 57 * s((i * tau) / 64)]),
   );
-  bore(trigger, 0, 0, 24);
+  bore(trigger, 0, 0, 24.1);
+  bore(trigger, 15, 39, 4.2);
   circ(8, (a) => bore(trigger, 36 * c(a), 36 * s(a), 6.2));
   yz(part('triggerWheel'), m.iron, 251.2, 1.4, trigger);
   ring(part('triggerWheel'), m.dark, 250, 0, 0, 57.5, 55, 4, 'x', 64);

@@ -1,4 +1,21 @@
-export function beltDrive({ part, m, cyl, ring, bolt, tau, s, c, belt, ac, water, yz, shape, rib, circ }) {
+export function beltDrive({
+  part,
+  screw,
+  m,
+  cyl,
+  ring,
+  bolt,
+  tau,
+  s,
+  c,
+  belt,
+  ac,
+  water,
+  yz,
+  shape,
+  rib,
+  circ,
+}) {
   // 11_9082. Tangent construction for both sides of the poly-V belt.
   // Signed pitch radii. The water pump runs on the smooth back of the belt.
   let xB = -238,
@@ -46,12 +63,12 @@ export function beltDrive({ part, m, cyl, ring, bolt, tau, s, c, belt, ac, water
       ring(g, m.iron, xB, 0, 0, rad - 16, 27, 10, 'x', 56);
       ring(g, m.dark, xB - 9, 0, 0, rad - 16, rad - 19, 9, 'x', 48);
       ring(g, m.dark, -221, 0, 0, 27.5, 15.2, 48, 'x');
-      ring(g, m.rubber, -201, 0, 0, 34, 27.5, 8, 'x');
+      ring(part('frontSeal'), m.rubber, -201, 0, 0, 34, 27.5, 8, 'x');
       cyl(g, m.steel, -245, 0, 0, 24, 16, 'x');
       bolt(g, -255, 0, 0, 'x', 14, -1);
       circ(4, (a) => {
         rib(g, m.iron, -247, [25 * c(a), 25 * s(a)], [46 * c(a), 46 * s(a)], 6, 13, 2);
-        bolt(g, -251, 42 * c(a), 42 * s(a), 'x', 6, -1);
+        screw(part('damperBolts'), [-250, 42 * c(a), 42 * s(a)], [-1, 0, 0], 10, 65);
       });
     } else {
       cyl(g, m.al, xB + 12, y, z, rad - 5, 15, 'x', 42);

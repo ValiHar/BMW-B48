@@ -45,7 +45,7 @@ export function turbo({
     [m.chain, -95.6, 1.6],
     [m.iron, -105, 9.4],
   ]) {
-    const f = extrude(t, mat, flange, d);
+    const f = extrude(mat === m.chain ? part('turbineGasket') : t, mat, flange, d);
     f.position.set(0, 270, z);
   }
   for (let s of [-1, 1])
@@ -258,48 +258,4 @@ export function turbo({
   ring(water, m.steel, -93, 177, -81, 8, 4, 8, 'z', 16);
   ring(water, m.steel, 48, 171, -79, 7, 4, 9, 'z', 16);
   ring(water, m.steel, -38, 217, -162, 7, 3, 8, 'z', 16);
-  const cat = part('catalyst');
-  // Exhaust-side canister with two separate formed heat shields (11_9090).
-  for (let [x, d, r, s, mat] of [
-    [43, 8, 34, 34, m.steel],
-    [56, 20, 30, 51, m.iron],
-    [124, 116, 51, 51, m.steel],
-    [195, 26, 51, 25, m.iron],
-    [214, 12, 25, 25, m.steel],
-  ])
-    shaft(cat, mat, x, H, K, d, r, s, 48);
-  for (let [x, r] of [
-    [42, 35],
-    [69, 51],
-    [132, 51],
-    [180, 51],
-    [215, 25],
-  ])
-    bead(cat, m.light, x, H, K, r, 2.1);
-  cyl(cat, m.void, 220.4, H, K, 21, 1, 'x');
-  cyl(cat, m.steel, 179, 255, -219, 8, 23, 'y', 18);
-  hex(cat, 179, 270, -219, 'y');
-  cyl(cat, m.dark, 179, 280, -219, 5, 17, 'y', 14);
-  ring(cat, m.steel, 41, H, K, 39, 34, 6, 'x');
-  box(cat, m.steel, 41, H - 40, K, 10, 12, 17, 2);
-  bolt(cat, 41, H - 41, K + 10, 'z', 4);
-  for (let s of [-1, 1]) {
-    const shield = sub(part(s < 0 ? 'lowerShield' : 'upperShield'), 121, H, K, s < 0 ? Math.PI : 0);
-    const sh = new T.Shape();
-    sh.absarc(0, 0, 61, -1.27, 1.27, false);
-    sh.absarc(0, 0, 58, 1.27, -1.27, true);
-    sh.closePath();
-    const shell = extrude(shield, m.al, sh, 164, 0.8);
-    shell.rotation.set(0, Math.PI / 2, Math.PI / 2);
-    shell.position.x = -82;
-    for (let z of [-55, 55]) box(shield, m.light, 0, 18, z, 166, 10, 3, 1.3);
-    for (let x of [-66, -55, 23, 34, 65]) {
-      const rib = [];
-      for (let i = -6; i <= 6; i++) rib.push([x, 61 * cos(i * 0.18), 61 * sin(i * 0.18)]);
-      pipe(shield, m.light, rib, 1.5);
-    }
-    for (let x of [-33, 48]) bolt(shield, x, 63, 0, 'y', 5);
-    if (s > 0) ring(shield, m.steel, 58, 50, -34, 11, 7, 19, 'y', 20);
-    else box(shield, m.steel, -13, 62, 0, 133, 4, 16, 2);
-  }
 }

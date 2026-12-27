@@ -1,4 +1,4 @@
-export function acousticCover({ m, box, cyl, ring, capX, capZ, cover, shroud, poly, hole, shelf }) {
+export function acousticCover({ m, box, cyl, ring, capX, capZ, part, shroud, poly, hole, shelf }) {
   // Removable acoustic trim with a real filler aperture and recessed reveal.
   const contour = [
     [-214, -72],
@@ -53,12 +53,14 @@ export function acousticCover({ m, box, cyl, ring, capX, capZ, cover, shroud, po
       box(shroud, m.light, (a + b) / 2, 439.8, 80.8 + 6.05 * k, b - a, 1, 4.35, 0.35);
   }
   // Four ball studs and rubber sockets under the acoustic cover (11_9080).
+  const studs = part('ballStuds');
   for (const x of [-176, 174])
     for (const z of [-59, 57]) {
-      cyl(cover, m.steel, x, 405, z, 3.4, 22, 'y', 12);
-      cyl(cover, m.dark, x, 398, z, 7, 5, 'y', 6);
-      cyl(cover, m.light, x, 414, z, 5.5, 6, 'y', 12);
-      ring(shroud, m.rubber, x, 417, z, 10, 5.4, 12, 'y', 20);
+      cyl(studs, m.steel, x, 405, z, 3.4, 22, 'y', 12);
+      cyl(studs, m.dark, x, 398, z, 7, 5, 'y', 6);
+      cyl(studs, m.light, x, 414, z, 5.5, 4, 'y', 16);
+      cyl(studs, m.light, x, 417, z, 3.2, 2, 'y', 16, 5.5);
+      ring(part('bushings'), m.rubber, x, 417, z, 10, 5.4, 12, 'y', 20);
     }
   // Letterforms drawn as closed contours, independent of external fonts.
   function letter(x, points, holes = []) {

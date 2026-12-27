@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { meshIds } from '../src/catalog/index.js';
+import { drawings } from '../src/catalog/oem.js';
+import { partRows, searchParts, groupFor } from '../src/catalog/lookup.js';
+import { references } from '../src/catalog/references.js';
+
+export function checkCatalog(groups) {
+  const mapped = new Set(),
+    numbers = new Set();
+  for (const id of ['engine', ...meshIds]) {
+    const rows = partRows(id);
+    assert(rows.length, id);
+    for (const { plate, position, title, quantity, variants } of rows) {
+      mapped.add(plate + '/' + position);
+      assert(title && Number.isInteger(quantity) && quantity > 0, id);
+      assert(searchParts(plate).includes(id), id);
+      for (const v of variants) {
+        assert.match(v.number, /^[A-Z0-9]{11}$/);
+        for (const date of [v.from, v.until]) if (date) assert.match(date, /^(0[1-9]|1[012])\/\d{4}$/);
+        assert(searchParts(v.number).includes(id), id + ' ' + v.number);
+        numbers.add(v.number);
+      }
+    }
+  }
+  for (const [plate, items] of Object.entries(drawings)) {
+    assert(references([plate])[0].drawing, plate);
+    for (const n of Object.keys(items)) assert(mapped.has(plate + '/' + n), plate + '/' + n);
+  }
+  assert.equal(searchParts('11 22 8 507 622')[0], 'flywheelScrews');
+  assert.equal(searchParts('12528626671')[0], 'dummyPlug');
+  assert.equal(searchParts('b48a20p')[0], 'engine');
+  assert.equal(groupFor('dummyPlug'), 'harness');
+  assert.deepEqual(searchParts('   '), []);
+  assert.deepEqual(
+    partRows('adjuster').map((r) => r.position),
+    ['07', '08'],
+  );
+  assert.deepEqual(
+    partRows('followers').map((r) => r.position),
+    ['08', '07'],
+  );
+  for (const id of [
+    'flywheelScrews',
+    'rodBolts',
+    'mainScrews',
+    'ductScrews',
+    'starterScrews',
+    'lidBolts',
+    'baffleBolts',
+    'railBolts',
+    'sumpBolts',
+    'hotPipeBolts',
+    'mainShells',
+    'thrustShells',
+    'rodShells',
+    'caseBolts',
+    'caseVertical',
+    'caseDowels',
+    'pumpBolts',
+    'supportBolts',
+    'pumpDowels',
+  ]) {
+    // Alternative part numbers do not add extra fasteners or bearings.
+    const rows = partRows(id);
+    const count = rows.filter((row) => row.plate === rows[0].plate).reduce((n, row) => n + row.quantity, 0);
+    assert.equal(groups[id].children.length, count, id);
+  }
+  console.log(
+    Object.keys(drawings).length,
+    'drawings,',
+    mapped.size,
+    'positions,',
+    numbers.size,
+    'BMW numbers',
+  );
+}

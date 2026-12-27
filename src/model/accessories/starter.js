@@ -1,4 +1,4 @@
-export function starter({ part, m, box, cyl, ring, pipe, bolt, s, c, yz, shape, rib, circ }) {
+export function starter({ part, screw, m, box, cyl, ring, pipe, bolt, s, c, yz, shape, rib, circ }) {
   // 12_2897. Separate starter and pinion beside the flywheel.
   const st = part('starterMotor'),
     sy = -15,
@@ -34,8 +34,8 @@ export function starter({ part, m, box, cyl, ring, pipe, bolt, s, c, yz, shape, 
     [sy, sz - 39],
   ]) {
     rib(st, m.al, 192, [sy, sz], [y, z], 11, 21, 3);
-    cyl(st, m.steel, 191, y, z, 8, 15, 'x', 16);
-    bolt(st, 181, y, z, 'x', 5, -1);
+    ring(st, m.steel, 191, y, z, 8, 4.2, 15, 'x', 16);
+    screw(part('starterScrews'), [183.5, y, z], [-1, 0, 0], 8, 45);
   }
   pipe(
     st,

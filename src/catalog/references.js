@@ -1,4 +1,10 @@
 const drawings = {
+  '12_2902': 'silnik-elektryka/skrzynka-sterownikow-12_2902',
+  '13_2527': 'mieszanka-paliwowa/zawor-odpow-zbiornika-paliwa-13_2527',
+  '17_1821': 'chlodnica/weze-plynu-chlodzacego-ukladu-chlodzenia-17_1821',
+  '17_1823': 'chlodnica/komponenty-elektryczne-17_1823',
+  '18_1484': 'uklad-wydechowy/sonda-lambda-elementy-dod-18_1484',
+  '18_1952': 'uklad-wydechowy/czuj-filtra-czastek-zamontowane-czesci-18_1952',
   '17_1816': 'chlodnica/elementy-mocujace-chlod-plynu-chlodz-17_1816',
   '18_1953': 'uklad-wydechowy/katalizator-przy-silniku-18_1953',
   '64_2805': 'ogrzewanie-i-klimatyzacja/sprezarka-klimatyzacji-64_2805',

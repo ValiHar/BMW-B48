@@ -117,8 +117,9 @@ export function intake({ part, m, box, cyl, ring, pipe, bolt, X, Y, Z, sub, shaf
   drive.rotation.y = Math.PI;
   plug('throttle', drive, 0, 0, 0);
   ring(adapter, m.rubber, 239, Y, Z, 32, 27, 3, 'x');
-  cyl(adapter, m.black, 250, 251, Z, 7, 12, 'y', 16);
-  box(adapter, m.black, 250, 258, Z, 15, 12, 34, 2);
-  bolt(adapter, 250, 265, Z - 12, 'y', 3.3);
-  plug('boost', adapter, 250, 260, Z + 11);
+  const boost = part('boostSensor');
+  cyl(boost, m.black, 250, 251, Z, 7, 12, 'y', 16);
+  box(boost, m.black, 250, 258, Z, 15, 12, 34, 2);
+  bolt(boost, 250, 265, Z - 12, 'y', 3.3);
+  plug('boost', boost, 250, 260, Z + 11);
 }

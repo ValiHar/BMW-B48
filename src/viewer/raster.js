@@ -22,7 +22,7 @@ export function raster(ctx, scene, cam, atlas, W, H) {
       mt = a.finish.array,
       ix = g.index.array;
     const q = new T.Matrix4().multiplyMatrices(vp, o.matrixWorld).elements,
-      r = cam.matrixWorldInverse.elements;
+      r = new T.Matrix4().multiplyMatrices(cam.matrixWorldInverse, o.matrixWorld).elements;
     const v = o.buff || (o.buff = new Float32Array(p.length * 2));
     for (let i = 0, j = 0; i < p.length; i += 3, j += 6) {
       let x = p[i],

@@ -1,4 +1,6 @@
 export const icons = {
+  drive:
+    '<g transform="rotate(32 12 12)"><path d="M5 3h14v9h-5l-2-2-2 2H5ZM5 6h14m-9 7-1 5m5-5 1 5"/><circle cx="12" cy="18.5" r="3"/></g>',
   list: '<path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/>',
   save: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   full: '<path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/>',

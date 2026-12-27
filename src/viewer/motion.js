@@ -58,6 +58,8 @@ export function position(out, id, t, end) {
     }
     case 'airbox':
       return through(0, 0.21, 0.87, -610, 0, 0);
+    case 'aftertreatment':
+      return through(0, 0.28, 0.8, 235, 0, -445);
     case 'turbo':
       return through(0.04, 0.31, 0.89, 0, 0, -410);
     case 'shroud':
@@ -160,6 +162,7 @@ const detailLayout = {
   low: [0, 508],
   intake: [0, 279],
   turbo: [507, 486],
+  aftertreatment: [507, 765],
   intercooler: [0, -79],
   hotpipe: [-455, -26],
   coldpipe: [425, -20],

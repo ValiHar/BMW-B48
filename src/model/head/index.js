@@ -4,6 +4,7 @@ import { valveTrain } from './valveTrain.js';
 import { coverAndSensors } from './coverAndSensors.js';
 import { ignition } from './ignition.js';
 import { acousticCover } from './acousticCover.js';
+import { ventilation } from './ventilation.js';
 
 export function buildHead(api) {
   const { T, part, cyl, ring, extrude } = api;
@@ -29,9 +30,9 @@ export function buildHead(api) {
 
   // Geometry inferred from BMW 61EE sheets 530312, 530094 and 547213.
   // Non-catalogue dimensions and the internal passages are illustrative.
-  const head = part('head'),
+  const head = part('headCasting'),
     eccentric = part('eccentricShaft'),
-    shroud = part('shroud');
+    shroud = part('trimPanel');
   const sides = [-1, 1],
     webs = mainBearings;
   function poly(points, r = 0, hole = false) {
@@ -111,6 +112,7 @@ export function buildHead(api) {
   cylinderHead(tools);
   valveTrain(tools);
   coverAndSensors(tools);
+  ventilation(tools);
   ignition(tools);
   acousticCover(tools);
 }

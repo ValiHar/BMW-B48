@@ -1,11 +1,13 @@
 import { flywheel } from './flywheel.js';
 import { balancers } from './balancers.js';
 import { oilPump } from './oilPump.js';
+import { lubrication } from './lubrication.js';
 import { boreSpacing, crankRadius, rodLength } from '../dimensions.js';
 // Nominal sizes in millimetres. Four throws, paired outer and inner pistons.
 // Piston pin heights follow the slider-crank geometry. Web outlines,
 // gear tooth counts, rod shape and piston crown are illustrative.
-export function buildCrankDrive({ T, part, m, box, cyl, ring, pipe, bolt, extrude }) {
+export function buildCrankDrive(api) {
+  const { T, part, m, box, cyl, ring, pipe, bolt, extrude, screw } = api;
   const shaft = part('crank'),
     set = part('crowns'),
     pi = Math.PI;
@@ -68,8 +70,8 @@ export function buildCrankDrive({ T, part, m, box, cyl, ring, pipe, bolt, extrud
   channel.lineTo(5.4, 39);
   channel.bezierCurveTo(5.4, 31, -5.4, 31, -5.4, 39);
   arm.holes.push(channel);
-  const caps = part('caps'),
-    mains = part('mains'),
+  const caps = part('rodCaps'),
+    mains = part('bearingCaps'),
     block = part('crankcase');
   function half(g, mat, r, R, w, x = 0) {
     const q = new T.Shape();
@@ -87,17 +89,18 @@ export function buildCrankDrive({ T, part, m, box, cyl, ring, pipe, bolt, extrud
     cyl(shaft, m.chrome, x, 0, 0, 25, 26, 'x', 56);
     for (const s of [-1, 1]) {
       const seat = group(s > 0 ? block : mains, x, 0, 0, s > 0 ? 0 : pi);
-      half(seat, m.steel, 25.15, 27, 19.5);
+      const shell = group(part(i === 2 ? 'thrustShells' : 'mainShells'), x, 0, 0, s > 0 ? 0 : pi);
+      half(shell, m.steel, 25.15, 27, 19.5);
       half(seat, s > 0 ? m.al : m.iron, 27, 38, 19);
-      half(seat, m.dark, 25.08, 25.3, 1.9);
-      if (i === 2) for (const d of [-1, 1]) half(seat, m.brass, 25.25, 33, 1.5, d * 10.6);
+      half(shell, m.dark, 25.08, 25.3, 1.9);
+      if (i === 2) for (const d of [-1, 1]) half(shell, m.brass, 25.25, 33, 1.5, d * 10.6);
       if (s > 0) box(seat, m.al, 0, 56, 0, 18, 45, 68, 2);
       for (const d of [-1, 1]) {
         box(seat, s > 0 ? m.al : m.iron, 0, s > 0 ? 19 : 16, d * 41, 19, s > 0 ? 38 : 32, 28, 2);
         cyl(seat, m.steel, 0, 1.6, d * 45, 9, 3, 'y', 18);
         if (s < 0) {
           cyl(seat, m.iron, 0, 22, d * 45, 10, 26);
-          bolt(seat, 0, 38, d * 45, 'y', 7.1);
+          screw(part('mainScrews'), [x, -35, d * 45], [0, -1, 0], 10, 85);
         } else {
           box(seat, m.al, 0, 34, d * 55, 20, 68, 26, 2);
           box(seat, m.al, 0, 54, d * 31, 19, 52, 22, 1.7);
@@ -133,13 +136,13 @@ export function buildCrankDrive({ T, part, m, box, cyl, ring, pipe, bolt, extrud
     const cap = group(caps, x, y, z, pi);
     for (const piece of [rod, cap]) {
       half(piece, m.light, 26.8, 31.9, 20.5);
-      half(piece, m.steel, 25.12, 26.81, 21);
+      half(group(part('rodShells'), x, y, 0, piece === cap ? pi : 0), m.steel, 25.12, 26.81, 21);
       half(piece, m.al, 31.7, 33.2, 10);
       for (const d of [-1, 1]) {
         cyl(piece, m.al, 0, 9.5, 33 * d, 7.3, 19, 'y', 20);
         box(piece, m.al, 0, 7, 30.7 * d, 15, 14, 7, 1);
         cyl(piece, m.dark, 0, 0.4, 33 * d, 7.45, 0.8, 'y', 20);
-        if (piece === cap) bolt(piece, 0, 21.5, 33 * d, 'y', 5.9);
+        if (piece === cap) screw(part('rodBolts'), [x, y - 19, d * 33], [0, -1, 0], 9, 47, 1.25);
         else cyl(piece, m.steel, 0, 19, 33 * d, 4.35, 1, 'y', 16);
       }
     }
@@ -272,16 +275,11 @@ export function buildCrankDrive({ T, part, m, box, cyl, ring, pipe, bolt, extrud
   cyl(shaft, m.chrome, -213.5, 0, 0, 15, 37, 'x');
   box(shaft, m.steel, -219, 15.75, 0, 19, 3, 5, 0.5);
   cyl(shaft, m.chrome, 217.5, 0, 0, 13, 45, 'x');
-  ring(shaft, m.al, 246, 0, 0, 48, 13, 12, 'x', 56);
   ring(shaft, m.chrome, 235.25, 0, 0, 44.95, 13, 9.5, 'x', 56);
-  ring(shaft, m.steel, 247, 0, 0, 24, 16, 11, 'x', 48);
-  for (let i = 0; i < 8; i++) {
-    const a = (pi * i) / 4;
-    cyl(shaft, m.void, 252, 36 * Math.sin(a), 36 * Math.cos(a), 6, 0.7, 'x', 16);
-  }
-  cyl(shaft, m.chrome, 254, 15, 39, 4, 8, 'x');
-  const tools = { T, part, m, box, cyl, ring, pipe, bolt, pi, shaft, group, cheek, half, gear };
+  ring(shaft, m.steel, 246, 0, 0, 24, 16, 12, 'x', 48);
+  const tools = { T, part, m, box, cyl, ring, pipe, bolt, screw, pi, shaft, group, cheek, half, gear };
   flywheel(tools);
   balancers(tools);
   oilPump(tools);
+  lubrication(api);
 }

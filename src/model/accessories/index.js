@@ -2,6 +2,7 @@ import { timing } from './timing.js';
 import { timingCase } from './timingCase.js';
 import { beltDrive } from './beltDrive.js';
 import { cooling } from './cooling.js';
+import { coolantCircuit } from './coolantCircuit.js';
 import { oilFilter } from './oilFilter.js';
 import { starter } from './starter.js';
 
@@ -68,6 +69,7 @@ export function buildAccessories(api) {
   timingCase(tools);
   beltDrive(tools);
   cooling(tools);
+  coolantCircuit(tools);
   oilFilter(tools);
   starter(tools);
 }

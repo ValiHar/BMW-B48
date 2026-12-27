@@ -3,7 +3,7 @@ const cylinders = cylinderCenters;
 
 // Plate 12_2916 separates the modules but does not define the pinout or
 // installed paths. Each branch runs from a mating plug to a shared waypoint.
-export function sensorCables({ m, part, mate, run, outlets }) {
+export function sensorCables({ m, part, mate, run, outlets, box, cyl, socket }) {
   const upper = part('sensors2'),
     lower = part('sensors1');
   const blue = (points, r, clips) => run(upper, m.sensorBlue, points, r, clips);
@@ -47,11 +47,19 @@ export function sensorCables({ m, part, mate, run, outlets }) {
   blue([mate(upper, 'vanos1'), [254, 411, 48], [254, 416, -12], vanos], 3.7, [0.53]);
   blue([mate(upper, 'iat'), [-290, 342, -76], [-266, 375, -93], rear], 3.6, [0.37]);
   blue([rear, [-187, 395, -130], [-148, 383, -208], turbo], 4, [0.4, 0.74]);
+  blue([mate(upper, 'headTemp'), [120, 312, -148], [107, 374, -129], [60, 411, -89]], 3.3, [0.36]);
   blue([mate(upper, 'wastegate'), [-91, 300, -277], turbo]);
+  for (const [id, x] of [
+    ['regulatingProbe', 72],
+    ['monitorProbe', 122],
+  ]) {
+    blue([mate(upper, id), [x, 372, -78], [x, 390, -81], x === 72 ? [60, 411, -89] : [140, 411, -89]], 3);
+  }
+  blue([mate(upper, 'filterPressure'), [252, 335, -208], [265, 373, -162], vanos], 3.4, [0.38, 0.75]);
   blue([mate(upper, 'bypass'), [-107, 219, -293], [-123, 274, -287], turbo], 3, [0.5]);
   blue([mate(upper, 'pump', 16, 8), [-165, 364, 151], [-201, 351, 133], front, [-220, 383, 42]], 3.3, [0.52]);
   blue([mate(upper, 'rail'), [222, 328, 143], [242, 352, 113], [255, 396, 76], [254, 411, 48]], 3, [0.53]);
-  // Secondary lock / unused termination on the upper branch.
+  // The blind plug on the end of module 2 is item 09, not a sensor.
   blue(
     [
       [-209, 405, 0],
@@ -60,16 +68,12 @@ export function sensorCables({ m, part, mate, run, outlets }) {
     ],
     2.8,
   );
-  const cap = part('sensors2');
-  run(
-    cap,
-    m.rubber,
-    [
-      [-244, 398, -8],
-      [-254, 392, -8],
-    ],
-    5,
-  );
+  box(upper, m.black, -251, 398, -8, 15, 12, 16, 2);
+  socket('blind', upper, -258.5, 398, -8, 0, -Math.PI / 2);
+  const cap = part('dummyPlug');
+  const [capX, capY, capZ] = mate(cap, 'blind', 15, 11);
+  cyl(cap, m.rubber, capX - 2, capY, capZ, 6, 7, 'x', 18);
+  box(cap, m.dark, capX + 3, capY, capZ - 8, 8, 7, 3, 1);
   const main = [213, 159, 137],
     tee = [-36, 173, 140],
     down = [-187, 168, 135];
@@ -98,6 +102,7 @@ export function sensorCables({ m, part, mate, run, outlets }) {
   );
   for (const x of [-91, 91]) green([mate(lower, 'knock' + x), [x, 150, 119], [x, 163, 122]]);
   green([mate(lower, 'pressure'), [158, 171, 134], [154, 160, 119]]);
+  green([mate(lower, 'oilValve'), [120, 88, 133], [154, 160, 119]]);
   green([mate(lower, 'temperature'), [-8, 147, 132], tee]);
   green([mate(lower, 'crank'), [213, 48, 191], [213, 110, 183], main], 3.4, [0.48]);
   green([mate(lower, 'throttle'), [216, 182, 98], main]);
@@ -109,9 +114,12 @@ export function sensorCables({ m, part, mate, run, outlets }) {
     [0.23, 0.54, 0.79],
   );
   green([mate(lower, 'map'), [-69, 202, 280], [-81, 178, 267], intake]);
+  green([mate(lower, 'purge'), [-145, 258, 286], [-157, 214, 278], [-145, 181, 245], intake], 3.1, [0.55]);
   green([mate(lower, 'shutoff'), [42, 194, 285], [22, 161, 245]]);
   green([mate(lower, 'ac'), [-32, -11, 230], [-47, 25, 253], [-65, 115, 254], intake], 3.2, [0.48]);
   green([mate(lower, 'thermostat', 18), [-60, 97, 237], [-72, 132, 240], intake], 3.1, [0.42]);
+  green([mate(lower, 'auxPump'), [74, 105, 291], [42, 147, 270], [22, 161, 245]], 3.5, [0.46]);
+  green([mate(lower, 'coolantValve'), [154, 130, 291], [157, 146, 265], [152, 158, 229]], 3.1);
 }
 
 export function injectionCables({ m, part, mate, run, outlets, box, socket }) {

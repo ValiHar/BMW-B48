@@ -8,6 +8,7 @@ export function coverAndSensors({
   ring,
   bolt,
   extrude,
+  screw,
   socket,
   pi,
   tau,
@@ -99,7 +100,7 @@ export function coverAndSensors({
       const u = x === 0 && s > 0 ? 13 : x;
       box(cover, m.black, u, 353, 83 * s, 5, 55, 8, 1);
       cyl(cover, m.black, u, 340, 85 * s, 7.5, 35, 'y', 16);
-      bolt(cover, u, 360, 85 * s, 'y', 4.5);
+      screw(part('lidBolts'), [u, 357.5, 85 * s], [0, 1, 0], 6, 29);
     }
     for (const x of X) {
       if (s > 0 && x < -100) continue;
@@ -133,7 +134,7 @@ export function coverAndSensors({
   for (const x of [-176, -91, 0, 91, 176]) {
     box(cover, m.black, x, 396, -34, 5, 6, 82, 1);
     cyl(cover, m.black, x, 396, 0, 9, 10, 'y', 18);
-    bolt(cover, x, 403, 0, 'y', 4.5);
+    screw(part('lidBolts'), [x, 401, 0], [0, 1, 0], 6, x === 0 ? 59 : 29);
   }
   for (const s of sides) {
     const sensor = local(part('camSensors'), -161, 393, s * 41);
@@ -155,7 +156,7 @@ export function coverAndSensors({
   ring(cover, m.dark, -140, 358, 85, 17, 13.2, 6, 'z').scale.y = 1.86;
   for (const x of [-110, -56, 58, 112]) {
     cyl(cover, m.black, x, 335, -85, 7, 30, 'y', 18);
-    bolt(cover, x, 352, -85, 'y', 4);
+    box(cover, m.black, x, 350, -85, 8, 2, 9, 1);
   }
   // Oil fill neck projects through the removable acoustic shroud.
   const cap = local(cover, capX, 427, capZ);

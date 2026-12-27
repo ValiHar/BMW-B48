@@ -2,6 +2,7 @@ import { Vector3 as V } from 'three';
 import { meshIds, parentOf, families } from '../catalog/index.js';
 import { position, compactView } from './motion.js';
 import { clamp, $ } from './ui.js';
+import { movingParts } from './crankMotion.js';
 
 // In the overview all descendants share their assembly transform, selection
 // and label. In detail mode they move independently in engine coordinates.
@@ -29,6 +30,7 @@ export function frameModel({
   selected,
   hot,
   progress,
+  driving,
 }) {
   let compact = small && !landscape;
   const cos = Math.cos,
@@ -45,20 +47,24 @@ export function frameModel({
     const o = parts[mesh],
       root = parentOf[mesh],
       id = assembly ? mesh : root;
-    o.visible = alone
-      ? id === alone
-      : assembly
-        ? root === assembly
-        : !family || families[family].includes(root);
+    // Frame the full travel at the rest pose so turning the shaft never moves the camera.
+    o.visible = driving
+      ? movingParts.has(mesh)
+      : alone
+        ? id === alone
+        : assembly
+          ? root === assembly
+          : !family || families[family].includes(root);
     if (!o.visible) continue;
     visible.set(id, o);
-    position(o.position, id, progress, offsets[id]);
+    position(o.position, id, driving ? 0 : progress, offsets[id]);
     // Rotate the free fasteners a little so the rear row is visible from the home camera.
+    if (root === 'headbolts') o.rotation.y = 0;
     if (id === 'headbolts') {
       const k = clamp((progress - 0.94) / 0.06, 0, 1);
       o.rotation.y = 0.24 * k * k * (3 - 2 * k);
     }
-    if (family && !assembly && !alone) compactView(id, o.position, progress);
+    if (family && !assembly && !alone && !driving) compactView(id, o.position, progress);
     const b = o.geometry.boundingBox;
     for (let i = 0; i < 8; i++) {
       let v = new V(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z)
@@ -98,7 +104,8 @@ export function frameModel({
   if (drawer && !small) top = Math.max(96, top);
   if (compact && mode === 'detail') bottom = H - panel.offsetHeight - 25;
   if (small && alone && !mode && !landscape) bottom = H - 154;
-  if ((family || assembly) && !alone) top = Math.max(landscape ? 71 : compact ? 114 : 112, top);
+  if ((family || assembly || driving) && !alone) top = Math.max(landscape ? 71 : compact ? 114 : 112, top);
+  if (driving && compact) bottom -= 20;
   if (!small && !drawer && W / H < 1.38) {
     top = Math.max(78, top);
     rightEdge -= 45;

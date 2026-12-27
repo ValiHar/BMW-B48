@@ -6,6 +6,7 @@ export function timing({
   cyl,
   ring,
   bolt,
+  screw,
   socket,
   pi,
   s,
@@ -37,8 +38,8 @@ export function timing({
     for (let i = 0; i < 7; i++) ring(valve, m.dark, 203 + 2 * i, 350, z, 10.15, 9.5, 0.9, 'x', 20);
     cyl(valve, m.chrome, 246, 350, z, 3.8, 5, 'x', 16);
     // External central-valve actuator with stepped socket and two mounting lugs
-    const actuator = part('solenoids');
-    ring(actuator, m.rubber, 244, 350, z, 23, 10, 3.8, 'x');
+    const actuator = part('vanosMotors');
+    ring(part('vanosSeals'), m.rubber, 244, 350, z, 23, 10, 3.8, 'x');
     cyl(actuator, m.dark, 251, 350, z, 20, 10, 'x');
     cyl(actuator, m.black, 258, 350, z, 17.5, 7, 'x');
     cyl(actuator, m.dark, 262, 350, z, 11, 2, 'x');
@@ -47,7 +48,7 @@ export function timing({
     socket('vanos' + side, actuator, 253, 380, z + side * 7, -pi / 2);
     for (let u of [-1, 1]) {
       rib(actuator, m.steel, 248, [350 + u * 12, z - u * 6], [350 + u * 23, z - u * 14], 6, 13, 2);
-      bolt(actuator, 252, 350 + u * 23, z - u * 14, 'x', 4.1);
+      screw(part('vanosBolts'), [251, 350 + u * 23, z - u * 14], [1, 0, 0], 6, 18);
     }
   }
   ring(chain, m.steel, 222, 0, 0, 17.4, 13.2, 8, 'x');

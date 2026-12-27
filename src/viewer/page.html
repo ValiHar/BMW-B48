@@ -61,6 +61,13 @@
           ><button data-i="fit" title="Ansicht einpassen" aria-label="Ansicht einpassen" id="fit"></button>
         </div>
         <button
+          id="drive"
+          data-i="drive"
+          class="glass"
+          title="Kurbeltrieb bewegen"
+          aria-label="Kurbeltrieb bewegen"
+        ></button>
+        <button
           id="wiring"
           data-i="wiring"
           class="glass"
@@ -82,8 +89,10 @@
       <section id="dock" class="glass" aria-label="Explosionsansicht">
         <button id="play" data-i="play" title="Animation abspielen" aria-label="Animation abspielen"></button>
         <div class="level">
-          <label for="slider">Explosionsgrad <output id="pct" for="slider">100 %</output></label
+          <label for="slider"
+            ><span id="quantity">Explosionsgrad</span> <output id="pct" for="slider">100 %</output></label
           ><input id="slider" type="range" min="0" max="100" step="1" value="100" style="--pct:100%" />
+          <div id="travel" hidden title="Kolbenweg ab dem oberen Totpunkt in Millimetern"></div>
         </div>
         <div class="rule"></div>
         <button
