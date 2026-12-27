@@ -1,0 +1,61 @@
+import { build } from 'esbuild';
+import { readFileSync as read, writeFileSync as write, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { meshIds } from '../src/catalog/index.js';
+import { materials } from '../src/model/materials.js';
+
+const require = createRequire(import.meta.url);
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const fast = process.argv.includes('--fast');
+const preview = process.argv.includes('--preview');
+const cache = 'assets/geometry.gz';
+const signature = createHash('sha256')
+  .update(JSON.stringify([meshIds, Object.keys(materials)]))
+  .digest('hex');
+let geometry;
+if (fast) {
+  if (read('assets/layout.txt', 'utf8').trim() !== signature)
+    throw Error('Mesh or material order changed. Run npm run build first.');
+  geometry = read(cache);
+} else {
+  const { encode } = await import('./geometry.mjs');
+  geometry = encode(preview);
+  if (!preview) {
+    mkdirSync('assets', { recursive: true });
+    write(cache, geometry);
+    write('assets/layout.txt', signature + '\n');
+  }
+}
+
+const three = dirname(dirname(require.resolve('three')));
+const inter = dirname(require.resolve('@fontsource-variable/inter'));
+const bundle = (
+  await build({
+    entryPoints: ['src/viewer/app.js'],
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    minify: true,
+    target: 'es2020',
+    write: false,
+    legalComments: 'none',
+  })
+).outputFiles[0].text;
+const licenses = [three, inter]
+  .map((d) => read(join(d, 'LICENSE'), 'utf8'))
+  .join('\n')
+  .replaceAll('--', '- -');
+const page = read('src/viewer/page.html', 'utf8')
+  .replace('STYLE_DATA', () => read('src/viewer/style.css', 'utf8'))
+  .replace('FONT_DATA', () => read(join(inter, 'files/inter-latin-wght-normal.woff2')).toString('base64'))
+  .replace('GEOMETRY_DATA', () => geometry.toString('base64'))
+  .replace('SCRIPT_DATA', () => bundle.replaceAll('</script', '<\\/script'))
+  .replace('</head>', () => '<!--\n' + licenses + '\n-->\n</head>');
+
+const dest = preview ? '.cache/preview' : 'dist';
+mkdirSync(dest, { recursive: true });
+write(join(dest, 'index.html'), page);
+console.log(dest + '/index.html', Buffer.byteLength(page), 'bytes');

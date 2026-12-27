@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import { gunzipSync } from 'node:zlib';
+import { build } from '../src/model/model.js';
+import { assemblyIds, meshIds, families, breakdowns, catalog, members } from '../src/catalog/index.js';
+import { references } from '../src/catalog/references.js';
+import { positions, position, compactView, bounds, initPitch, initYaw } from '../src/viewer/motion.js';
+import { decodeGeometry } from '../src/viewer/decode.js';
+import { encode } from '../scripts/geometry.mjs';
+import * as T from 'three';
+let groups = build();
+for (let g of Object.values(groups)) g.updateMatrixWorld(true);
+let bad = 0;
+function test(start, axis, depth, names, title) {
+  const v = new T.Vector3(...axis).normalize();
+  for (let side of [1, -1]) {
+    const ray = new T.Raycaster(
+      new T.Vector3(...start).addScaledVector(v, side < 0 ? depth : 0),
+      v.clone().multiplyScalar(side),
+      0,
+      depth,
+    );
+    for (let id of names.flatMap((name) => members[name] ?? [name])) {
+      let h = ray.intersectObject(groups[id], true);
+      if (h.length) {
+        bad++;
+        console.log(
+          title,
+          id,
+          start,
+          h.slice(0, 4).map((q) => q.point.toArray().map((x) => +x.toFixed(1))),
+        );
+      }
+    }
+  }
+}
+for (let x of [-182, -91, 0, 91, 182])
+  for (let s of [-1, 1]) test([x, 120, 56 * s], [0, 1, 0], 200, ['block', 'gasket', 'head'], 'M11');
+for (let x of [-136.5, -45.5, 45.5, 136.5]) {
+  test([x, 227, 0], [0, 1, 0], 174, ['head', 'cover'], 'plug');
+  test([x, 236, 17], [0, 87, 88], 123, ['head'], 'DI');
+  for (let s of [-1, 1])
+    for (let t of [-1, 1])
+      test([x + 18 * t, 231, 16.9 * s], [0, Math.cos(0.242), s * Math.sin(0.242)], 94, ['head'], 'valve');
+}
+console.log('intersections along centerlines', bad);
+
+assert.equal(bad, 0);
+assert.deepEqual(Object.values(families).flat().sort(), [...assemblyIds].sort());
+assert.deepEqual(Object.keys(groups), meshIds);
+const names = Object.keys(catalog);
+for (const id of names) {
+  const entry = catalog[id];
+  assert(
+    references(entry.plates, entry.callout).every((ref) => ref.drawing && ref.realOEM),
+    id,
+  );
+  assert(entry.title && entry.description && entry.plates?.length && entry.callout, id);
+  assert(
+    entry.plates.every((plate) => /^\d{2}_\d{4}$/.test(plate)),
+    id,
+  );
+}
+const sockets = new Map(),
+  plugs = new Map();
+for (const [id, group] of Object.entries(groups)) {
+  assert(group.children.length, id);
+  group.traverse((object) => {
+    const [kind, key] = object.name.split(':');
+    if (kind === 'socket' || kind === 'plug') {
+      const registry = kind === 'socket' ? sockets : plugs;
+      assert(!registry.has(key), key);
+      registry.set(key, object.matrixWorld);
+    }
+  });
+}
+assert.deepEqual([...sockets.keys()].sort(), [...plugs.keys()].sort());
+for (const [key, matrix] of sockets) {
+  assert(
+    matrix.elements.every((n, i) => Math.abs(n - plugs.get(key).elements[i]) < 1e-6),
+    key,
+  );
+}
+for (const x of [-136.5, -45.5, 45.5, 136.5]) {
+  for (const prefix of ['di', 'coil', 'port']) assert(plugs.has(prefix + x));
+}
+for (const id of [
+  'level',
+  'pressure',
+  'knock-91',
+  'knock91',
+  'vanos-1',
+  'vanos1',
+  'servo',
+  'wastegate',
+  'bypass',
+  'iat',
+  'pump',
+  'map',
+  'crank',
+  'boost',
+  'thermostat',
+  'ac',
+  'shutoff',
+  'throttle',
+  'temperature',
+])
+  assert(plugs.has(id), id);
+console.log(sockets.size, 'matching electrical connector pairs');
+
+// Use the browser decoder on a newly encoded preview. AO is the only field
+// that needs the native baker. Coordinate resolution is 1/64 mm.
+const raw = gunzipSync(encode(true, groups));
+const decoded = decodeGeometry(new DataView(raw.buffer, raw.byteOffset, raw.byteLength));
+const parts = {};
+for (const id of meshIds) {
+  const box = new T.Box3().setFromObject(groups[id], true);
+  assert(!box.isEmpty(), id);
+  const geometry = decoded[id];
+  for (const end of ['min', 'max']) {
+    assert(geometry.boundingBox[end].distanceTo(box[end]) < 0.04, id);
+  }
+  parts[id] = { geometry };
+}
+const offsets = positions(parts);
+for (let f = 0; f <= 100; f++) {
+  const t = f / 100;
+  let locations = {};
+  for (let id of names) {
+    let p = position(new T.Vector3(), id, t, offsets[id]);
+    locations[id] = p;
+    if (!f) assert(p.length() < 1e-8, id);
+    if (f === 100) assert(p.distanceTo(offsets[id]) < 1e-7, id);
+    let q = p.clone();
+    compactView(id, q, t);
+    assert([...p, ...q].every(Number.isFinite), id);
+  }
+  // Pistons only move sideways when completely outside the four bores.
+  let p = locations.pistons,
+    b = bounds(parts, 'pistons');
+  if (p.x < -0.001 && b.max.x + p.x > -200 && b.min.z + p.z < 110) assert(p.y + b.min.y > 225);
+  if (p.z + b.min.z < 95) assert(p.y + b.max.y < locations.gasket.y + 225.6);
+}
+
+// Project the actual vertices. Projecting the corners of a box would give
+// false positives on bent cables, diagonal shafts and other thin parts.
+const right = new T.Vector3(Math.cos(initYaw), 0, -Math.sin(initYaw));
+const up = new T.Vector3(
+  -Math.sin(initYaw) * Math.sin(initPitch),
+  Math.cos(initPitch),
+  -Math.cos(initYaw) * Math.sin(initPitch),
+);
+function projectedBounds(id) {
+  const result = new T.Box2(),
+    vertex = new T.Vector3(),
+    point = new T.Vector2();
+  const vertices = decoded[id].attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    vertex.fromBufferAttribute(vertices, i).add(offsets[id]);
+    result.expandByPoint(point.set(vertex.dot(right), vertex.dot(up)));
+  }
+  return result;
+}
+function area(rect) {
+  const size = rect.getSize(new T.Vector2());
+  return size.x * size.y;
+}
+for (const group of Object.values(breakdowns)) {
+  const previous = new Map();
+  for (const id of Object.keys(group)) {
+    const rect = projectedBounds(id);
+    for (const [other, box] of previous) {
+      const overlap = area(box.clone().intersect(rect));
+      assert(overlap < 0.15 * Math.min(area(rect), area(box)), id + ' obscures ' + other);
+    }
+    previous.set(id, rect);
+  }
+}
+console.log(
+  assemblyIds.length,
+  'assemblies,',
+  Object.keys(breakdowns).length,
+  'detail views, 34 component axes and 101 animation positions verified',
+);

@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node export.mjs",
-    "build:fast": "node export.mjs --fast",
-    "test": "node src/verify.mjs"
+    "build": "node scripts/build.mjs",
+    "build:fast": "node scripts/build.mjs --fast",
+    "build:preview": "node scripts/build.mjs --preview",
+    "test": "node tests/model.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

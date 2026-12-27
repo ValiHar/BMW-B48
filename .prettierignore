@@ -1,0 +1,5 @@
+dist/
+.cache/
+assets/
+package-lock.json
+Lizenzen/
