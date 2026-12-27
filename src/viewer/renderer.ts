@@ -1,3 +1,5 @@
+import { meshIds } from '../catalog/index.ts';
+import type { Surface } from './surface.ts';
 import { materials } from '../model/materials.ts';
 import * as T from 'three';
 import { side, nmat, studio } from './lighting.ts';
@@ -22,17 +24,38 @@ export async function makeView(canvas: HTMLCanvasElement) {
   tex.minFilter = T.LinearFilter;
   tex.needsUpdate = true;
 
-  for (const [id, g] of Object.entries(decodeGeometry(bytes))) {
+  const picking = { value: false };
+  const geometries = decodeGeometry(bytes);
+  for (const [i, id] of meshIds.entries()) {
+    const g = geometries[id];
     let mat = new T.ShaderMaterial({
-      uniforms: { atlas: { value: tex }, emph: { value: 0 } },
+      uniforms: {
+        atlas: { value: tex },
+        emph: { value: 0 },
+        layer: { value: 0 },
+        opacity: { value: 1 },
+        picking,
+        code: { value: i + 1 },
+        tint: { value: new T.Vector3() },
+      },
       vertexShader: `
     attribute float finish,ao;
+    uniform float layer;
     varying vec3 vN, vLocal;varying float vF,vA;
-    void main(){vLocal=position;vF=finish;vA=ao;vN=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+    void main(){
+      vLocal=position;vF=finish;vA=ao;vN=normalMatrix*normal;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      // Separate depth ranges for the reference housing, model and selection.
+      gl_Position.z=(gl_Position.z-2.*layer*gl_Position.w)/3.;
+    }
    `,
       fragmentShader: `
-    varying vec3 vN, vLocal;varying float vF,vA; uniform sampler2D atlas;uniform float emph;
+    varying vec3 vN, vLocal;varying float vF,vA; uniform sampler2D atlas;uniform float emph,code,layer,opacity;uniform bool picking;uniform vec3 tint;
     void main(){
+      if(picking) {
+        gl_FragColor=layer<0.?vec4(0.):vec4(mod(code,256.0)/255.0,floor(code/256.0)/255.0,0.,1.);
+        return;
+      }
       vec2 uv=normalize(vN).xy*.496+.5;uv.y=(uv.y+vF)/${nmat}.;
       vec3 c=texture2D(atlas,uv).rgb*(vA*.91+.09);
       // Anchor grain to the casting, keeping the machined faces smooth.
@@ -45,6 +68,11 @@ export async function makeView(canvas: HTMLCanvasElement) {
         p+=dot(p,p.yzx+33.33);
         c*=1.+(fract((p.x+p.y)*p.z)-.5)*grit;
       }
+      if(layer<0.){
+        gl_FragColor=vec4((vec3(.11,.18,.19)+.54*c)*opacity,opacity);
+        return;
+      }
+      if(tint.x>0.)c=mix(c,tint*(.27+dot(c,vec3(.3,.55,.15))*.96),.76);
       if(emph>0.)c=mix(c,vec3(.52,1.,.87)*(.53+c.r*.69),emph);
       if(emph<0.)c=mix(c,vec3(.07,.135,.137),-emph);
       gl_FragColor=vec4(c,1.);
@@ -55,6 +83,7 @@ export async function makeView(canvas: HTMLCanvasElement) {
     scene.add(mesh);
     parts[id] = mesh;
   }
+  let softwareSurface: Surface | undefined;
   let renderer: T.WebGLRenderer | undefined,
     ctx: CanvasRenderingContext2D | null = null;
   const options: WebGLContextAttributes = {
@@ -84,16 +113,47 @@ export async function makeView(canvas: HTMLCanvasElement) {
     }
     scene.updateMatrixWorld(true);
     if (renderer) renderer.render(scene, camera);
-    else if (ctx) raster(ctx, scene, camera, atlas, w, h);
+    else if (ctx) softwareSurface = raster(ctx, scene, camera, atlas, w, h);
     else throw Error('Rendering unavailable');
+  }
+  // Use the same geometry, camera and depth testing for the visible model
+  // and a small ID image. Read it only after motion stops, never on hover.
+  let target: T.WebGLRenderTarget | undefined;
+  let pixels = new Uint8Array();
+  function surface(): Surface {
+    if (!renderer) return softwareSurface!;
+    const scale = Math.min(1, 880 / Math.max(canvas.clientWidth, canvas.clientHeight));
+    const width = Math.ceil(canvas.clientWidth * scale),
+      height = Math.ceil(canvas.clientHeight * scale);
+    target ??= new T.WebGLRenderTarget(width, height);
+    target.setSize(width, height);
+    if (pixels.length !== 4 * width * height) pixels = new Uint8Array(4 * width * height);
+    picking.value = true;
+    try {
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+    } finally {
+      picking.value = false;
+      renderer.setRenderTarget(null);
+    }
+    const owner = new Uint16Array(width * height);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const i = 4 * ((height - 1 - y) * width + x);
+        owner[y * width + x] = pixels[i] + 256 * pixels[i + 1];
+      }
+    return { width, height, owner };
   }
   const pointer = new T.Vector2();
   function pick(x: number, y: number) {
     ray.setFromCamera(pointer.set(x * 2 - 1, 1 - y * 2), camera);
-    return ray.intersectObjects(
-      scene.children.filter((o) => o.visible),
+    const layer = (name: string) => parts[name].material.uniforms.layer.value as number;
+    const hits = ray.intersectObjects(
+      scene.children.filter((o) => o.visible && layer(o.name) >= 0),
       false,
-    )[0]?.object.name;
+    );
+    return (hits.find((hit) => layer(hit.object.name) > 0) ?? hits[0])?.object.name;
   }
-  return { parts, camera, pick, render };
+  return { parts, camera, pick, render, surface };
 }

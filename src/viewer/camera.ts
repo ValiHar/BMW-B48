@@ -35,8 +35,9 @@ export function bindCamera(pose: Pose, { schedule, pick, hover }: CameraHandlers
     schedule();
   }
   function pan(x: number, y: number) {
-    const w = view.clientWidth * 0.75,
-      h = view.clientHeight * 0.75;
+    const limit = Math.max(0.75, pose.zoom * 0.5 - 0.25);
+    const w = view.clientWidth * limit,
+      h = view.clientHeight * limit;
     pose.panX = clamp(x, -w, w);
     pose.panY = clamp(y, -h, h);
   }

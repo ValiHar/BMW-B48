@@ -27,7 +27,7 @@ function componentList(id: BreakdownId, attribute: 'data-component' | 'data-part
     })
     .join('');
 }
-export function partPanel(id: PartId, alone: string) {
+export function partPanel(id: PartId, alone: string, canHide: boolean, showParent: boolean) {
   const part = catalog[id];
   const plates = [...new Set([...part.plates, ...partRows(id).map((row) => row.plate)])];
   const refs = references(plates, part.callout)
@@ -45,6 +45,8 @@ export function partPanel(id: PartId, alone: string) {
     ${drill ? `<button id="explode" class="main">${icon('cube', 17)} ${members[id].length} Einzelteile aufklappen</button>` : ''}
     ${['pistons', 'crank', 'caps'].includes(parentOf[id] ?? id) ? motionButton : ''}
     <button id="solo" class="${drill ? '' : 'main'}">${alone ? 'Zur Übersicht' : 'Einzeln ansehen'}</button>
+    ${canHide ? '<button id="hidePart">Ausblenden</button>' : ''}
+    ${showParent ? '<button id="parentView">' + assemblies[parentOf[id]].title + ' erkunden</button>' : ''}
     <button id="all">Baugruppen</button>
   </div>
   ${drill ? `<div class="components">${componentList(id, 'data-component')}</div>` : partsList(id)}
@@ -99,6 +101,8 @@ export const aboutPanel = `
 <p>„Kurbeltrieb“ öffnet die Bewegungsansicht. Drehe die Kurbelwelle mit dem Regler oder starte die Zeitlupe. Der Kolbenweg wird ab dem oberen Totpunkt für die Zylinderpaare 1 und 4 sowie 2 und 3 angezeigt.</p>
 ${partsList('engine')}
 <p class="small">Unter „Baugruppen“ kannst du nach Bezeichnung, Tafel oder BMW-Teilenummer suchen. Der Würfel öffnet eine Explosionsansicht. Ziehen dreht das Modell. Mit Umschalt und Ziehen verschiebst du es. Mausrad oder zwei Finger ändern die Vergrößerung. Die Tasten 1 bis 7 wechseln den Blickwinkel. Mit / öffnest du die Suche und mit Esc gehst du zurück.</p>
+<p class="small">Über die Teilezahl öffnest du die Gruppen. Mit dem Auge blendest du einzelne Teile oder ganze Gruppen aus. Die Palette färbt zusammengehörige Teile ein. Beim Kabelbaum und im Innenleben zeigt das Schichtensymbol das Gehäuse im Hintergrund.</p>
+<p class="small">Mit L schaltest du Beschriftungen ein und aus. Über den Pfeil am Etikett kannst du Einzelteile, kompakte Namen oder Katalogdaten wählen. Automatisch erscheinen ab 1,45-facher Vergrößerung die Namen der Einzelteile.</p>
 <div class="refs">
   ${externalLink('https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3', 'BMW X1 · technische Daten')}
   ${externalLink('https://www.press.bmwgroup.com/france/article/attachment/T0395413FR/556080#page=23', 'BMW · Motorentechnik')}

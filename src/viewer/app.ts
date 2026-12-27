@@ -1,17 +1,9 @@
-import { Vector3 as V } from 'three';
-import {
-  catalog,
-  partIds,
-  hasBreakdown,
-  isAssemblyId,
-  isPartId,
-  families,
-  meshIds,
-  parentOf,
-} from '../catalog/index.ts';
-import { casingTravel, casingView } from './casings.ts';
+import { catalog, hasBreakdown, isAssemblyId, isPartId, meshIds, parentOf } from '../catalog/index.ts';
+import { casingView } from './casings.ts';
 import { makeView } from './renderer.ts';
-import { arrange, type Tag } from './labels.ts';
+import { labels, labelControls, hint } from './labels.ts';
+import { nearby, type Surface } from './surface.ts';
+import { tree, groupControls } from './groupPanel.ts';
 import { clamp, $, setButton } from './ui.ts';
 import { initDocument } from './document.ts';
 import { partPanel, menuPanel, aboutPanel, resultRows } from './panels.ts';
@@ -23,6 +15,7 @@ import { bindCamera } from './camera.ts';
 import {
   Navigation,
   initialPose,
+  individualLabels,
   overview,
   title,
   tab,
@@ -34,46 +27,11 @@ import {
 } from './navigation.ts';
 
 initDocument();
-const anchors: Record<string, V> = {},
-  tags: Record<string, Tag> = {};
-const ns = 'http://www.w3.org/2000/svg',
-  view = $('view');
-for (const id of partIds) {
-  const part = catalog[id];
-  const line = document.createElementNS(ns, 'path'),
-    dot = document.createElementNS(ns, 'circle'),
-    b = document.createElement('button');
-  dot.setAttribute('r', '4');
-  $('leaders').append(line, dot);
-  $('labels').append(b);
-  b.className = 'callout';
-  b.textContent = part.title;
-  tags[id] = { line, dot, b };
-  b.hidden = true;
-  if (part.anchor) anchors[id] = new V(...part.anchor);
-}
+const view = $('view');
 
 type Playback = { begin: number; ms: number; from: number; to: number };
 async function begin() {
-  const { parts, camera, pick: pickMesh, render } = await makeView(view);
-  // Snap callouts to real vertices, even on hollow filters and long curved cables.
-  for (const id of meshIds) {
-    if (anchors[id]) continue;
-    const { boundingBox, attributes } = parts[id].geometry;
-    if (!boundingBox) throw Error('Missing bounds for ' + id);
-    const center = boundingBox.getCenter(new V()),
-      p = new V();
-    let closest = Infinity;
-    anchors[id] = new V();
-    for (let i = 0; i < attributes.position.count; i++) {
-      p.fromBufferAttribute(attributes.position, i);
-      const distance = p.distanceToSquared(center);
-      if (distance < closest) {
-        closest = distance;
-        anchors[id].copy(p);
-      }
-    }
-  }
+  const { parts, camera, pick: pickMesh, render, surface } = await makeView(view);
   const nav = new Navigation(),
     pose = initialPose(overview),
     offsets = positions(parts);
@@ -94,37 +52,60 @@ async function begin() {
     raf = 0,
     slow: number | undefined;
   let hoverPos: [number, number] | null = null;
+  let treeState: { scroll: number; open: boolean[]; focus: string } | undefined;
   let menuState:
     { route: Route; query: string; scroll: number; expanded: string[]; focus: string } | undefined;
   let soloPose: typeof pose | undefined;
-  function pick(x: number, y: number) {
-    const id = pickMesh(x, y);
-    if (!id) return '';
-    return nav.current.kind === 'assembly' ? id : parentOf[id];
+  let map: Surface | undefined;
+  let repaint = false;
+  const labelMenu = labelControls(pose, update);
+  const tags = labels(detail, setHot);
+  function setHot(id: string) {
+    if (!id) $('hint').hidden = true;
+    if (hot === id) return;
+    hot = id;
+    view.classList.toggle('hit', !!hot);
+    repaint = true;
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  function precise() {
+    return nav.current.kind === 'assembly' || nav.current.kind === 'kurbeltrieb' || individualLabels(pose);
+  }
+  function pick(x: number, y: number, tap = false) {
+    const raw = map
+      ? nearby(
+          map,
+          x,
+          y,
+          view.clientWidth,
+          view.clientHeight,
+          tap && matchMedia('(pointer:coarse)').matches ? 8 : 2,
+        )
+      : '';
+    const id = raw || (!map || tap ? pickMesh(x, y) : '');
+    return id && isPartId(id) ? id : '';
   }
   const controls = bindCamera(pose, {
     schedule,
     pick(x, y) {
       if (mode && mode !== 'detail') return close();
-      const id = pick(x, y);
+      const mesh = pick(x, y, true);
+      const id = mesh && (alone || (precise() ? mesh : parentOf[mesh]));
       if (!id || selected === id) close();
       else detail(id);
     },
     hover(point) {
-      if (!point) {
-        hot = '';
-        hoverPos = null;
-        view.classList.remove('hit');
-        schedule();
-      } else if (!mode && !alone && !animation) {
-        hoverPos = point;
-        if (!raf) raf = requestAnimationFrame(frame);
-      }
+      hoverPos = !mode && !alone && !animation && !moving ? point : null;
+      if (!hoverPos) setHot('');
+      else if (!raf) raf = requestAnimationFrame(frame);
     },
   });
   function schedule(fast = false) {
     changed = true;
+    map = undefined;
     if (fast) {
+      hoverPos = null;
+      setHot('');
       moving = true;
       clearTimeout(slow);
       slow = window.setTimeout(() => {
@@ -150,17 +131,32 @@ async function begin() {
     if (hoverPos) {
       const [x, y] = hoverPos;
       hoverPos = null;
-      const h = pick(x / view.clientWidth, y / view.clientHeight);
-      if (h !== hot) {
-        hot = h;
-        changed = true;
-      }
-      view.classList.toggle('hit', !!hot);
+      const id = pick(x / view.clientWidth, y / view.clientHeight);
+      setHot(id);
+      if (id && pose.labels) hint(id, x, y);
     }
     if (changed) {
       changed = false;
       draw();
+    } else if (repaint) paint();
+  }
+  // Hover changes only the shading, so we can reuse the last surface map.
+  function paint() {
+    for (const id of meshIds) {
+      const matches = (target: string) => id === target || parentOf[id] === target;
+      parts[id].material.uniforms.emph.value = alone
+        ? 0
+        : selected
+          ? matches(selected)
+            ? 0.66
+            : -0.45
+          : matches(hot)
+            ? 0.51
+            : 0;
     }
+    tags.highlight(hot);
+    render(app.clientWidth, app.clientHeight, moving || !!animation || controls.dragging());
+    repaint = false;
   }
   function draw() {
     const W = app.clientWidth,
@@ -169,7 +165,7 @@ async function begin() {
     const small = W <= 720 || H <= 520,
       landscape = small && H <= 520 && W > H;
     const route = nav.current,
-      driving = route.kind === 'kurbeltrieb';
+      driving = route.kind === 'kurbeltrieb' && !alone;
     const layout = {
       ...pose,
       W,
@@ -177,8 +173,7 @@ async function begin() {
       landscape,
       mode,
       alone,
-      hot,
-      labels: pose.labels && !driving,
+      labels: pose.labels,
       assembly: route.kind === 'assembly' ? route.id : '',
       family: route.kind === 'group' ? route.name : route.kind === 'gehaeuse' ? casingView : '',
     } as const;
@@ -188,12 +183,13 @@ async function begin() {
       parts,
       offsets,
       camera,
-      anchors,
+      groups: nav.groups,
+      selected,
       dock,
       panel,
       driving,
-      selected,
     });
+    $('context').setAttribute('aria-pressed', String(nav.groups.casingOpacity(pose.progress) > 0));
     const reading = Math.round(pose.progress * Number(slider.max));
     slider.value = String(reading);
     $('pct').value = reading + (driving ? '°' : ' %');
@@ -206,12 +202,18 @@ async function begin() {
       $('travel').textContent = '1 + 4  ·  ' + outer + ' mm     2 + 3  ·  ' + inner + ' mm';
     }
     controls.update();
-    arrange({ ...viewport, ...layout, tags, animation: !!animation });
-    render(W, H, moving || !!animation || controls.dragging());
+    paint();
+    if (!mode && !alone && !animation && !moving && pose.labels) {
+      map = surface();
+      tags.arrange(map, viewport, W, H, precise(), route.kind === 'overview', pose.labelMode === 'compact');
+      tags.highlight(hot);
+    } else tags.clear();
     $('loading').hidden = true;
   }
   function stop() {
     animation = null;
+    clearTimeout(slow);
+    moving = false;
     if (pose.progress <= 0.00001) direction = 1;
     if (pose.progress >= 0.99999) direction = -1;
     setButton('play', 'play', 'Animation abspielen');
@@ -230,11 +232,11 @@ async function begin() {
     setButton('play', 'pause', 'Animation anhalten');
     schedule();
   }
-  function seek(t: number) {
+  function seek(t: number, dragging = false) {
     direction = t > pose.progress ? 1 : -1;
     pose.progress = t;
     stop();
-    schedule(true);
+    if (dragging) schedule(true);
   }
 
   function update() {
@@ -247,7 +249,7 @@ async function begin() {
       if (id === current) $(id).setAttribute('aria-current', 'page');
       else $(id).removeAttribute('aria-current');
     }
-    $('family').hidden = route.kind === 'overview' || !!alone || !!mode;
+    $('family').hidden = nav.groups.isEngine || !!alone || !!mode;
     $('familyName').textContent = title(route);
     $('backLabel').textContent = title(nav.parent);
     $('family').title = 'Zurück zu ' + title(nav.parent);
@@ -260,21 +262,72 @@ async function begin() {
     $('start').hidden = $('end').hidden = driving;
     dock.hidden = !!alone;
     $('return').hidden = !alone;
-    $('tag').hidden = !!alone || driving;
-    $('tag').setAttribute('aria-pressed', String(pose.labels));
+    $('labelTools').hidden = !!alone;
+    labelMenu.sync();
+    if (mode || alone || !pose.labels) {
+      labelMenu.close();
+      setHot('');
+    }
+    $('scopeBar').hidden = !!mode || !!alone;
+    $('pieces').hidden = $('colors').hidden = driving;
+    $('pieces').setAttribute('aria-expanded', String(mode === 'tree'));
+    groupControls(nav.groups, changeFilter);
     panel.hidden = !mode;
-    panel.classList.toggle('detail', mode === 'detail');
+    panel.classList.toggle('detail', mode === 'detail' || mode === 'tree');
     app.classList.toggle('withPanel', !!mode);
     $('tools').hidden = $('cameraWrap').hidden = !!mode;
     $('list').setAttribute('aria-expanded', String(mode === 'list'));
     $('about').setAttribute('aria-expanded', String(mode === 'about'));
     schedule();
   }
+  function changeFilter(index: number) {
+    if (nav.groups.isEngine) {
+      const target: Route = index === 0 ? { kind: 'innenleben' } : overview;
+      if (nav.current.kind !== target.kind) navigate(target);
+      return;
+    }
+    if (nav.groups.filter === index) return;
+    stop();
+    controls.cancel();
+    nav.groups.choose(index);
+    controls.fit();
+    update();
+  }
+  function showTree(restore = false) {
+    selected = '';
+    const groups = nav.groups;
+    const previous = restore ? treeState : undefined;
+    menuState = undefined;
+    treeState = undefined;
+    const content = tree(
+      groups,
+      navigate,
+      (id) => {
+        treeState = {
+          scroll: panel.scrollTop,
+          focus: id,
+          open: Array.from(panel.querySelectorAll('details')).map((el) => el.open),
+        };
+        detail(id);
+      },
+      update,
+    );
+    open('tree', 'Gruppen & Teile', content.html);
+    content.bind();
+    if (previous) {
+      panel.querySelectorAll('details').forEach((el, i) => (el.open = previous.open[i]));
+      panel
+        .querySelector<HTMLButtonElement>('[data-mesh="' + previous.focus + '"]')
+        ?.focus({ preventScroll: true });
+      panel.scrollTop = previous.scroll;
+    }
+  }
   function close(keepSearch = false) {
+    treeState = undefined;
     if (!keepSearch) menuState = undefined;
     mode = '';
     selected = '';
-    hot = '';
+    setHot('');
     hoverPos = null;
     update();
     if (previousFocus?.isConnected && !previousFocus.hidden) previousFocus.focus({ preventScroll: true });
@@ -285,12 +338,12 @@ async function begin() {
     controls.hide();
     if (!mode && document.activeElement instanceof HTMLElement) previousFocus = document.activeElement;
     mode = kind;
-    hot = '';
+    setHot('');
     hoverPos = null;
     $('heading').textContent = name;
     $('body').innerHTML = content;
-    $('backList').hidden = !menuState || kind === 'list';
-    $('backList').onclick = () => menu(true);
+    $('backList').hidden = (!menuState && !treeState) || kind === 'list' || kind === 'tree';
+    $('backList').onclick = () => (treeState ? showTree(true) : menu(true));
     update();
     panel.scrollTop = 0;
     $('heading').focus({ preventScroll: true });
@@ -311,6 +364,7 @@ async function begin() {
     stop();
     controls.cancel();
     controls.hide();
+    labelMenu.close();
     restoreSolo();
     if (nav.current.kind === 'kurbeltrieb') crankMotion?.hide();
     const from = options.external
@@ -336,11 +390,30 @@ async function begin() {
   }
   function detail(id: string) {
     if (!isPartId(id)) return;
+    const groups = nav.groups;
+    if (!alone) {
+      const filter = groups.filter;
+      groups.reveal(id);
+      if (groups.filter !== filter) controls.fit();
+    }
+    const parent = parentOf[id];
+    const canHide = !alone && nav.current.kind !== 'kurbeltrieb' && groups.canHide(groups.matches(id));
+    const showParent =
+      !alone &&
+      parent &&
+      hasBreakdown(parent) &&
+      (nav.current.kind !== 'assembly' || nav.current.id !== parent);
     selected = id;
-    open('detail', catalog[id].title, partPanel(id, alone));
+    open('detail', catalog[id].title, partPanel(id, alone, canHide, !!showParent));
+    if (canHide)
+      $('hidePart').onclick = () => {
+        groups.hide(groups.matches(id));
+        close();
+      };
+    if (showParent) $('parentView').onclick = () => explore(parent);
     $('solo').onclick = () => {
       if (alone) return leaveSolo();
-      if (nav.current.kind === 'kurbeltrieb') navigate(overview);
+      if (nav.current.kind === 'kurbeltrieb') crankMotion?.hide();
       soloPose = { ...pose };
       alone = id;
       pose.progress = 0;
@@ -359,11 +432,13 @@ async function begin() {
     }
   }
   function about() {
+    treeState = undefined;
     if (mode !== 'list') menuState = undefined;
     selected = '';
     open('about', 'BMW B48A20P', aboutPanel);
   }
   function menu(restore = false, focusSearch = false) {
+    treeState = undefined;
     const previous = restore ? menuState : undefined;
     if (previous && fragment(previous.route) !== fragment(nav.current)) navigate(previous.route);
     const route = nav.current;
@@ -407,9 +482,9 @@ async function begin() {
       if (parent && hasBreakdown(parent)) explore(parent, true);
       else if (isAssemblyId(id)) {
         const shown =
-          route.kind === 'overview' ||
-          (route.kind === 'gehaeuse' && Object.hasOwn(casingTravel, id)) ||
-          (route.kind === 'group' && families[route.name].some((member) => member === id));
+          route.kind !== 'assembly' &&
+          route.kind !== 'kurbeltrieb' &&
+          nav.groups.all.some((mesh) => parentOf[mesh] === id);
         if (!shown || alone) navigate(overview, { keepSearch: true });
       }
       detail(id);
@@ -457,31 +532,37 @@ async function begin() {
   $('about').onclick = () => (mode === 'about' ? close() : about());
   $('play').onclick = animate;
   $('return').onclick = leaveSolo;
-  $('tag').onclick = () => {
-    pose.labels = !pose.labels;
+  $('pieces').onclick = () => showTree();
+  $('colors').onclick = () => {
+    nav.groups.colored = !nav.groups.colored;
+    update();
+  };
+  $('context').onclick = () => {
+    const groups = nav.groups;
+    const show = !groups.casingOpacity(pose.progress);
+    groups.showCasing = show;
+    if (show) {
+      seek(0);
+      controls.fit();
+    }
+    update();
+  };
+  $('restore').onclick = () => {
+    nav.groups.removed.clear();
     update();
   };
   $('start').onclick = () => seek(0);
   $('end').onclick = () => seek(1);
-  slider.oninput = () => seek(slider.valueAsNumber / Number(slider.max));
-  for (const [id, { b }] of Object.entries(tags)) {
-    b.onclick = () => detail(id);
-    b.onpointerenter = () => {
-      hot = id;
-      schedule();
-    };
-    b.onpointerleave = () => {
-      hot = '';
-      schedule();
-    };
-  }
+  slider.oninput = () => seek(slider.valueAsNumber / Number(slider.max), true);
   window.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const input = e.target instanceof HTMLInputElement ? e.target : null;
     if (input?.type === 'search' && (e.key !== 'Escape' || input.value)) return;
     if (input?.type === 'range' && e.key.startsWith('Arrow')) return;
     if (e.key === '/') menu(false, true);
-    else if (!mode && controls.keydown(e.key)) {
+    else if (!mode && !alone && labelMenu.keydown(e.key)) {
+      /* handled by label controls */
+    } else if (!mode && controls.keydown(e.key)) {
       /* handled by the camera */
     } else if (e.key === 'Escape') {
       if (mode) close();
@@ -497,7 +578,9 @@ async function begin() {
   const openFragment = () => navigate(parseRoute(location.hash), { external: true });
   window.addEventListener('hashchange', openFragment);
   openFragment();
-  new ResizeObserver(() => schedule()).observe(app);
+  const resize = new ResizeObserver(() => schedule());
+  resize.observe(app);
+  resize.observe(panel);
   document.fonts.ready.then(() => schedule());
   draw();
 }

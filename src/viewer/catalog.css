@@ -205,10 +205,10 @@ summary small {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-details[open] summary {
+details[open] > summary {
   color: var(--blush);
 }
-details[open] summary svg {
+details[open] > summary svg {
   transform: none;
 }
 .parts,

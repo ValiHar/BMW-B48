@@ -1,10 +1,22 @@
 # BMW B48 · Interaktive Explosionsansicht
 
-[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat)
+[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat)
 
 Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Übersicht zeigt 41 Baugruppen. Für 37 davon gibt es eine eigene Explosionsansicht. Insgesamt lassen sich 192 Teile oder Teilesätze einzeln auswählen.
 
-[![BMW B48 in Einbaulage mit farblich markierten Kabelsträngen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
+[![BMW B48 in der Explosionsansicht mit Beschriftungen und Katalogpositionen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
+
+## Vom Motor zum Einzelteil
+
+Öffne das [Innenleben](https://valihar.github.io/BMW-B48/#innenleben). Die 13 Baugruppen von Ventiltrieb, Kurbeltrieb, Steuertrieb und Ölversorgung liegen in Einbaulage vor dem abgedunkelten Gehäuse. Mit dem Schichtensymbol blendest du das Gehäuse aus. Beim Zerlegen verschwindet es allmählich. Mit **Gesamt** kehrst du zu deiner vorherigen Motoransicht zurück.
+
+- **Gruppen und Sichtbarkeit** öffnest du über die Teilezahl links oben. Klappe eine Gruppe auf, etwa **Kurbeltrieb und Block** und darin **Kolben und Pleuel**. Ein Auge blendet die zugehörigen Teile aus oder wieder ein. Der Würfel öffnet eine eigene Ansicht. Die Farbpalette hilft beim Zuordnen.
+- **Automatisch** wechselt ab 1,45-facher Vergrößerung von Baugruppen zu sichtbaren Einzelteilen. Die Punkte liegen auf der jeweils sichtbaren Oberfläche. Drehe den Motor oder fahre mit der Maus über ein Teil, um seinen Namen zu lesen. Die Auswahl erscheint auch vor verdeckenden Bauteilen.
+- Der Pfeil am Etikett öffnet die Beschriftungseinstellungen. **Einzelteile** zeigt die detaillierten Namen schon aus der Entfernung. **Kompakt** reduziert die Zahl der Linien. **Katalogdaten** ergänzt die BMW-Teilenummer, sofern der Eintrag eindeutig ist, sonst Tafel und Position. Mit **L** schaltest du die Beschriftung ein und aus.
+
+Im [Kabelbaum](https://valihar.github.io/BMW-B48/#harness) kannst du **Leitungen**, **Steuergerät** und **Strom** getrennt betrachten. Klicke auf das Schichtensymbol, um die Leitungen in Einbaulage am Gehäuse zu verfolgen. Die ausgeblendeten Teile bleiben für jede Ansicht und jeden Filter getrennt gespeichert, solange die Seite geöffnet ist.
+
+[![Die Kabelstränge und das Steuergerät vor dem abgedunkelten Motorgehäuse](docs/wiring.jpg)](https://valihar.github.io/BMW-B48/#harness)
 
 ## Das Motorgehäuse erkunden
 
@@ -51,7 +63,7 @@ npm run build:fast
 | `npm run build:fast` | Bedienung, Beschriftungen, Farben oder Animation ändern | `dist/index.html` aus gespeicherter Geometrie |
 | `npm run build:preview` | Neue Formen schnell ohne C++ und vorberechnete Verschattung prüfen | `.cache/preview/index.html` |
 | `npm run build` | Geometrie, Materialreihenfolge oder Teileliste aktualisieren | `assets/geometry.gz`, `assets/layout.txt` und `dist/index.html` |
-| `npm test` | Modell, Animation und Navigation prüfen | Prüfbericht im Terminal |
+| `npm test` | Modell, Animation, Navigation, Gruppen und Beschriftungen prüfen | Prüfbericht im Terminal |
 | `npm run check` | Typen, Lint-Regeln, Formatierung und Tests prüfen | Ändert keine Quelldateien |
 | `npm run format` | Quellcode, Skripte und Tests mit Prettier formatieren | Aktualisierte Dateien |
 
@@ -67,7 +79,7 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | --- | --- |
 | Teile-IDs, Katalogeinträge und Zuordnung der Einzelteile | [catalog/index.ts](src/catalog/index.ts), [catalog/types.ts](src/catalog/types.ts) |
 | Koordinaten, Achsen, Materialien und Geometriefunktionen | [model/types.ts](src/model/types.ts), [model.ts](src/model/model.ts) |
-| Baugruppen, Texte und Beschriftungsanker | [assemblies.ts](src/catalog/assemblies.ts) |
+| Baugruppen, Texte und Zielpositionen | [assemblies.ts](src/catalog/assemblies.ts) |
 | Einzelteile, Tafeln und Abstände in Detailansichten | [components/](src/catalog/components/), nach Teilsystem gegliedert |
 | Teilenummern, Mengen, Varianten und Suche | [oem.ts](src/catalog/oem.ts), [lookup.ts](src/catalog/lookup.ts) |
 | Links zu den Zeichnungen | [references.ts](src/catalog/references.ts) |
@@ -83,13 +95,15 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Ansichten, Links, gespeicherte Kamerapositionen und Tastenkürzel | [navigation.ts](src/viewer/navigation.ts), [camera.ts](src/viewer/camera.ts), [app.ts](src/viewer/app.ts) |
 | Bedienoberfläche, Teileliste und Suchtreffer | [page.html](src/viewer/page.html), [panels.ts](src/viewer/panels.ts), [catalogPanel.ts](src/viewer/catalogPanel.ts) |
 | Farben, Bedienelemente, Seitenleiste und mobile Ansicht | [style.css](src/viewer/style.css), [catalog.css](src/viewer/catalog.css), [responsive.css](src/viewer/responsive.css) |
-| Bildausschnitt, Beschriftungen und Darstellung | [frame.ts](src/viewer/frame.ts), [labels.ts](src/viewer/labels.ts), [renderer.ts](src/viewer/renderer.ts) |
+| Gruppen, Filter und Teilebaum | [groups.ts](src/viewer/groups.ts), [groupPanel.ts](src/viewer/groupPanel.ts), [explorer.css](src/viewer/explorer.css) |
+| Bildausschnitt, Gehäuse und Darstellung | [frame.ts](src/viewer/frame.ts), [renderer.ts](src/viewer/renderer.ts), [raster.ts](src/viewer/raster.ts) |
+| Sichtbare Oberflächen, Beschriftungen und Platzierung | [surface.ts](src/viewer/surface.ts), [labels.ts](src/viewer/labels.ts), [placement.ts](src/viewer/placement.ts) |
 | Geometrie komprimieren und HTML erzeugen | [geometry.ts](scripts/geometry.ts), [build.ts](scripts/build.ts) |
 | Verschattung vorberechnen | [bake.ts](scripts/bake.ts), [bake.cpp](scripts/bake.cpp) |
 
 ### Beispiel für eine Änderung am Kabelbaum
 
-Der Katalog legt fest, welche Teile-IDs in der Geometrie zulässig sind. Eine Baugruppe mit Einzelteilen hat für jedes Einzelteil ein eigenes Mesh. Eine Baugruppe ohne Unterteilung verwendet ihre eigene ID für das Mesh.
+Der Katalog legt fest, welche Teile-IDs in der Geometrie zulässig sind. Eine Baugruppe mit Einzelteilen hat für jedes Einzelteil ein eigenes Mesh. Eine Baugruppe ohne Unterteilung verwendet ihre eigene ID für das Mesh. Ordne neue Teile des Kabelbaums in [groups.ts](src/viewer/groups.ts) auch dem passenden Filter zu. Die Beschriftungen ermitteln ihre Position aus den sichtbaren Flächen im aktuellen Blickwinkel.
 
 Die Ölstandsonde sitzt in [sump.ts](src/model/castings/sump.ts). Dort legt `socket('level', …)` die Position und Richtung der Buchse relativ zur Sonde fest. In [routes.ts](src/model/electrical/routes.ts) übernimmt `mate(lower, 'level', …)` diese Lage für den Stecker und liefert den Endpunkt der Leitung. Wenn die Sonde versetzt wird, kontrolliere in der Vorschau auch die benachbarten Stützpunkte des Kabels.
 
@@ -97,7 +111,7 @@ Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y z
 
 [Die Modelltests](tests/model.ts) prüfen mit 334 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
-Die [Navigationstests](tests/navigation.ts) prüfen 46 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht.
+Die [Navigationstests](tests/navigation.ts) prüfen 47 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
 
 ## Quellen und Grenzen
 

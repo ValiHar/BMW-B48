@@ -2,7 +2,7 @@ import * as T from 'three';
 import { side } from './lighting.ts';
 // Fallback for environments where WebGL2 is disabled. The same Three.js meshes,
 // camera and transforms are rasterized with a depth buffer in orthographic view.
-let depth: Float32Array, frame: ImageData;
+let depth: Float32Array, frame: ImageData, owner: Uint16Array;
 const buffers = new WeakMap<T.Object3D, Float32Array>();
 export function raster(
   ctx: CanvasRenderingContext2D,
@@ -15,13 +15,17 @@ export function raster(
   if (!frame || frame.width !== W || frame.height !== H) {
     frame = ctx.createImageData(W, H);
     depth = new Float32Array(W * H);
+    owner = new Uint16Array(W * H);
   }
   depth.fill(-1e8);
+  owner.fill(0);
   let out = frame.data;
   out.fill(0);
   let vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   for (const o of scene.children as T.Mesh<T.BufferGeometry, T.ShaderMaterial>[]) {
     if (!o.visible) continue;
+    const layer: number = o.material.uniforms.layer.value;
+    const opacity: number = o.material.uniforms.opacity.value;
     const g = o.geometry,
       a = g.attributes,
       p = a.position.array,
@@ -42,7 +46,7 @@ export function raster(
         z = p[i + 2];
       v[j] = (q[0] * x + q[4] * y + q[8] * z + q[12] + 1) * W * 0.5;
       v[j + 1] = (1 - q[1] * x - q[5] * y - q[9] * z - q[13]) * H * 0.5;
-      v[j + 2] = -(q[2] * x + q[6] * y + q[10] * z + q[14]) * 4096;
+      v[j + 2] = layer * 8192 - (q[2] * x + q[6] * y + q[10] * z + q[14]) * 4096;
       x = n[i];
       y = n[i + 1];
       z = n[i + 2];
@@ -50,7 +54,10 @@ export function raster(
       v[j + 4] = r[1] * x + r[5] * y + r[9] * z;
       v[j + 5] = r[2] * x + r[6] * y + r[10] * z;
     }
-    let emp = o.material.uniforms.emph.value;
+    const { emph, code, tint } = o.material.uniforms;
+    const emp: number = emph.value,
+      index: number = layer < 0 ? 0 : code.value,
+      color: T.Vector3 = tint.value;
     for (let f = 0; f < ix.length; f += 3) {
       let ia = ix[f],
         ib = ix[f + 1],
@@ -82,6 +89,7 @@ export function raster(
             l = py * W + px;
           if (z <= depth[l]) continue;
           depth[l] = z;
+          owner[l] = index;
           const nx = v[i + 3] * aa + v[j + 3] * b + v[k + 3] * c,
             ny = v[i + 4] * aa + v[j + 4] * b + v[k + 4] * c,
             nz = v[i + 5] * aa + v[j + 5] * b + v[k + 5] * c;
@@ -91,6 +99,19 @@ export function raster(
           let cr = atlas[idx] * s,
             cg = atlas[idx + 1] * s,
             cb = atlas[idx + 2] * s;
+          if (layer < 0) {
+            out[4 * l] = 28 + 0.54 * cr;
+            out[4 * l + 1] = 46 + 0.54 * cg;
+            out[4 * l + 2] = 48 + 0.54 * cb;
+            out[4 * l + 3] = 255 * opacity;
+            continue;
+          }
+          if (color.x > 0) {
+            const light = 255 * 0.27 + 0.96 * (0.3 * cr + 0.55 * cg + 0.15 * cb);
+            cr += 0.76 * (color.x * light - cr);
+            cg += 0.76 * (color.y * light - cg);
+            cb += 0.76 * (color.z * light - cb);
+          }
           if (emp < 0) {
             cr += (cr - 18) * emp;
             cg += (cg - 34) * emp;
@@ -111,4 +132,5 @@ export function raster(
     }
   }
   ctx.putImageData(frame, 0, 0);
+  return { owner, width: W, height: H };
 }

@@ -1,0 +1,468 @@
+/* Active view and visibility */
+#scopeBar,
+.scopeActions,
+#filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+#scopeBar {
+  position: absolute;
+  inset: calc(var(--header) + 12px) var(--gap) auto;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#scopeBar > * {
+  pointer-events: auto;
+  max-width: 100%;
+}
+#scopeBar button {
+  font-size: 12px;
+}
+#pieces,
+#context,
+#colors,
+#restore,
+#filters {
+  border-radius: 24px;
+  background: #101a1dce;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  min-height: 36px;
+  flex: none;
+}
+#scopeBar svg {
+  width: 16px;
+  height: 16px;
+}
+#pieces svg,
+#restore {
+  color: var(--accent);
+}
+#context,
+#colors {
+  width: 36px;
+  padding: 0;
+}
+#filters {
+  padding: 3px;
+  gap: 2px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+#filters button {
+  padding: 0 12px;
+  border-radius: 20px;
+  min-height: 29px;
+  color: var(--muted);
+}
+#scopeBar button:hover {
+  color: var(--blush);
+  background: #263837;
+}
+#scopeBar button[aria-pressed='true'] {
+  color: #b7efde;
+  background: #284841;
+}
+#scopeBar button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Visible surface labels and pointer information */
+.callout {
+  left: 0;
+  top: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 2px;
+  max-width: var(--label-width);
+  line-height: 1.23;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.callout.right {
+  align-items: flex-start;
+  text-align: left;
+}
+.stacked .callout {
+  align-items: center;
+  text-align: center;
+}
+.callout strong {
+  font-weight: 600;
+}
+.callout small {
+  display: none;
+  color: #b1cec5;
+  font-weight: 470;
+  font-size: clamp(10px, 0.77vw, 12px);
+  letter-spacing: 0.015em;
+}
+.references .callout small {
+  display: block;
+}
+.callout.overlay:not(.hot, :hover, :focus-visible) {
+  background: #0f1b1edb;
+  box-shadow: inset 0 0 0 1px #98bdb426;
+}
+.narrow .callout {
+  font-size: clamp(10px, 1.35vw, 11.5px);
+  padding: 4px 6px;
+}
+.stacked .callout {
+  font-size: clamp(10px, 2.9vw, 12px);
+}
+#leaders .hot {
+  stroke: #b5ffe9;
+  opacity: 1;
+  stroke-width: 2;
+}
+#leaders circle.hot {
+  fill: #163b35;
+}
+#hint {
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 12px 15px;
+  max-width: min(275px, 85vw);
+  pointer-events: none;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+#hint strong {
+  font-weight: 590;
+}
+#hint span,
+#hint small {
+  font-size: 11px;
+  color: var(--muted);
+}
+#hint span {
+  color: var(--accent);
+}
+
+/* Label settings */
+#tools:has(#labelOptions:not([hidden])) {
+  z-index: 2;
+}
+#labelTools {
+  position: relative;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 3px;
+}
+#tools #labelSettings {
+  height: 28px;
+  border-radius: 20px;
+}
+#tools #labelSettings svg {
+  width: 16px;
+  transform: rotate(90deg);
+}
+#tools #labelSettings[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--accent);
+}
+#labelOptions {
+  position: absolute;
+  right: calc(100% + 12px);
+  bottom: 0;
+  width: min(268px, 100vw - 80px);
+  padding: 10px;
+  overflow: auto;
+  max-height: calc(50dvh + 18px);
+  background: #162426fa;
+}
+#labelOptions h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#tools #labelOptions button {
+  display: grid;
+  gap: 3px 8px;
+  grid-template-columns: 16px 1fr;
+  white-space: normal;
+  text-align: left;
+  height: auto;
+  width: 100%;
+  border-radius: 10px;
+  padding: 10px;
+}
+#tools #labelOptions button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #243d39;
+}
+#tools #labelOptions svg {
+  width: 16px;
+  height: 16px;
+}
+#labelOptions button[aria-pressed='false'] svg {
+  visibility: hidden;
+}
+#labelOptions small {
+  grid-column: 2;
+  font-weight: 450;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+#labelOptions label {
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 10px 5px;
+  cursor: pointer;
+  font-size: 13px;
+}
+#labelOptions label:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+#labelOptions input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+/* Parts tree */
+.tree-status,
+.tree-row,
+.branch-actions {
+  display: flex;
+  align-items: center;
+}
+.tree-status {
+  min-height: 45px;
+  gap: 5px;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tree-status button {
+  color: var(--accent);
+  padding: 8px;
+  font-size: 12px;
+}
+.tree-section,
+.tree-branch {
+  position: relative;
+}
+.tree-section {
+  border-top: 1px solid var(--line);
+}
+.tree summary {
+  padding-right: 70px;
+  gap: 6px;
+  min-height: 46px;
+  font-weight: 550;
+}
+.tree summary span {
+  flex: auto;
+  overflow-wrap: anywhere;
+}
+.tree summary small {
+  min-width: 0;
+  font-size: 10px;
+}
+.tree-section > details > :is(.tree-branch, .tree-row) {
+  margin-left: 12px;
+}
+.tree-branch summary {
+  font-size: 12px;
+  min-height: 40px;
+  padding-block: 6px;
+  font-weight: 500;
+}
+.tree-branch details:not([open]) summary {
+  color: #dae5e1;
+}
+.branch-actions {
+  position: absolute;
+  right: 0;
+  top: 5px;
+}
+.tree-branch .branch-actions {
+  top: 2px;
+}
+.tree .eye,
+.tree .inspect {
+  height: 36px;
+  width: 33px;
+  flex: none;
+  color: var(--accent);
+}
+.tree .inspect {
+  color: var(--muted);
+}
+.tree .eye[aria-pressed='false'] {
+  color: var(--muted);
+}
+.tree .eye[aria-pressed='mixed'] {
+  color: var(--blush);
+}
+.tree .muted > details > summary span,
+.tree-row.muted .name {
+  opacity: 0.55;
+}
+.tree-branch .tree-row {
+  margin-left: 7px;
+  padding-left: 9px;
+  border-left: 1px solid var(--line);
+}
+.tree-row .name {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 450;
+  font-size: 12.5px;
+  flex: auto;
+  min-height: 38px;
+  padding: 6px;
+}
+.tree i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+@media (max-width: 1030px) {
+  #backLabel,
+  #familyName::before {
+    display: none;
+  }
+  #filters button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 880px) and (min-height: 521px) {
+  #scopeBar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 720px), (max-height: 520px) {
+  #scopeBar {
+    top: calc(var(--header) + 6px);
+    gap: 5px;
+  }
+  .scopeActions {
+    gap: 5px;
+  }
+  #scopeBar button {
+    font-size: 11px;
+  }
+  #scopeBar #family {
+    gap: 5px;
+    padding: 0 6px;
+  }
+  #backLabel,
+  #familyName::before {
+    display: none;
+  }
+  #pieces,
+  #context,
+  #colors,
+  #restore,
+  #filters {
+    min-height: 32px;
+  }
+  #pieces,
+  #restore {
+    padding: 0 10px;
+  }
+  #context,
+  #colors {
+    width: 32px;
+  }
+  #filters button {
+    padding: 0 8px;
+    min-height: 25px;
+  }
+  #labelTools {
+    flex-direction: row;
+    padding: 0;
+  }
+  #tools #labelSettings {
+    width: 30px;
+    height: var(--size);
+  }
+  #tools #labelSettings svg {
+    transform: rotate(180deg);
+  }
+  #labelOptions {
+    right: 0;
+    bottom: calc(100% + 10px);
+    max-height: calc(100dvh - var(--header) - var(--base) - 145px);
+  }
+}
+@media (max-width: 460px) {
+  #scopeBar:has(#restore:not([hidden])) #pieces span {
+    display: none;
+  }
+  #filters button {
+    padding: 0 clamp(5px, 1.9vw, 8px);
+  }
+}
+@media (max-width: 359px) {
+  #tools button {
+    width: 33px;
+  }
+  #tools #labelSettings {
+    width: 26px;
+  }
+  #scopeBar button {
+    font-size: 10.5px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #scopeBar {
+    left: 56px;
+    top: calc(var(--header) + 7px);
+  }
+  #labelOptions {
+    max-height: calc(100dvh - var(--header) - var(--base) - 65px);
+  }
+  #dock {
+    width: min(394px, 100% - 290px);
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 780px) {
+  #family:not([hidden]) ~ #pieces span {
+    display: none;
+  }
+  #scopeBar button {
+    font-size: 10.5px;
+  }
+  #scopeBar:has(#restore:not([hidden])) #familyName {
+    display: none;
+  }
+  #filters {
+    max-width: 54%;
+  }
+  #filters button {
+    padding-inline: 6px;
+  }
+  #pieces,
+  #restore {
+    padding-inline: 7px;
+  }
+}

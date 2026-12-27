@@ -6,6 +6,7 @@ interface Elements {
   slider: HTMLInputElement;
   pct: HTMLOutputElement;
   partSearch: HTMLInputElement;
+  showReference: HTMLInputElement;
   leaders: SVGSVGElement;
   cameraList: HTMLDivElement;
 }
@@ -16,6 +17,13 @@ type Control =
   | 'drive'
   | 'family'
   | 'tag'
+  | 'pieces'
+  | 'parentView'
+  | 'hidePart'
+  | 'colors'
+  | 'context'
+  | 'restore'
+  | 'labelSettings'
   | 'play'
   | 'reset'
   | 'fit'
@@ -41,6 +49,15 @@ type Control =
 type Block =
   | 'app'
   | 'labels'
+  | 'labelTools'
+  | 'labelOptions'
+  | 'scopeBar'
+  | 'pieceCount'
+  | 'filters'
+  | 'hint'
+  | 'hintName'
+  | 'hintGroup'
+  | 'hintRef'
   | 'shade'
   | 'dock'
   | 'panel'

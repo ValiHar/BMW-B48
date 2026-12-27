@@ -19,7 +19,10 @@
         id="view"
       ></canvas>
       <svg id="leaders" aria-hidden="true"></svg>
-      <div id="labels"></div>
+      <div id="labels" role="group" aria-label="Beschriftungen"></div>
+      <div hidden id="hint" class="glass" aria-hidden="true">
+        <span id="hintGroup"></span><strong id="hintName"></strong><small id="hintRef"></small>
+      </div>
       <header id="header">
         <h1>
           <button id="home" aria-label="BMW B48 – Modell zurücksetzen">
@@ -69,23 +72,70 @@
           <button id="fullscreen" aria-label="Vollbild" title="Vollbild" data-i="full"></button>
         </div>
       </header>
-      <button hidden id="family" data-i="arrow">
-        <span id="backLabel"></span><span id="familyName"></span>
-      </button>
+      <div id="scopeBar" hidden>
+        <div class="scopeActions">
+          <button hidden id="family" data-i="arrow">
+            <span id="backLabel"></span><span id="familyName"></span>
+          </button>
+          <button id="pieces" data-i="list" aria-controls="panel" title="Gruppen und Sichtbarkeit">
+            <span id="pieceCount"></span>
+          </button>
+          <button
+            id="colors"
+            data-i="palette"
+            aria-pressed="false"
+            aria-label="Gruppen farblich unterscheiden"
+            title="Gruppen farblich unterscheiden"
+          ></button>
+          <button
+            id="context"
+            hidden
+            data-i="layers"
+            aria-label="Gehäuse als Orientierung in Einbaulage"
+            title="Gehäuse als Orientierung in Einbaulage"
+            aria-pressed="false"
+          ></button>
+          <button id="restore" hidden></button>
+        </div>
+        <div id="filters" role="group" aria-label="Teilgruppe anzeigen" hidden></div>
+      </div>
       <div id="tools" role="group" aria-label="Kamera und Beschriftungen">
         <div class="glass zoom">
           <button data-i="plus" title="Vergrößern" aria-label="Vergrößern" id="zoomin"></button>
           <button data-i="minus" title="Verkleinern" aria-label="Verkleinern" id="zoomout"></button>
           <button data-i="fit" title="Ansicht einpassen" aria-label="Ansicht einpassen" id="fit"></button>
         </div>
-        <button
-          id="tag"
-          data-i="tag"
-          class="glass"
-          title="Beschriftungen"
-          aria-label="Beschriftungen"
-          aria-pressed="true"
-        ></button>
+        <div id="labelTools" class="glass">
+          <button
+            id="tag"
+            data-i="tag"
+            title="Beschriftungen (L)"
+            aria-label="Beschriftungen"
+            aria-pressed="true"
+            aria-keyshortcuts="L"
+          ></button>
+          <button
+            id="labelSettings"
+            data-i="down"
+            aria-expanded="false"
+            aria-label="Beschriftungen anpassen"
+            aria-controls="labelOptions"
+            title="Beschriftungen anpassen"
+          ></button>
+          <div id="labelOptions" class="glass" role="group" aria-label="Beschriftungen anpassen" hidden>
+            <h3>Beschriftungen<kbd>L</kbd></h3>
+            <button data-level="auto" data-i="check">
+              Automatisch<small>Beim Zoomen zu Einzelteilen wechseln</small>
+            </button>
+            <button data-level="parts" data-i="check">
+              Einzelteile<small>Auch in der Gesamtansicht</small>
+            </button>
+            <button data-level="compact" data-i="check">
+              Kompakt<small>Weniger Linien, nur Namen</small>
+            </button>
+            <label><input id="showReference" type="checkbox" /> Katalogdaten</label>
+          </div>
+        </div>
       </div>
       <button
         id="about"

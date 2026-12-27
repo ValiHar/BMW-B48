@@ -50,7 +50,9 @@ const licenses = [three, montserrat]
   .replaceAll('--', '- -');
 const page = read('src/viewer/page.html', 'utf8')
   .replace('STYLE_DATA', () =>
-    ['style', 'catalog', 'responsive'].map((name) => read(`src/viewer/${name}.css`, 'utf8')).join('\n'),
+    ['style', 'catalog', 'responsive', 'explorer']
+      .map((name) => read(`src/viewer/${name}.css`, 'utf8'))
+      .join('\n'),
   )
   .replace('FONT_DATA', () =>
     read(join(montserrat, 'files/montserrat-latin-wght-normal.woff2')).toString('base64'),

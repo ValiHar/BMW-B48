@@ -338,15 +338,12 @@ kbd {
   color: var(--muted);
 }
 #family {
-  position: absolute;
-  left: var(--gap);
-  top: calc(var(--header) + 14px);
+  min-width: 0;
   font-size: 12px;
   min-height: 36px;
   padding: 0 10px;
   background: #101a1d9e;
   color: var(--muted);
-  max-width: calc(100% - var(--gap) * 2);
 }
 #family svg {
   width: 16px;

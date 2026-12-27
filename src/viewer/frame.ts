@@ -2,11 +2,11 @@ import type { OrthographicCamera } from 'three';
 import type { Parts } from './renderer.ts';
 import type { Pose, Family, Panel } from './navigation.ts';
 import { Vector3 as V } from 'three';
-import { meshIds, parentOf, families, type BreakdownId } from '../catalog/index.ts';
+import { meshIds, parentOf, type BreakdownId } from '../catalog/index.ts';
 import { position, compactView } from './motion.ts';
 import { clamp, $ } from './ui.ts';
-import { casingView, casingParts, casingTravel } from './casings.ts';
-import { movingParts } from './crankMotion.ts';
+import { casingView, casingTravel, casingParts } from './casings.ts';
+import type { Groups } from './groups.ts';
 
 export interface Layout extends Pose {
   W: number;
@@ -14,28 +14,28 @@ export interface Layout extends Pose {
   landscape: boolean;
   mode: Panel;
   alone: string;
-  hot: string;
   assembly: BreakdownId | '';
   family: Family | typeof casingView | '';
 }
 interface Frame extends Layout {
   parts: Parts;
   offsets: Record<string, V>;
-  anchors: Record<string, V>;
+  groups: Groups;
+  selected: string;
   camera: OrthographicCamera;
   dock: HTMLElement;
   panel: HTMLElement;
   small: boolean;
   driving: boolean;
-  selected: string;
 }
-// In the overview all descendants share their assembly transform, selection
-// and label. In detail mode they move independently in engine coordinates.
+// In the overview all descendants share their assembly transform. In detail
+// mode they can move independently in engine coordinates.
 export function frameModel({
   parts,
   offsets,
   camera,
-  anchors,
+  groups,
+  selected,
   dock,
   panel,
   W,
@@ -52,40 +52,40 @@ export function frameModel({
   family,
   assembly,
   alone,
-  selected,
-  hot,
   progress,
   driving,
 }: Frame) {
   const casings = family === casingView && !assembly && !alone && !driving;
-  let compact = small && !landscape;
+  const compact = small && !landscape;
   const cos = Math.cos,
     sin = Math.sin,
     dir = new V(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));
   const right = new V(cos(yaw), 0, -sin(yaw)),
     up = dir.clone().cross(right);
-  let minX = Infinity,
-    minY = Infinity,
-    maxX = -Infinity,
-    maxY = -Infinity;
-  const visible = new Map<string, Parts[string]>();
+  const emptyBounds = () => ({ minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+  const focus = emptyBounds(),
+    context = emptyBounds();
+  const opacity = alone ? 0 : groups.casingOpacity(progress);
+  const visible = groups.visible;
   for (const mesh of meshIds) {
     const o = parts[mesh],
       root = parentOf[mesh],
       id = assembly ? mesh : root;
     // Frame the full travel at the rest pose so turning the shaft never moves the camera.
-    o.visible = driving
-      ? movingParts.has(mesh)
-      : alone
-        ? id === alone
-        : assembly
-          ? root === assembly
-          : casings
-            ? casingParts.has(mesh)
-            : !family || (family !== casingView && families[family].some((member) => member === root));
+    const background = opacity > 0 && casingParts.has(mesh);
+    o.visible = alone ? mesh === alone || root === alone : background || visible.has(mesh);
     if (!o.visible) continue;
-    visible.set(id, o);
-    if (casings) {
+    const foreground = selected === mesh || selected === root;
+    o.material.uniforms.layer.value = background ? -1 : foreground ? 1 : 0;
+    o.material.uniforms.opacity.value = background ? opacity : 1;
+    const tint: V = o.material.uniforms.tint.value;
+    const color = !alone && groups.colored && groups.colors.get(mesh);
+    if (color) {
+      const rgb = parseInt(color.slice(1), 16);
+      tint.set(rgb >> 16, (rgb >> 8) & 255, rgb & 255).multiplyScalar(1 / 255);
+    } else tint.set(0, 0, 0);
+    if (background) o.position.set(0, 0, 0);
+    else if (casings) {
       const travel = casingTravel[root];
       if (!travel) throw Error('Missing casing travel for ' + root);
       o.position.fromArray(travel).multiplyScalar(progress);
@@ -97,6 +97,7 @@ export function frameModel({
       o.rotation.y = 0.24 * k * k * (3 - 2 * k);
     }
     if (family && !casings && !assembly && !alone && !driving) compactView(id, o.position, progress);
+    const bounds = background ? context : focus;
     const b = o.geometry.boundingBox!;
     for (let i = 0; i < 8; i++) {
       let v = new V(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z)
@@ -104,38 +105,37 @@ export function frameModel({
         .add(o.position);
       let x = v.dot(right),
         y = v.dot(up);
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-      maxY = Math.max(maxY, y);
+      bounds.minX = Math.min(bounds.minX, x);
+      bounds.maxX = Math.max(bounds.maxX, x);
+      bounds.minY = Math.min(bounds.minY, y);
+      bounds.maxY = Math.max(bounds.maxY, y);
     }
-    o.material.uniforms.emph.value = alone
-      ? 0
-      : selected
-        ? selected === id
-          ? 0.66
-          : -0.45
-        : hot === id
-          ? 0.51
-          : 0;
   }
+  // Fade the reference housing out of the framing too, without a camera jump.
+  const blend = Math.min(1, opacity * 4);
+  const minX = focus.minX + blend * Math.min(0, context.minX - focus.minX);
+  const minY = focus.minY + blend * Math.min(0, context.minY - focus.minY);
+  const maxX = focus.maxX + blend * Math.max(0, context.maxX - focus.maxX);
+  const maxY = focus.maxY + blend * Math.max(0, context.maxY - focus.maxY);
   // Frame against the rendered controls, including safe area insets and
   // the two-line header on phones. A parts sheet should never cover its selection.
   const pad = compact ? 10 : landscape ? 12 : Math.max(14, 0.03 * W);
   const drawer = !!mode && !compact;
   const left = pad,
     rightEdge = drawer ? panel.offsetLeft - pad : W - pad;
-  const top =
-    $('header').offsetHeight +
-    (!$('family').hidden ? (landscape ? 30 : compact ? 45 : 54) : compact ? 12 : landscape ? 8 : 20);
+  const top = $('scopeBar').hidden
+    ? $('header').offsetHeight + 12
+    : Math.ceil($('scopeBar').getBoundingClientRect().bottom) + (landscape ? 4 : compact ? 7 : 13);
   let bottom = H - pad;
-  if (mode === 'detail' && compact) bottom = panel.offsetTop - 14;
+  if ((mode === 'detail' || mode === 'tree') && compact) bottom = panel.offsetTop - 14;
   else if (!small && (!mode || W >= 1000)) bottom = (alone ? $('return') : dock).offsetTop - 18;
   else if (!mode) bottom = (landscape ? (alone ? $('return') : dock) : $('tools')).offsetTop - 14;
   if (bottom < top + 80) bottom = top + 80;
   let usableH = Math.max(100, bottom - top),
     usableW = Math.max(150, rightEdge - left);
-  let factor = alone ? 0.84 : compact && (family || assembly) && labels ? 0.91 : 1;
+  const factor = alone ? 0.84 : 1;
+  if (compact && labels && !drawer && !alone && !mode)
+    usableH = Math.max(80, usableH - Math.min(104, usableH * 0.28));
   if (!small && labels && !drawer && !alone && W >= 900) {
     const labelSpace = assembly ? Math.min(508, W * 0.46) : Math.min(414, W * 0.335);
     usableW = Math.min(usableW, W - labelSpace);
@@ -155,11 +155,6 @@ export function frameModel({
   camera.bottom = -camera.top;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
-  const coords: Record<string, [number, number]> = {};
-  for (const [id, mesh] of visible) {
-    const point = anchors[id].clone().applyQuaternion(mesh.quaternion).add(mesh.position).project(camera);
-    coords[id] = [((point.x + 1) * W) / 2, ((1 - point.y) * H) / 2];
-  }
   Object.assign($('shade').style, {
     left: midX + 'px',
     top: midY + (maxY - minY) * scale * 0.49 + 'px',
@@ -167,5 +162,5 @@ export function frameModel({
     height: (alone ? 49 : 60) + 'px',
   });
 
-  return { midX, midY, bw: (maxX - minX) * scale, bh: (maxY - minY) * scale, top, bottom, compact, coords };
+  return { midX, midY, bw: (maxX - minX) * scale, bh: (maxY - minY) * scale, top, bottom, compact };
 }

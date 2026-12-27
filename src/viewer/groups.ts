@@ -1,0 +1,257 @@
+import {
+  assemblyIds,
+  families,
+  members,
+  parentOf,
+  type AssemblyId,
+  type BreakdownId,
+  type MeshId,
+  type PartId,
+} from '../catalog/index.ts';
+import { casingParts } from './casings.ts';
+import { movingParts } from './crankMotion.ts';
+import type { Route, Family } from './navigation.ts';
+
+// A family is a list of assemblies. A filter within an assembly contains only
+// physical meshes. Neither changes the mounting points or explosion paths.
+type Sections<Id> = Record<string, Id[]>;
+const systems: Record<Family, Sections<AssemblyId>> = {
+  'Zylinderkopf und Ventiltrieb': {
+    Aufbau: ['shroud', 'cover', 'head', 'headbolts', 'gasket'],
+    Ventiltrieb: ['valvetronic', 'cams', 'valves', 'inlet', 'exhaust'],
+    Elektrik: ['harness', 'ignition'],
+  },
+  'Kurbeltrieb und Block': {
+    Kurbeltrieb: ['crank', 'pistons', 'caps', 'mains'],
+    'Block & Ausgleich': ['block', 'balance'],
+    Startsystem: ['starter', 'flywheel'],
+  },
+  Steuertrieb: { Kette: ['chain', 'timingcase'], VANOS: ['vanos', 'solenoids'] },
+  'Luft und Kraftstoff': {
+    Ansaugung: ['airbox', 'hotpipe', 'intercooler', 'coldpipe', 'intake'],
+    Abgas: ['turbo', 'aftertreatment'],
+    Einspritzung: ['high', 'low'],
+  },
+  Schmierung: { Ölversorgung: ['pan', 'oilpump'], Filter: ['filter', 'cartridge'] },
+  'Nebenaggregate und Kühlung': { Riementrieb: ['belt', 'ac'], Kühlung: ['water', 'thermostat'] },
+};
+
+const circuits: Partial<Record<BreakdownId, Sections<MeshId>>> = {
+  harness: {
+    Leitungen: [
+      'sensors1',
+      'sensors2',
+      'servoLead',
+      'injectionLead',
+      'gearboxLead',
+      'portAdapter',
+      'dummyPlug',
+    ],
+    Steuergerät: ['dme', 'dmeHolder', 'dmeCover', 'duct', 'ductScrews'],
+    Strom: ['positive', 'ground'],
+  },
+  block: {
+    Gehäuse: ['crankcase', 'endCovers'],
+    Ölsystem: ['oilJets', 'oilValve', 'oilBaffle', 'baffleBolts'],
+    Sensoren: ['knock', 'pressure', 'temperature'],
+  },
+  cover: {
+    Haube: ['lid', 'lidSeal', 'filler', 'lidBolts'],
+    Entlüftung: ['breather', 'scavenge', 'ventSeals'],
+    Sensoren: ['camSensors'],
+  },
+  timingcase: {
+    Deckel: ['caseBase', 'caseTop', 'crankSeal'],
+    Befestigung: ['caseBolts', 'caseDowels', 'caseVertical'],
+    Geber: ['triggerWheel', 'crankSensor'],
+  },
+  aftertreatment: {
+    Filter: ['catalyst', 'clampSet'],
+    Sensorik: ['regulatingProbe', 'monitorProbe', 'probeClip', 'filterPressure', 'pressurePipes'],
+    Hitzeschutz: ['manifoldShield', 'upperShield', 'lowerShield'],
+  },
+  intake: {
+    Luftweg: ['manifold', 'throttle', 'adapter', 'shutoff'],
+    Entlüftung: ['purgeHoses', 'purgeValve', 'jetPump'],
+    Sensoren: ['mapSensor', 'boostSensor'],
+  },
+  high: {
+    Versorgung: ['fuelPump', 'fuelPumpCap', 'fuelPumpTappet', 'fuelLines'],
+    Rail: ['rail', 'railBolts', 'railSender'],
+    Injektoren: ['direct', 'retainers'],
+  },
+  pan: { Wanne: ['sump', 'sumpBolts', 'drain', 'drainSeal'], Ölstand: ['level', 'levelSeal', 'senderStuds'] },
+  water: {
+    Pumpe: ['waterRotor', 'pumpBolts', 'pumpGasket', 'waterPipe'],
+    Träger: ['pumpSupport', 'supportSeal', 'supportBolts', 'pumpDowels'],
+  },
+  thermostat: {
+    Regelung: ['heatModule', 'heatSeals', 'auxPump', 'auxBracket', 'coolantValve'],
+    Leitungen: ['auxHose', 'headHose', 'heatHose'],
+  },
+};
+const housing: Sections<AssemblyId> = {
+  Oben: ['shroud', 'cover', 'head', 'gasket'],
+  Unten: ['block', 'pan'],
+  Steuerseite: ['timingcase'],
+};
+const inner: AssemblyId[] = [
+  'cams',
+  'valvetronic',
+  'valves',
+  'inlet',
+  'exhaust',
+  'pistons',
+  'caps',
+  'crank',
+  'mains',
+  'balance',
+  'chain',
+  'vanos',
+  'oilpump',
+];
+const expand = (ids: AssemblyId[]) => ids.flatMap((id) => members[id]);
+export const palette = [
+  '#7addc0',
+  '#a0b7ff',
+  '#e5b3e8',
+  '#e7d483',
+  '#75c7e9',
+  '#e19bac',
+  '#b2d588',
+  '#bca4fe',
+];
+
+export interface Section {
+  title: string;
+  ids: MeshId[];
+  family?: Family;
+}
+function sections(route: Route): Section[] {
+  switch (route.kind) {
+    case 'innenleben':
+    case 'overview':
+      return (Object.keys(families) as Family[])
+        .map((family) => ({
+          family,
+          title: family,
+          ids: expand(families[family].filter((id) => route.kind === 'overview' || inner.includes(id))),
+        }))
+        .filter((section) => section.ids.length);
+    case 'gehaeuse':
+      return Object.entries(housing).map(([title, roots]) => ({
+        title,
+        ids: expand(roots).filter((id) => casingParts.has(id)),
+      }));
+    case 'group':
+      return Object.entries(systems[route.name]).map(([title, roots]) => ({ title, ids: expand(roots) }));
+    case 'assembly':
+      return Object.entries(circuits[route.id] ?? { Einzelteile: members[route.id] }).map(([title, ids]) => ({
+        title,
+        ids,
+      }));
+    case 'kurbeltrieb':
+      return [{ title: 'Kurbeltrieb', ids: [...movingParts] }];
+  }
+}
+
+// Visibility belongs to one route and filter. Hiding a part in the complete
+// engine has no effect when opening its assembly to inspect it separately.
+export class Groups {
+  readonly sections: Section[];
+  readonly all: MeshId[];
+  readonly colors = new Map<MeshId, string>();
+  private hidden = new Map<number, Set<MeshId>>();
+  private choices: MeshId[];
+  filter = -1;
+  colored = false;
+  showCasing = false;
+  get canShowCasing() {
+    return (
+      (this.route.kind === 'assembly' && this.route.id === 'harness') || this.route.kind === 'innenleben'
+    );
+  }
+  casingOpacity(progress: number) {
+    return this.showCasing && this.canShowCasing ? 0.58 * Math.max(0, 1 - progress / 0.55) : 0;
+  }
+  readonly route: Route;
+  constructor(route: Route) {
+    this.route = route;
+    this.showCasing = this.colored = route.kind === 'innenleben';
+    this.sections = sections(route);
+    this.all = this.sections.flatMap((section) => section.ids);
+    this.choices = this.all;
+    this.sections.forEach(({ ids, family }) => {
+      for (const id of ids) {
+        const index = family
+          ? Object.keys(families).indexOf(family)
+          : route.kind === 'assembly'
+            ? this.all.indexOf(id)
+            : assemblyIds.indexOf(parentOf[id]);
+        this.colors.set(id, palette[index % palette.length]);
+      }
+    });
+  }
+  get isEngine() {
+    return this.route.kind === 'overview' || this.route.kind === 'innenleben';
+  }
+  get filters() {
+    if (this.isEngine) return [];
+    return this.sections.length > 1 ? ['Alle', ...this.sections.map((s) => s.title)] : [];
+  }
+  choose(index: number) {
+    if (!Number.isInteger(index) || index < -1 || (index >= 0 && index + 1 >= this.filters.length)) return;
+    this.filter = index;
+    this.choices = index < 0 ? this.all : this.sections[index].ids;
+  }
+  get removed() {
+    let ids = this.hidden.get(this.filter);
+    if (!ids) {
+      ids = new Set<MeshId>();
+      this.hidden.set(this.filter, ids);
+    }
+    return ids;
+  }
+  get visible() {
+    const removed = this.removed;
+    return new Set(this.choices.filter((id) => !removed.has(id)));
+  }
+  get units(): PartId[] {
+    const ids = [...this.visible];
+    return this.route.kind === 'assembly' || this.route.kind === 'kurbeltrieb'
+      ? ids
+      : [...new Set(ids.map((id) => parentOf[id]))];
+  }
+  matches(id: PartId) {
+    return this.choices.filter((m) => m === id || parentOf[m] === id);
+  }
+  reveal(id: PartId) {
+    if (!this.matches(id).length) this.choose(-1);
+    const matches = this.matches(id);
+    if (matches.some((mesh) => !this.removed.has(mesh))) return;
+    for (const mesh of matches) this.removed.delete(mesh);
+  }
+  canHide(ids: MeshId[]) {
+    return this.choices.some((id) => !this.removed.has(id) && !ids.includes(id));
+  }
+  hide(ids: MeshId[]) {
+    if (this.canHide(ids)) {
+      const visible = this.visible;
+      for (const id of ids) if (visible.has(id)) this.removed.add(id);
+    }
+  }
+  toggle(ids: MeshId[]) {
+    const visible = this.visible;
+    if (ids.some((id) => !visible.has(id))) {
+      for (const id of ids) this.removed.delete(id);
+    } else this.hide(ids);
+  }
+  roots(section: Section) {
+    return [...new Set(section.ids.map((id) => parentOf[id]))];
+  }
+  get rows() {
+    return this.sections
+      .map((section) => ({ ...section, ids: section.ids.filter((id) => this.choices.includes(id)) }))
+      .filter((s) => s.ids.length);
+  }
+}

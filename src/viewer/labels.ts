@@ -1,217 +1,240 @@
-import { casingView, casingTravel } from './casings.ts';
-import { catalog, members, families, partIds } from '../catalog/index.ts';
-import { initYaw, initPitch } from './motion.ts';
-import { clamp, $ } from './ui.ts';
-import type { Layout, frameModel } from './frame.ts';
-export interface Tag {
-  b: HTMLButtonElement;
-  line: SVGPathElement;
-  dot: SVGCircleElement;
-}
-interface Leader extends Tag {
-  id: string;
-  x: number;
-  y: number;
-}
-type Arrangement = Layout & ReturnType<typeof frameModel> & { animation: boolean; tags: Record<string, Tag> };
-export function arrange({
-  midX,
-  midY,
-  bw,
-  bh,
-  top,
-  bottom,
-  compact,
-  landscape,
-  W,
-  H,
-  labels,
-  alone,
-  mode,
-  zoom,
-  animation,
-  progress,
-  assembly,
-  family,
-  tags,
-  coords,
-  yaw,
-  pitch,
-  panX,
-  panY,
-  hot,
-}: Arrangement) {
-  let show = labels && !alone && !mode && zoom <= 1.65 && !animation;
-  $('labels').hidden = !show;
-  $('leaders').style.display = show ? 'block' : 'none';
-  if (!show) return;
-  const mobile = compact || landscape;
-  const exploded = progress > 0.61;
-  let list = exploded
-    ? [
-        'harness',
-        'shroud',
-        'airbox',
-        'turbo',
-        'pistons',
-        'belt',
-        'intake',
-        'chain',
-        'flywheel',
-        'balance',
-        'intercooler',
-      ]
-    : ['shroud', 'airbox', 'intake', 'intercooler', 'flywheel', 'timingcase'];
-  if (W < 1190) list = list.filter((t) => !['airbox', 'balance'].includes(t));
-  if (family) {
-    list = family === casingView ? Object.keys(casingTravel) : families[family].slice();
-    if (list.length > 8) list = list.filter((t) => !['exhaust', 'valves', 'cover', 'headbolts'].includes(t));
-  }
-  if (assembly) list = members[assembly];
-  const scoped = !!(family || assembly);
-  if (mobile || W < 900) {
-    if (assembly === 'harness') list = ['sensors2', 'servoLead', 'ground', 'positive'];
-    else if (scoped) list = list.filter((_, i) => !(i % Math.ceil(list.length / 4))).slice(0, 4);
-    else
-      list = exploded
-        ? ['ignition', 'shroud', 'belt', 'harness']
-        : ['airbox', 'shroud', 'intercooler', 'flywheel'];
-  }
-  if (landscape || H < 500) list = list.slice(0, 3);
-  if (compact && H > 500) {
-    list = list.filter((id) => coords[id] !== undefined).sort((a, b) => coords[a][1] - coords[b][1]);
-    let topPair = list.slice(0, 2).sort((a, b) => coords[a][0] - coords[b][0]);
-    let bottomPair = list.slice(2, 4).sort((a, b) => coords[a][0] - coords[b][0]);
-    for (const id of partIds) {
-      let { b, line, dot } = tags[id],
-        [x, y] = coords[id] ?? [];
-      let yes = list.includes(id) && x > 0 && x < W && y > top - 15 && y < bottom + 20;
-      b.hidden = !yes;
-      dot.style.display = line.style.display = yes ? 'block' : 'none';
-      if (!yes) continue;
-      let above = topPair.includes(id),
-        pair = above ? topPair : bottomPair;
-      let cx = W * (pair.length < 2 ? 0.5 : pair.indexOf(id) ? 0.747 : 0.253);
-      b.style.maxWidth = Math.floor(0.47 * W) + 'px';
-      b.style.whiteSpace = 'normal';
-      const w = b.offsetWidth,
-        h = b.offsetHeight;
-      let cy = above ? top + h / 2 : bottom - h / 2,
-        ly = above ? cy + h / 2 : cy - h / 2;
-      b.style.top = cy - h / 2 + 'px';
-      b.style.left = cx - w / 2 + 'px';
-      dot.setAttribute('cx', String(x));
-      dot.setAttribute('cy', String(y));
-      line.setAttribute('d', 'M' + x + ' ' + y + ' L' + cx + ' ' + (ly + (y - ly) * 0.18) + ' V' + ly);
-    }
-    return;
-  }
-  const L: Leader[] = [],
-    R: Leader[] = [];
-  for (let id of partIds) {
-    let { b, line, dot } = tags[id],
-      [x, y] = coords[id] ?? [];
-    let yes =
-      show &&
-      coords[id] !== undefined &&
-      list.includes(id) &&
-      x > 1 &&
-      x < W - 1 &&
-      y > top - 10 &&
-      y < bottom + 20;
-    b.hidden = !yes;
-    dot.style.display = line.style.display = yes ? 'block' : 'none';
-    if (!yes) continue;
-    b.style.maxWidth = '';
-    b.style.whiteSpace = '';
-    let s = catalog[id].side ?? (x < midX ? -1 : 1);
-    if (Math.abs(x - midX) > bw * 0.16) s = x > midX ? 1 : -1;
-    // Avoid running the leader through the detached timing cover.
-    if (family === casingView && id === 'gasket' && exploded && !assembly)
-      s = coords.timingcase[0] > x ? -1 : 1;
-    let kg = { b, line, dot, id, x, y };
-    (s === 1 ? R : L).push(kg);
-  }
-  for (const [ary, s] of [
-    [L, -1],
-    [R, 1],
-  ] as const) {
-    ary.sort((a, b) => a.y - b.y);
-    let ymin = Math.max(top + 12, midY - bh * 0.49),
-      ymax = Math.min(bottom + 3, midY + bh * 0.49);
-    if (ymax <= ymin) ymax = ymin + 30;
-    const step = Math.min(
-      (ymax - ymin) / Math.max(1, ary.length - 1),
-      mobile ? 43 : Math.max(48, bh * 0.135),
-    );
-    let last = ymin - step;
-    const standard =
-      !scoped &&
-      Math.abs(Math.sin((yaw - initYaw) / 2)) < 0.035 &&
-      Math.abs(pitch - initPitch) < 0.09 &&
-      progress >= 0.94 &&
-      zoom < 1.09 &&
-      Math.abs(panX) < 25 &&
-      Math.abs(panY) < 25;
-    const mobilePositions: Record<string, [number, number]> = {
-      ignition: [0.22, -0.5],
-      shroud: [0.72, -0.5],
-      belt: [0.2, 0.5],
-      harness: [0.78, 0.5],
-    };
-    ary.forEach((v, i) => {
-      const { x, y, id, b, dot, line } = v;
-      b.classList.toggle('hot', hot === id);
-      let ty = clamp(
-        y + (y - midY) * (mobile ? 0.33 : 0.38),
-        last + step,
-        ymax - step * (ary.length - i - 1),
-      );
-      if (!scoped && (compact || W < 900) && standard && mobilePositions[id] && H > 555) {
-        const [fx, fy] = mobilePositions[id];
-        const tw = b.offsetWidth,
-          th = b.offsetHeight;
-        let yText =
-          midY +
-          fy * bh +
-          (Math.abs(fy) > 0.4 ? Math.sign(fy) * Math.min(49, Math.max(14, (bottom - top - bh) * 0.3)) : 0);
-        const cx = clamp(W * fx, tw / 2 + 5, W - tw / 2 - 5);
-        yText = clamp(yText, top + 8, bottom - 10);
+import { catalog, parentOf, hasBreakdown, isAssemblyId, type PartId } from '../catalog/index.ts';
+import { partRows } from '../catalog/lookup.ts';
+import { $, clamp } from './ui.ts';
+import { distribute, placeColumn, type Box } from './placement.ts';
+import { markerPositions, type Surface } from './surface.ts';
+import type { Pose } from './navigation.ts';
+import type { frameModel } from './frame.ts';
 
-        let ey = yText + Math.sign(y - yText) * th * 0.5;
-        let iy = ey + (y - ey) * 0.26;
-        b.style.left = Math.round(cx - tw / 2) + 'px';
-        b.style.top = Math.round(yText - th / 2) + 'px';
-        dot.setAttribute('cx', String(x));
-        dot.setAttribute('cy', String(y));
-        line.setAttribute('d', 'M' + x + ' ' + y + ' L' + cx + ' ' + iy + ' V' + ey);
-        return;
-      }
-      last = ty;
-      let gutter = mobile ? 6 : W < 1060 ? 26 : Math.max(36, W * 0.04);
-      const width = b.offsetWidth,
-        ht = b.offsetHeight;
-      let maxDist = s === 1 ? W - midX - width - gutter : midX - width - gutter;
-      let dist = Math.min(bw * 0.5 + (mobile ? 16 : Math.min(104, W * 0.064)), maxDist);
-      if (assembly && !mobile) dist = Math.min(maxDist, bw * 0.5 + 22);
-      else if (!mobile) {
-        dist = Math.min(dist, bw * 0.3 + Math.abs(x - midX) * 0.53 + 78);
-        if (standard) dist = Math.min(maxDist, bw * 0.5 + Math.min(82, 0.05 * W));
-      }
-      let end = midX + s * dist;
-      if (s === 1 && !mobile && Math.abs(ty - H * 0.5) < 155) end = Math.min(end, W - width - 100);
-      let lx = end + (s === 1 ? 0 : -width);
-      let targetX = end;
-      if ((end - x) * s < 14) {
-        ty = clamp(ty + (y < midY ? -17 : 17), top + ht / 2, bottom - ht / 2);
-        targetX = end + s * 9;
-      }
-      b.style.left = Math.round(lx) + 'px';
-      b.style.top = Math.round(ty - ht / 2) + 'px';
-      dot.setAttribute('cx', String(x));
-      dot.setAttribute('cy', String(y));
-      let knee = x + s * Math.max(0, Math.min(Math.abs(ty - y) * 1.12, (targetX - x) * s - 14));
-      line.setAttribute('d', 'M' + x + ' ' + y + ' L' + knee + ' ' + ty + ' H' + targetX);
+export function labelControls(pose: Pose, update: () => void) {
+  const button = $('labelSettings'),
+    panel = $('labelOptions'),
+    data = $('showReference');
+  const levels = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-level]'));
+  data.checked = matchMedia('(min-width: 930px) and (min-height: 580px)').matches;
+  function sync() {
+    $('tag').setAttribute('aria-pressed', String(pose.labels));
+    data.disabled = pose.labelMode === 'compact';
+    levels.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === pose.labelMode)));
+  }
+  function close(focus = false) {
+    panel.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (focus) button.focus({ preventScroll: true });
+  }
+  button.onclick = () => {
+    if (!panel.hidden) return close(true);
+    panel.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    levels.find((b) => b.dataset.level === pose.labelMode)?.focus({ preventScroll: true });
+  };
+  const toggle = () => {
+    pose.labels = !pose.labels;
+    close();
+    update();
+  };
+  $('tag').onclick = toggle;
+  for (const b of levels)
+    b.onclick = () => {
+      const level = b.dataset.level;
+      if (level === 'auto' || level === 'parts' || level === 'compact') pose.labelMode = level;
+      pose.labels = true;
+      close(true);
+      update();
+    };
+  data.onchange = () => {
+    pose.labels = true;
+    update();
+  };
+  for (const name of ['pointerdown', 'focusin']) {
+    document.addEventListener(name, (e) => {
+      if (!panel.hidden && e.target instanceof Node && !$('labelTools').contains(e.target)) close();
     });
   }
+  function keydown(key: string) {
+    if (key.toLowerCase() === 'l') {
+      toggle();
+      return true;
+    }
+    if (panel.hidden) return false;
+    if (key === 'Escape') {
+      close(true);
+      return true;
+    }
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      const index = levels.findIndex((b) => b === document.activeElement);
+      levels[(index + (key === 'ArrowDown' ? 1 : -1) + levels.length) % levels.length].focus();
+      return true;
+    }
+    return false;
+  }
+  return { sync, close, keydown };
+}
+
+function reference(id: PartId) {
+  // Only print an actual BMW number when the catalog has a unique answer.
+  const part = catalog[id];
+  const numbers = new Set(partRows(id).flatMap((row) => row.variants.map((v) => v.number)));
+  if (numbers.size === 1) {
+    const number = [...numbers][0];
+    return 'BMW ' + number.replace(/^(.{2})(.{2})(.)(.{3})(.{3})$/, '$1 $2 $3 $4 $5');
+  }
+  return part.plates[0] + ' · Pos. ' + part.callout;
+}
+
+export function hint(id: PartId, x: number, y: number) {
+  const box = $('hint');
+  if (box.dataset.id !== id) {
+    box.dataset.id = id;
+    $('hintGroup').textContent = isAssemblyId(id) ? 'Baugruppe' : catalog[parentOf[id]].title;
+    $('hintName').textContent = catalog[id].title;
+    $('hintRef').textContent = reference(id);
+  }
+  $('hintRef').hidden = !$('showReference').checked || $('showReference').disabled;
+  box.hidden = false;
+  const w = box.offsetWidth,
+    h = box.offsetHeight;
+  const left = x + w + 22 > innerWidth ? x - w - 18 : x + 18;
+  const top = y - h - 16 < $('header').offsetHeight ? y + 18 : y - h - 16;
+  box.style.transform =
+    'translate(' + clamp(left, 8, innerWidth - w - 8) + 'px,' + clamp(top, 8, innerHeight - h - 8) + 'px)';
+}
+
+function makeTag(id: PartId, select: (id: PartId) => void, hover: (id: PartId | '') => void) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const line = document.createElementNS(ns, 'path'),
+    dot = document.createElementNS(ns, 'circle');
+  const b = document.createElement('button'),
+    name = document.createElement('strong'),
+    sub = document.createElement('small');
+  b.className = 'callout';
+  b.dataset.id = dot.dataset.id = id;
+  name.textContent = catalog[id].title;
+  sub.textContent = reference(id);
+  b.append(name, sub);
+  b.setAttribute('aria-label', name.textContent + ' · ' + sub.textContent);
+  b.onclick = () => select(id);
+  b.onfocus = b.onpointerenter = () => hover(id);
+  b.onblur = b.onpointerleave = () => hover('');
+  dot.setAttribute('r', '4');
+  $('leaders').append(line, dot);
+  $('labels').append(b);
+  return { b, dot, line };
+}
+export function labels(select: (id: PartId) => void, hover: (id: PartId | '') => void) {
+  const tags = new Map<PartId, ReturnType<typeof makeTag>>();
+  let active: PartId[] = [];
+  function highlight(hot: string) {
+    for (const id of active) {
+      const on = hot === id || (hasBreakdown(id) && parentOf[hot] === id);
+      const { b, line, dot } = tags.get(id)!;
+      for (const el of [b, line, dot]) el.classList.toggle('hot', on);
+    }
+  }
+  function clear() {
+    for (const id of active) {
+      const { b, line, dot } = tags.get(id)!;
+      b.hidden = true;
+      line.style.display = dot.style.display = 'none';
+    }
+    active = [];
+  }
+  function arrange(
+    surface: Surface,
+    viewport: ReturnType<typeof frameModel>,
+    W: number,
+    H: number,
+    individual: boolean,
+    overview: boolean,
+    compact: boolean,
+  ) {
+    const { midX, bw, top, bottom } = viewport;
+    const stacked = viewport.compact;
+    const narrow = W < 930 || H <= 520;
+    const room = bottom - top;
+    const secondary = $('showReference').checked && !compact;
+    const limit = stacked
+      ? compact
+        ? 1
+        : W < 450
+          ? 2
+          : 3
+      : Math.max(
+          1,
+          Math.min(
+            compact ? 4 : overview ? 8 : 12,
+            Math.floor((room / (secondary ? 58 : narrow ? 45 : 49)) * (compact ? 0.58 : 1)),
+          ),
+        );
+    const inset = stacked ? Math.min(room * 0.25, secondary ? 60 : 42) : 0;
+    const marks = markerPositions(surface, individual, W, H, top + inset, bottom - inset);
+    const sides = distribute(marks, W, (top + bottom) / 2, limit, stacked, overview);
+    const gutter = narrow ? 6 : Math.min(44, W * 0.026);
+    const right = H <= 520 || stacked ? W - gutter : $('tools').getBoundingClientRect().left - 12;
+    const w = stacked ? Math.floor(W / limit - 10) : Math.min(265, Math.floor(W * (narrow ? 0.255 : 0.208)));
+    const half = Math.min(bw / 2 + (narrow ? 14 : 46), Math.max(32, (right - gutter) / 2 - w));
+    $('labels').classList.toggle('references', secondary);
+    $('labels').classList.toggle('stacked', stacked);
+    $('labels').classList.toggle('narrow', narrow);
+    $('labels').style.setProperty('--label-width', w + 'px');
+    // Batch the DOM writes before reading any text dimensions.
+    const all = sides.flat();
+    for (const { id } of all) {
+      if (!tags.has(id)) tags.set(id, makeTag(id, select, hover));
+      const { b } = tags.get(id)!;
+      b.hidden = false;
+    }
+    const columns = sides.map((side, index) =>
+      side.map((item) => {
+        const { b } = tags.get(item.id)!;
+        const width = b.offsetWidth,
+          height = b.offsetHeight;
+        const left = index ? Math.min(W / 2 + half, right - width) : Math.max(gutter, W / 2 - half - width);
+        return { ...item, width, height, left, top: 0 };
+      }),
+    );
+    const visible = new Set<PartId>();
+    function paint(box: Box, second: boolean) {
+      const { id, width, height, left, top: y0, x, y } = box;
+      const { line, dot, b } = tags.get(id)!;
+      visible.add(id);
+      b.classList.toggle('right', second);
+      b.classList.toggle('overlay', Math.abs(left + width / 2 - midX) < (bw + width) / 2 + 4);
+      b.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(y0) + 'px)';
+      line.style.display = dot.style.display = 'block';
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(y));
+      const s = second ? 1 : -1,
+        tx = second ? left : left + width,
+        cy = y0 + height / 2;
+      if (stacked || (tx - x) * s < 12) {
+        const edge = stacked ? left + width / 2 : clamp(x, left + 10, left + width - 10);
+        const ey = y < cy ? y0 : y0 + height;
+        line.setAttribute('d', 'M' + x + ' ' + y + ' L' + edge + ' ' + ey);
+      } else {
+        const bend = x + s * Math.min(Math.abs(cy - y) * 1.13, (tx - x) * s - 10);
+        line.setAttribute('d', 'M' + x + ' ' + y + ' L' + bend + ' ' + cy + ' H' + tx);
+      }
+    }
+    columns.forEach((items, i) => {
+      if (stacked) {
+        items.sort((a, b) => a.x - b.x);
+        items.forEach((box, k) => {
+          box.left = ((k + 0.5) * W) / items.length - box.width / 2;
+          box.top = i ? bottom - box.height : top;
+        });
+      } else {
+        while (items.length && !placeColumn(items, top, bottom, narrow ? 4 : 9)) items.pop();
+      }
+      for (const box of items) paint(box, !!i);
+    });
+    for (const id of [...active, ...all.map((m) => m.id)]) {
+      if (visible.has(id)) continue;
+      const { b, dot, line } = tags.get(id)!;
+      b.hidden = true;
+      line.style.display = dot.style.display = 'none';
+    }
+    active = [...visible];
+  }
+  return { clear, arrange, highlight };
 }

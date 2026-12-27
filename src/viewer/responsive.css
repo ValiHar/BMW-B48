@@ -139,9 +139,6 @@
     font-size: 13px;
   }
   #family {
-    top: calc(var(--header) + 5px);
-    left: 50%;
-    transform: translateX(-50%);
     min-height: 32px;
   }
   #familyName {
@@ -298,10 +295,6 @@
     left: var(--gap);
     bottom: auto;
     top: calc(var(--header) + 3px);
-  }
-  #family {
-    left: 60px;
-    transform: none;
   }
   #panel {
     top: calc(var(--header) + 7px);

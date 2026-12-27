@@ -6,7 +6,7 @@
     "build": "node scripts/build.ts",
     "build:fast": "node scripts/build.ts --fast",
     "build:preview": "node scripts/build.ts --preview",
-    "test": "node tests/model.ts && node tests/navigation.ts",
+    "test": "node tests/model.ts && node tests/navigation.ts && node tests/explorer.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src scripts tests",
     "format": "prettier --write src scripts tests package.json tsconfig.json",

@@ -1,11 +1,13 @@
+import { Groups } from './groups.ts';
 import { assemblies, type BreakdownId, families, hasBreakdown } from '../catalog/index.ts';
 import { casingView } from './casings.ts';
 import { initPitch, initYaw } from './motion.ts';
 
 export type Family = keyof typeof families;
-export type Panel = '' | 'detail' | 'about' | 'list';
+export type Panel = '' | 'tree' | 'detail' | 'about' | 'list';
 export type Route =
   | { kind: 'overview' }
+  | { kind: 'innenleben' }
   | { kind: 'gehaeuse' }
   | { kind: 'kurbeltrieb' }
   | { kind: 'group'; name: Family }
@@ -29,7 +31,7 @@ export function fragment(route: Route): string {
 
 export function parseRoute(hash: string): Route {
   const id = hash.slice(1);
-  if (id === 'gehaeuse' || id === 'kurbeltrieb') return { kind: id };
+  if (id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben') return { kind: id };
   if (hasBreakdown(id)) return { kind: 'assembly', id };
   const name = familyNames.find((name) => id === 'gruppe-' + families[name][0]);
   return name ? { kind: 'group', name } : overview;
@@ -39,6 +41,8 @@ export function title(route: Route) {
   switch (route.kind) {
     case 'overview':
       return 'Übersicht';
+    case 'innenleben':
+      return 'Innenleben';
     case 'assembly':
       return assemblies[route.id].title;
     case 'group':
@@ -63,16 +67,22 @@ export function tab(route: Route) {
   }
 }
 
+export type LabelMode = 'auto' | 'parts' | 'compact';
+export function individualLabels(pose: Pose) {
+  return pose.labelMode === 'parts' || (pose.labelMode === 'auto' && pose.zoom >= 1.45);
+}
+
 export function initialPose(route: Route) {
   const running = route.kind === 'kurbeltrieb';
   return {
-    progress: running ? 45 / 360 : route.kind === 'gehaeuse' ? 0 : 1,
+    progress: running ? 45 / 360 : route.kind === 'gehaeuse' || route.kind === 'innenleben' ? 0 : 1,
     yaw: running ? 0.38 : initYaw,
     pitch: running ? 0.2 : initPitch,
     zoom: 1,
     panX: 0,
     panY: 0,
     labels: true,
+    labelMode: 'auto' as LabelMode,
   };
 }
 export type Pose = ReturnType<typeof initialPose>;
@@ -83,6 +93,15 @@ export class Navigation {
   current: Route = overview;
   private saved = new Map<string, Pose>();
   private origin: Route = overview;
+  private views = new Map<string, Groups>();
+  get groups() {
+    const key = fragment(this.current);
+    const previous = this.views.get(key);
+    if (previous) return previous;
+    const groups = new Groups(this.current);
+    this.views.set(key, groups);
+    return groups;
+  }
 
   get parent(): Route {
     return this.current.kind === 'assembly' || this.current.kind === 'kurbeltrieb' ? this.origin : overview;
@@ -93,12 +112,12 @@ export class Navigation {
     this.saved.set(fragment(previous), pose);
     this.current = next;
     if (from) this.origin = from;
-    else if (previous.kind === 'group' || previous.kind === 'gehaeuse' || previous.kind === 'overview')
-      this.origin = previous;
+    else if (previous.kind !== 'assembly' && previous.kind !== 'kurbeltrieb') this.origin = previous;
     return this.saved.get(fragment(next)) ?? initialPose(next);
   }
   reset() {
     this.saved.clear();
+    this.views.clear();
     this.current = overview;
     this.origin = overview;
     return initialPose(overview);

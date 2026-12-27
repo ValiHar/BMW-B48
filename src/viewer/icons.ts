@@ -1,4 +1,9 @@
 export const icons = {
+  layers: '<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  hidden: '<path d="M3 3l18 18M10 5q7-1 12 7l-3 4M6 6l-4 6q6 10 15 6M10 10a3 3 0 0 0 4 4"/>',
+  palette:
+    '<circle cx="12" cy="8" r="5.6"/><circle cx="7.5" cy="15.5" r="5.6"/><circle cx="16.5" cy="15.5" r="5.6"/>',
   search: '<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>',
   arrow: '<path d="M20 12H4m7-7-7 7 7 7"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
