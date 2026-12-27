@@ -1,3 +1,4 @@
+import { casingView, casingTravel } from './casings.js';
 import { catalog, members, families } from '../catalog/index.js';
 import { initYaw, initPitch } from './motion.js';
 import { clamp, $ } from './ui.js';
@@ -52,7 +53,7 @@ export function arrange({
     : ['shroud', 'airbox', 'intake', 'intercooler', 'flywheel', 'timingcase'];
   if (W < 1190) list = list.filter((t) => !['airbox', 'balance'].includes(t));
   if (family) {
-    list = families[family].slice();
+    list = family === casingView ? Object.keys(casingTravel) : families[family].slice();
     if (list.length > 8) list = list.filter((t) => !['exhaust', 'valves', 'cover', 'headbolts'].includes(t));
   }
   if (assembly) list = members[assembly];
@@ -114,6 +115,9 @@ export function arrange({
     b.style.whiteSpace = '';
     let s = catalog[id].side ?? (x < midX ? -1 : 1);
     if (Math.abs(x - midX) > bw * 0.16) s = x > midX ? 1 : -1;
+    // Avoid running the leader through the detached timing cover.
+    if (family === casingView && id === 'gasket' && exploded && !assembly)
+      s = coords.timingcase[0] > x ? -1 : 1;
     let kg = { b, line, dot, id, x, y };
     (s === 1 ? R : L).push(kg);
   }

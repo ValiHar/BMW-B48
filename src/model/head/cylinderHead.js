@@ -1,3 +1,5 @@
+import { portFlange, cutPorts, outletX } from './exhaustFlange.js';
+import { deckProfile } from '../castings/deck.js';
 export function cylinderHead({
   T,
   part,
@@ -16,6 +18,7 @@ export function cylinderHead({
   webs,
   poly,
   hole,
+  slot,
   shelf,
   face,
   mirrored,
@@ -68,7 +71,8 @@ export function cylinderHead({
     [185, 74],
     [197, 62],
   ]);
-  for (let layer = 0; layer < 3; layer++) {
+  shelf(head, m.milled, deckProfile({ poly, hole, slot }, 40), 227, 9);
+  for (let layer = 1; layer < 3; layer++) {
     // Clearance above the intake-side divider for the steep DI nozzles.
     const upperEdge = [
       [-196, 63],
@@ -84,27 +88,12 @@ export function cylinderHead({
     ];
     const q = poly(layer === 2 ? [...upperEdge, ...base.slice(base.length / 2)] : base, 4);
     for (const x of X) {
-      if (!layer) hole(q, x, 0, 40, 40, 40);
-      else hole(q, x, 0, layer === 1 ? 6.7 : 11.2);
+      hole(q, x, 0, layer === 1 ? 6.7 : 11.2);
       if (layer === 1) hole(q, x, 19.5, 3.55, 7.3);
       for (const s of sides)
         for (const d of sides) {
           if (layer === 1) hole(q, x + d * 18, s * 18.6, s > 0 ? 13.25 : 11.85);
           if (layer === 2) hole(q, x + d * 18, s * 30.7, 6, 7.8, 14);
-          if (!layer)
-            q.holes.push(
-              poly(
-                [
-                  [7, 51],
-                  [30, 42],
-                  [33, 46],
-                  [27, 52],
-                  [8, 58],
-                ].map(([u, w]) => [x + d * u, s * w]),
-                2.4,
-                true,
-              ),
-            );
         }
     }
     for (const x of webs)
@@ -113,7 +102,7 @@ export function cylinderHead({
         hole(q, x, s * 33, 3.8, 3.8, 10);
       }
     for (const s of sides) hole(q, s * 187, 0, 4.4);
-    shelf(head, layer ? m.al : m.light, q, [227, 236, 284][layer], [9, 5, 7][layer]);
+    shelf(head, m.cast, q, layer === 1 ? 236 : 284, layer === 1 ? 5 : 7);
   }
   // Loft the two valve throats into each oval inlet. The two exhaust collectors
   // group cylinders 1+4 and 2+3 and terminate at stacked flange openings.
@@ -178,8 +167,8 @@ export function cylinderHead({
         [x + d * 11, 258, -40, 10.8, 11, 1.3],
         [x + d * 11, 261, -44, 10.5, 10, pi / 2],
         ...(i === 0 || i === 3 ? [[0.51 * x + d * 6, 274, -39, 8, 7.6, pi / 2]] : []),
-        [0.26 * x + d * 7, t, -61, 8, 8, pi / 2],
-        [11 * Math.sign(x) + d * 5.5, t, -69.1, 5.5, 7.7, pi / 2],
+        [outletX + 10 * Math.sign(x) + d * 4.5, t, -51, 5, 7.5, pi / 2],
+        [outletX + 10 * Math.sign(x) + d * 5, t, -69.1, 5.5, 7.7, pi / 2],
       ]);
     }
   }
@@ -221,39 +210,66 @@ export function cylinderHead({
     }
     return q;
   };
-  face(head, m.al, inlet(290, true), 65, 18);
-  face(head, m.al, inlet(288), 83, 3);
-  face(head, m.light, inlet(294), 86, 6);
-  const outlet = poly(
-    [
-      [-43, 252],
-      [-34, 236],
-      [34, 236],
-      [43, 252],
-      [43, 288],
-      [34, 304],
-      [-34, 304],
-      [-43, 288],
-    ],
-    6,
-  );
+  face(head, m.cast, inlet(290, true), 65, 18);
+  face(head, m.cast, inlet(288), 83, 3);
+  face(head, m.milled, inlet(294), 86, 6);
   const rear = poly(
     [
       [-194, 236],
       [194, 236],
-      [194, 298],
-      [-194, 298],
+      [194, 297],
+      [95, 298],
+      [-118, 306],
+      [-194, 292],
     ],
     6,
   );
-  for (const q of [outlet, rear])
-    for (const s of sides) {
-      hole(q, 0, 270 + s * 14, 23, 9.7, 32);
-      for (const d of sides) hole(q, d * 30, 270 + s * 20, 3.85, 3.85, 12);
-    }
-  face(head, m.light, outlet, -94, 8);
-  face(head, m.al, outlet, -86, 13);
-  face(head, m.al, rear, -73, 5);
+  cutPorts(rear, { poly, hole });
+  face(head, m.cast, rear, -74, 6);
+  const flange = portFlange({ poly, hole });
+  for (const [mat, z, d] of [
+    [m.milled, -94, 4],
+    [m.cast, -90, 16],
+  ]) {
+    const mount = face(head, mat, flange, z, d);
+    mount.position.x = outletX;
+    mount.position.y = 270;
+  }
+  // Three slightly rising ribs run along the integrated collector.
+  for (const y of [247, 267, 287]) {
+    const web = poly(
+      [
+        [-17, y - 5],
+        [15, y],
+        [64, y],
+        [92, y - 5],
+        [149, y - 5],
+        [152, y - 1],
+        [99, y + 1],
+        [66, y + 6],
+        [14, y + 6],
+        [-17, y + 2],
+      ],
+      2,
+    );
+    face(head, m.cast, web, -82, 9, 1.3);
+    box(head, m.cast, -141, y, -77, 76, 5, 8, 2);
+  }
+  for (const [x, y] of [
+    [-156, 236],
+    [-141, 249],
+    [-123, 308],
+    [-105, 307],
+    [24, 305],
+    [50, 305],
+    [46, 235],
+    [129, 302],
+    [148, 242],
+    [169, 306],
+  ]) {
+    ring(head, m.cast, x, y, -80, 10, 4, 19, 'z', 24);
+    ring(head, m.milled, x, y, -90, 9.5, 4, 1.2, 'z', 24);
+  }
   for (const s of sides) {
     box(head, m.al, 192 * s, 273, 0, 9, 78, 139, 3);
     for (const z of [-55, -23, 18, 55]) {
@@ -262,7 +278,7 @@ export function cylinderHead({
       cyl(head, m.dark, 198 * s, 266, z, 4, 1, 'x', 10);
       box(head, m.al, 196 * s, 262, z, 5, 46, 3, 1);
     }
-    if (s < 0) box(head, m.al, 0, 303, 76 * s, 383, 27, 9, 2);
+    if (s < 0) box(head, m.cast, 0, 307, 76 * s, 383, 18, 9, 2);
     else
       for (const x of webs) {
         const end = Math.abs(x) > 170;
@@ -293,26 +309,16 @@ export function cylinderHead({
       cyl(fix, m.dark, x, 318.3, z, 3.8, 0.4, 'y', 12);
       box(head, m.al, x, 312, s * 31.7, 17, 42, 24, 2);
       cyl(head, m.al, x, 310, s * 22, 9, 40, 'y', 16);
-      cyl(head, m.al, x, 310, s * 70.5, 4, 40, 'y', 16);
-      box(head, m.al, x, 301, s * 78, 9, 27, 18, 2);
+      // Shorter boss above the upper pulley-side turbine stud.
+      const offset = s < 0 && x === -91 ? 10 : 0;
+      cyl(head, m.cast, x, 310 + offset / 2, s * 70.5, 4, 40 - offset, 'y', 16);
+      box(head, m.cast, x, 301 + offset / 2, s * 78, 9, 27 - offset, 18, 2);
       cyl(head, m.al, x, 311, s * 81, 8, 10, 'y', 14);
     }
     for (const x of X) {
       for (const d of sides) {
-        if (s < 0 && Math.abs(x + d * 31) > 45) {
-          const rib = box(head, m.al, x + d * 31, 267, -76, 4, 50, 12, 1);
-          rib.rotation.z = d * 0.22;
-        }
         box(head, m.al, x + d * 32, 300, 75 * s, 4, 24, 19, 1);
       }
-      if (s < 0 && Math.abs(x) > 100) {
-        cyl(head, m.al, x, 265, 76 * s, 16, 11, 'z', 24);
-      }
     }
-  }
-  for (const x of [-136.5, 136.5]) {
-    ring(head, m.al, x, 265, -81, 14.4, 11.5, 6, 'z', 24);
-    cyl(head, m.steel, x, 265, -82, 11.65, 2, 'z', 24);
-    bolt(head, x, 265, -84, 'z', 6, -1);
   }
 }

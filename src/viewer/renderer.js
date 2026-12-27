@@ -1,7 +1,9 @@
+import { materials } from '../model/materials.js';
 import * as T from 'three';
 import { side, nmat, studio } from './lighting.js';
 import { decodeGeometry } from './decode.js';
 import { raster } from './raster.js';
+const finishIndex = (key) => Object.keys(materials).indexOf(key);
 export async function makeView(canvas) {
   const zip = Uint8Array.from(atob(document.getElementById('geometry').textContent.trim()), (c) =>
     c.charCodeAt(0),
@@ -24,14 +26,24 @@ export async function makeView(canvas) {
       uniforms: { atlas: { value: tex }, emph: { value: 0 } },
       vertexShader: `
     attribute float finish,ao;
-    varying vec3 vN;varying float vF,vA;
-    void main(){vF=finish;vA=ao;vN=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+    varying vec3 vN, vLocal;varying float vF,vA;
+    void main(){vLocal=position;vF=finish;vA=ao;vN=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
    `,
       fragmentShader: `
-    varying vec3 vN;varying float vF,vA; uniform sampler2D atlas;uniform float emph;
+    varying vec3 vN, vLocal;varying float vF,vA; uniform sampler2D atlas;uniform float emph;
     void main(){
       vec2 uv=normalize(vN).xy*.496+.5;uv.y=(uv.y+vF)/${nmat}.;
       vec3 c=texture2D(atlas,uv).rgb*(vA*.91+.09);
+      // Anchor grain to the casting, keeping the machined faces smooth.
+      float grit = abs(vF-${finishIndex('cast')}.)<.1 ? .092 :
+        abs(vF-${finishIndex('trimEdge')}.)<.1 ? .19 :
+        abs(vF-${finishIndex('trim')}.)<.1 ? .10 :
+        abs(vF-${finishIndex('foam')}.)<.1 ? .24 : 0.;
+      if(grit>0.){
+        vec3 p=fract(floor(vLocal*3.)*.1031);
+        p+=dot(p,p.yzx+33.33);
+        c*=1.+(fract((p.x+p.y)*p.z)-.5)*grit;
+      }
       if(emph>0.)c=mix(c,vec3(1.,.345,.065)*(.28+c.r*.86),emph);
       if(emph<0.)c=mix(c,vec3(.895,.91,.93),-emph);
       gl_FragColor=vec4(c,1.);

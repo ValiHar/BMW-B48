@@ -1,5 +1,6 @@
 import { build } from '../src/model/model.js';
 import { compact } from './compact.mjs';
+import { materials } from '../src/model/materials.js';
 import { meshIds } from '../src/catalog/index.js';
 import { gzipSync } from 'node:zlib';
 import { bake } from './bake.mjs';
@@ -28,13 +29,20 @@ export function encode(preview = false, all = build()) {
   const ao = preview ? Buffer.alloc(vertices, 225) : bake(Buffer.concat(toBake), vertices);
   console.timeEnd('ambient occlusion');
   const out = [];
+  const finishes = Object.keys(materials);
+  const cast = finishes.indexOf('cast'),
+    milled = finishes.indexOf('milled');
   let ix = 0;
   for (let { id, p, n, k, m } of data) {
     // The large planar casting triangles end inside reinforcing ribs. Preserve
     // some light on their exposed centres despite shadowed perimeter vertices.
-    if (id === 'caseBase')
+    for (let i = 0; i < m.length; i++) {
+      if (m[i] === cast) ao[ix + i] = Math.max(ao[ix + i], 132);
+      if (m[i] === milled) ao[ix + i] = Math.max(ao[ix + i], 176);
+    }
+    if (id === 'caseBase' || id === 'caseTop')
       for (let i = 0; i < m.length; i++) {
-        if (n[3 * i] > 0.99 && p[i * 3] > 237 && p[i * 3] < 238.6) ao[ix + i] = Math.max(ao[ix + i], 198);
+        if (n[3 * i] > 0.99 && m[i] === cast && p[i * 3] > 236) ao[ix + i] = Math.max(ao[ix + i], 198);
       }
     out.push(b(Uint32Array.of(m.length, k.length)));
     for (let j = 0; j < 3; j++) {

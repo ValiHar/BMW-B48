@@ -7,7 +7,7 @@ export const crank = {
       '11_9500',
       '01',
       [0, 0, 0],
-      'Das Gehäuse trägt die vier Zylinder und die oberen Hälften der Hauptlager.',
+      'Die Y-förmige Rippe auf der Einlassseite verbreitert sich über der Welle. Daneben sitzt die Flanschfläche mit vier Öffnungen für das Ölfiltergehäuse. Auf der Abgasseite verläuft eine breite Querrippe.',
     ),
     oilJets: placed(
       'Ölspritzdüsen',
@@ -55,7 +55,7 @@ export const crank = {
       'Öldrucksensor',
       '11_9078',
       '03',
-      [340, 118, 100],
+      [415, 118, 100],
       'Der Druckgeber sitzt am Block. Das zweite Blatt zeigt ihn zusammen mit dem Ölstandsensor.',
     ),
     temperature: piece(

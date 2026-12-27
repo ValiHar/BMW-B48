@@ -1,3 +1,4 @@
+import { outletX } from '../head/exhaustFlange.js';
 // RealOEM 18_1953, 11_9090, 18_1484 and 18_1952. Line routing and
 // sensor locations are inferred from the two views of the filter housing.
 export function exhaust(api) {
@@ -76,6 +77,7 @@ export function exhaust(api) {
   }
   ring(part('upperShield'), m.dark, 77, 270, K, 13, 9, 4, 'y', 22);
   manifoldShield(api);
+  part('manifoldShield').position.x = outletX;
   exhaustSensors(api);
 }
 

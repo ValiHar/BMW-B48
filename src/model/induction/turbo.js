@@ -1,5 +1,8 @@
+import { portFlange, flangeStuds, outletX } from '../head/exhaustFlange.js';
 export function turbo({
   T,
+  poly,
+  hole,
   part,
   m,
   box,
@@ -20,48 +23,27 @@ export function turbo({
 }) {
   const t = part('charger');
   // Single turbine fed by the two stacked passages of the integrated manifold.
-  const flange = new T.Shape(
-    [
-      [-42, -8],
-      [-34, -31],
-      [-24, -33],
-      [24, -33],
-      [34, -31],
-      [42, -8],
-      [42, 8],
-      [34, 31],
-      [24, 33],
-      [-24, 33],
-      [-34, 31],
-      [-42, 8],
-    ].map(([x, y]) => new T.Vector2(x, y)),
-  );
-  for (let s of [-1, 1]) {
-    const hole = new T.Path();
-    hole.absellipse(0, 14 * s, 23, 9.7, 0, tau, true, 0);
-    flange.holes.push(hole);
-  }
+  const flange = portFlange({ poly, hole });
   for (let [mat, z, d] of [
     [m.chain, -95.6, 1.6],
     [m.iron, -105, 9.4],
   ]) {
     const f = extrude(mat === m.chain ? part('turbineGasket') : t, mat, flange, d);
-    f.position.set(0, 270, z);
+    f.position.set(outletX, 270, z);
   }
-  for (let s of [-1, 1])
-    for (let q of [-1, 1]) {
-      cyl(t, m.steel, 30 * s, 270 + 20 * q, -103, 3.8, 20, 'z', 12);
-      bolt(t, 30 * s, 270 + 20 * q, -108, 'z', 6, -1);
-    }
+  for (const [u, v] of flangeStuds) {
+    cyl(t, m.steel, outletX + u, 270 + v, -101, 3.8, 27, 'z', 14);
+    bolt(t, outletX + u, 270 + v, -108, 'z', 6, -1);
+  }
   for (let s of [-1, 1]) {
     let z = 270 + 14 * s;
     pipe(
       t,
       m.iron,
       [
-        [0, z, -105],
-        [0, z, -125],
-        [0, z - 2, -152],
+        [outletX / 1.96, z, -105],
+        [outletX / 1.96, z, -121],
+        [outletX / 3.92, z - 2, -148],
         [0, z - 7, -179],
         [0, z - 19, -204],
       ],

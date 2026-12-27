@@ -273,6 +273,7 @@ export function buildCrankDrive(api) {
     cheek(g, mat, body, 0, w, 0);
   }
   cyl(shaft, m.chrome, -213.5, 0, 0, 15, 37, 'x');
+  ring(shaft, m.steel, -196, 0, 0, 27.45, 15, 8, 'x', 40);
   box(shaft, m.steel, -219, 15.75, 0, 19, 3, 5, 0.5);
   cyl(shaft, m.chrome, 217.5, 0, 0, 13, 45, 'x');
   ring(shaft, m.chrome, 235.25, 0, 0, 44.95, 13, 9.5, 'x', 56);

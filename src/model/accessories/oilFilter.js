@@ -1,30 +1,28 @@
-export function oilFilter({ part, m, box, cyl, ring, pipe, bolt, s, c, filter, circ }) {
-  // 11_9065. Four galleries, plate cooler, inclined housing and replaceable cartridge.
+import { oilFlange, oilSeals, filterHoles } from '../castings/oilPorts.js';
+export function oilFilter(api) {
+  const { part, m, box, cyl, ring, pipe, bolt, s, c, filter, circ, face } = api;
   const fx = 110;
-  box(filter, m.al, fx, 103, 127, 94, 76, 23, 9);
-  for (let x of [80, 100, 120, 140]) {
-    const seals = part('gallerySeals');
-    for (const side of [-1, 1]) {
-      box(seals, m.rubber, x + side * 7.7, 102, 113, 3, 32, 4, 1);
-      box(seals, m.rubber, x, 102 + side * 16, 113, 16, 3, 4, 1);
-    }
-    if (x < 140) box(seals, m.rubber, x + 10, 102, 113, 4, 3, 4);
-
-    box(filter, m.dark, x, 102, 112, 13, 29, 5, 4);
+  const pad = oilFlange(api);
+  face(filter, m.milled, pad, 115, 3, 0.6);
+  face(filter, m.cast, pad, 118, 20, 1.3);
+  oilSeals(api);
+  for (const [x, y] of filterHoles) {
+    ring(filter, m.cast, x, y, 129, 7.3, 3.2, 27, 'z', 24);
+    bolt(filter, x, y, 144, 'z', 5.4);
   }
   for (let sgn of [-1, 1]) {
+    const offset = sgn > 0 ? 10 : -35;
     pipe(
       filter,
       m.steel,
       [
-        [fx + sgn * 35, 118, 132],
-        [fx + sgn * 35, 68, 143],
+        [fx + offset, 109, 150],
+        [fx + offset, 68, 156],
         [fx + sgn * 22, 51, 162],
         [fx + sgn * 20, 24, 166],
       ],
       12,
     );
-    for (let y of [73, 132]) bolt(filter, fx + sgn * 41, y, 141, 'z', 5.4);
   }
   box(filter, m.steel, fx, 99, 166, 76, 88, 37, 8);
   for (let i = 0; i < 11; i++) box(filter, m.al, fx, 99, 147 + 3.68 * i, 80, 92, 2.8, 1.32);

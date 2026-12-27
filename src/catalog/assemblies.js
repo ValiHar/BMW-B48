@@ -25,7 +25,7 @@ export const assemblies = {
   cover: {
     title: 'Ventildeckel',
     target: [0, 1181, 0],
-    anchor: [145, 395, 58],
+    anchor: [162, 350, 84],
     side: 1,
     description:
       'Die Zylinderkopfhaube schließt den Ventiltrieb nach oben ab. Die Öffnungen nehmen die Zündspulen auf. Öleinfüllstutzen und Entlüftung sitzen an der Haube.',
@@ -157,7 +157,7 @@ export const assemblies = {
   gasket: {
     title: 'Kopfdichtung',
     target: [0, 310, 0],
-    anchor: [126, 226, 59],
+    anchor: [116, 226, 78],
     side: 1,
     description:
       'Die Dichtung trennt Brennräume und Öl- und Kühlmittelkanäle. Das Modell zeigt die 0,80-mm-Ausführung. Der Teilekatalog führt auch eine dickere Variante.',
@@ -369,7 +369,7 @@ export const assemblies = {
     anchor: [130, -108, 82],
     side: 1,
     description:
-      'Die Wanne verschließt den Motor von unten und sammelt das zurücklaufende Öl. Im unteren Bereich sitzt der Ölstandsensor.',
+      'Die Wanne sammelt das zurücklaufende Öl. Der Sensor sitzt im flacheren Abschnitt, der Saugkorb der Pumpe in der tiefen Mulde.',
     fact: 'Ölvorrat und Füllstandsmessung',
     plates: ['11_9079', '12_2894'],
     callout: '01–07, 10',

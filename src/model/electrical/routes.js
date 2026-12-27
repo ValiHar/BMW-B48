@@ -1,3 +1,4 @@
+import { knockSeats } from '../castings/oilPorts.js';
 import { cylinderCenters } from '../dimensions.js';
 const cylinders = cylinderCenters;
 
@@ -86,23 +87,25 @@ export function sensorCables({ m, part, mate, run, outlets, box, cyl, socket }) 
       [270, 222, 128],
       main,
       [154, 160, 119],
-      [91, 163, 122],
+      [91, 176, 154],
+      [39, 163, 134],
       tee,
-      [-91, 163, 122],
+      [-91, 163, 134],
       down,
       [-211, 137, 148],
       [-224, 34, 128],
       [-212, -83, 116],
-      [-170, -158, 65],
-      [-146, -172, 0],
+      [-188, -148, 88],
+      [-145, -157, 51],
+      [-118, -152, 38],
       mate(lower, 'level', 18),
     ],
     5,
     [0.1, 0.24, 0.4, 0.55, 0.69, 0.79, 0.91],
   );
-  for (const x of [-91, 91]) green([mate(lower, 'knock' + x), [x, 150, 119], [x, 163, 122]]);
-  green([mate(lower, 'pressure'), [158, 171, 134], [154, 160, 119]]);
-  green([mate(lower, 'oilValve'), [120, 88, 133], [154, 160, 119]]);
+  for (const [id, x] of knockSeats) green([mate(lower, id), [x, 150, 131], [x, 163, 134]]);
+  green([mate(lower, 'pressure'), [143, 182, 146], [154, 160, 119]]);
+  green([mate(lower, 'oilValve'), [81, 167, 155], [91, 176, 154]]);
   green([mate(lower, 'temperature'), [-8, 147, 132], tee]);
   green([mate(lower, 'crank'), [213, 48, 191], [213, 110, 183], main], 3.4, [0.48]);
   green([mate(lower, 'throttle'), [216, 182, 98], main]);

@@ -20,4 +20,9 @@ export const materials = {
   gearboxTeal: [0x33b4b8, 0.1],
   adapterBrown: [0xa4563e, 0.09],
   paper: [0xe2af65, 0.035],
+  cast: [0xc8c8c4, 0.18],
+  milled: [0xdad7ce, 0.52],
+  trim: [0x393a3b, 0.1],
+  trimEdge: [0x323336, 0.1],
+  foam: [0x595753, 0.04],
 };

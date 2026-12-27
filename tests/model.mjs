@@ -1,7 +1,20 @@
+import { outletX, flangeStuds } from '../src/model/head/exhaustFlange.js';
+import { timingSeats } from '../src/model/dimensions.js';
+import { oilCenters, filterHoles, valveSeat } from '../src/model/castings/oilPorts.js';
 import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
+import { panSeats, levelSeat, senderMounts } from '../src/model/castings/sump.js';
+import { casingParts, casingTravel } from '../src/viewer/casings.js';
 import { build } from '../src/model/model.js';
-import { assemblyIds, meshIds, families, breakdowns, catalog, members } from '../src/catalog/index.js';
+import {
+  assemblyIds,
+  meshIds,
+  families,
+  breakdowns,
+  catalog,
+  members,
+  parentOf,
+} from '../src/catalog/index.js';
 import { references } from '../src/catalog/references.js';
 import { positions, position, compactView, bounds, initPitch, initYaw } from '../src/viewer/motion.js';
 import { decodeGeometry } from '../src/viewer/decode.js';
@@ -11,8 +24,10 @@ import { checkCatalog } from './catalog.mjs';
 import { checkMotion } from './crankMotion.mjs';
 let groups = build();
 for (let g of Object.values(groups)) g.updateMatrixWorld(true);
-let bad = 0;
+let bad = 0,
+  rays = 0;
 function test(start, axis, depth, names, title) {
+  rays++;
   const v = new T.Vector3(...axis).normalize();
   for (let side of [1, -1]) {
     const ray = new T.Raycaster(
@@ -71,7 +86,42 @@ for (const radius of [0, 12, 24, 31]) {
     );
   }
 }
-console.log('intersections along centerlines and pump clearance samples', bad);
+for (const [x, z] of panSeats)
+  test([x, -89, z], [0, 1, 0], 25, ['sump', 'crankcase', 'caseBase'], 'pan seat');
+for (const [u, v] of senderMounts)
+  test([levelSeat[0] + u, -151, levelSeat[1] + v], [0, 1, 0], 26, ['sump', 'level'], 'level stud');
+test([levelSeat[0], -146, levelSeat[1]], [0, 1, 0], 57, ['sump'], 'level opening');
+test([181, -182, 54], [0, 1, 0], 36, ['sump'], 'drain opening');
+for (const z of [-88, 93]) test([-193, 31, z], [1, 0, 0], 386, ['crankcase'], 'balance');
+for (const x of [-136.5, -45.5, 45.5, 136.5]) {
+  for (let i = 0; i < 24; i++)
+    test(
+      [x + 40.8 * Math.sin((i * Math.PI) / 12), 80, 40.8 * Math.cos((i * Math.PI) / 12)],
+      [0, 1, 0],
+      149,
+      ['crankcase', 'gasket'],
+      'bore',
+    );
+}
+// The pickup strainer must fit beneath the step inside the sump.
+for (let i = 0; i < 32; i++) {
+  const a = (i * Math.PI) / 16;
+  test([36 + 33 * Math.cos(a), -153, 33 * Math.sin(a)], [0, 1, 0], 17, ['sump'], 'pickup');
+}
+for (const [x, y] of oilCenters)
+  test([x, y, 80], [0, 0, 1], 59, ['crankcase', 'oilHousing', 'gallerySeals'], 'oil port');
+for (const [x, y] of filterHoles)
+  test([x, y, 103], [0, 0, 1], 34, ['crankcase', 'oilHousing', 'gallerySeals'], 'filter mount');
+test(valveSeat, [0, 0, -1], 23, ['crankcase'], 'valve seat');
+for (const [y, z] of timingSeats) test([199, y, z], [1, 0, 0], 41, ['caseBase'], 'timing bolt');
+for (const z of [-44, 44]) {
+  test([230, 350, z], [1, 0, 0], 14, ['caseTop'], 'cam actuator opening');
+  for (const s of [-1, 1])
+    test([233, 350 + s * 23, z - s * 14], [1, 0, 0], 18, ['caseTop'], 'actuator screw');
+}
+for (const [u, v] of flangeStuds)
+  test([outletX + u, 270 + v, -111], [0, 0, 1], 39, ['headCasting', 'turbineGasket'], 'flange stud');
+console.log('intersections along clearance samples', bad);
 
 assert.equal(bad, 0);
 assert.deepEqual(Object.values(families).flat().sort(), [...assemblyIds].sort());
@@ -116,8 +166,8 @@ for (const x of [-136.5, -45.5, 45.5, 136.5]) {
 for (const id of [
   'level',
   'pressure',
-  'knock-91',
-  'knock91',
+  'knockLeft',
+  'knockRight',
   'vanos-1',
   'vanos1',
   'servo',
@@ -189,13 +239,13 @@ const up = new T.Vector3(
   Math.cos(initPitch),
   -Math.cos(initYaw) * Math.sin(initPitch),
 );
-function projectedBounds(id) {
+function projectedBounds(id, shift = offsets[id]) {
   const result = new T.Box2(),
     vertex = new T.Vector3(),
     point = new T.Vector2();
   const vertices = decoded[id].attributes.position;
   for (let i = 0; i < vertices.count; i++) {
-    vertex.fromBufferAttribute(vertices, i).add(offsets[id]);
+    vertex.fromBufferAttribute(vertices, i).add(shift);
     result.expandByPoint(point.set(vertex.dot(right), vertex.dot(up)));
   }
   return result;
@@ -203,6 +253,21 @@ function projectedBounds(id) {
 function area(rect) {
   const size = rect.getSize(new T.Vector2());
   return size.x * size.y;
+}
+// The housing preset uses visible subparts only. Compare projected
+// groups at full separation so each casting can be picked independently.
+const housingBoxes = new Map();
+for (const id of casingParts) {
+  const root = parentOf[id];
+  const delta = new T.Vector3(...casingTravel[root]);
+  if (!housingBoxes.has(root)) housingBoxes.set(root, new T.Box2());
+  housingBoxes.get(root).union(projectedBounds(id, delta));
+}
+assert.deepEqual([...housingBoxes.keys()].sort(), Object.keys(casingTravel).sort());
+for (const [id, rect] of housingBoxes) {
+  for (const [other, box] of housingBoxes) {
+    if (id !== other) assert(!rect.intersectsBox(box), id + ' crosses ' + other + ' in housing view');
+  }
 }
 for (const group of Object.values(breakdowns)) {
   const previous = new Map();
@@ -219,5 +284,7 @@ console.log(
   assemblyIds.length,
   'assemblies,',
   Object.keys(breakdowns).length,
-  'detail views, 43 component axes and 101 animation positions verified',
+  'detail views,',
+  rays,
+  'bidirectional clearance checks and 101 animation positions verified',
 );

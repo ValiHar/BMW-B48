@@ -2,6 +2,7 @@ import { Vector3 as V } from 'three';
 import { meshIds, parentOf, families } from '../catalog/index.js';
 import { position, compactView } from './motion.js';
 import { clamp, $ } from './ui.js';
+import { casingView, casingParts, casingTravel } from './casings.js';
 import { movingParts } from './crankMotion.js';
 
 // In the overview all descendants share their assembly transform, selection
@@ -32,6 +33,7 @@ export function frameModel({
   progress,
   driving,
 }) {
+  const casings = family === casingView && !assembly && !alone && !driving;
   let compact = small && !landscape;
   const cos = Math.cos,
     sin = Math.sin,
@@ -54,17 +56,20 @@ export function frameModel({
         ? id === alone
         : assembly
           ? root === assembly
-          : !family || families[family].includes(root);
+          : casings
+            ? casingParts.has(mesh)
+            : !family || families[family].includes(root);
     if (!o.visible) continue;
     visible.set(id, o);
-    position(o.position, id, driving ? 0 : progress, offsets[id]);
+    if (casings) o.position.set(...casingTravel[root]).multiplyScalar(progress);
+    else position(o.position, id, driving ? 0 : progress, offsets[id]);
     // Rotate the free fasteners a little so the rear row is visible from the home camera.
     if (root === 'headbolts') o.rotation.y = 0;
     if (id === 'headbolts') {
       const k = clamp((progress - 0.94) / 0.06, 0, 1);
       o.rotation.y = 0.24 * k * k * (3 - 2 * k);
     }
-    if (family && !assembly && !alone && !driving) compactView(id, o.position, progress);
+    if (family && !casings && !assembly && !alone && !driving) compactView(id, o.position, progress);
     const b = o.geometry.boundingBox;
     for (let i = 0; i < 8; i++) {
       let v = new V(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z)

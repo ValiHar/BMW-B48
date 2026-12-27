@@ -1,3 +1,4 @@
+import { valveSeat } from '../castings/oilPorts.js';
 import { cylinderCenters, mainBearings } from '../dimensions.js';
 
 // 11_9078. Oil spray nozzles, crankcase solenoid and slotted windage tray.
@@ -48,13 +49,14 @@ export function lubrication({ part, m, box, cyl, ring, pipe, socket, screw, bolt
       screw(part('baffleBolts'), [x, -67, side * 54], [0, -1, 0], 8, 35);
     }
   const valve = part('oilValve');
-  cyl(valve, m.steel, 111, 89, 78, 9, 36, 'z');
-  for (const z of [72, 82]) ring(valve, m.rubber, 111, 89, z, 9.5, 8, 2, 'z', 18);
-  box(valve, m.steel, 111, 89, 94, 46, 15, 5, 3);
-  for (const x of [94, 128]) screw(valve, [x, 89, 96.5], [0, 0, 1], 6, 18);
-  cyl(valve, m.black, 111, 89, 103, 10.5, 16, 'z');
-  box(valve, m.dark, 111, 89, 115, 17, 13, 12, 3);
-  socket('oilValve', valve, 111, 89, 121);
+  valve.position.set(...valveSeat);
+  cyl(valve, m.steel, 0, 0, -12, 9, 24, 'z');
+  for (const z of [-17, -7]) ring(valve, m.rubber, 0, 0, z, 9.5, 8, 2, 'z', 18);
+  box(valve, m.steel, 0, 0, 2.5, 46, 15, 5, 3);
+  for (const x of [-17, 17]) screw(valve, [x, 0, 5], [0, 0, 1], 6, 18);
+  cyl(valve, m.black, 0, 0, 12, 10.5, 16, 'z');
+  box(valve, m.dark, 0, 0, 24, 17, 13, 12, 3);
+  socket('oilValve', valve, 0, 0, 30);
   const covers = part('endCovers');
   for (const z of [-88, 93]) {
     ring(covers, m.rubber, -193, 31, z, 18, 14, 2, 'x', 24);

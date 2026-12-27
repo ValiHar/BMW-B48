@@ -1,10 +1,20 @@
 # BMW B48 · Interaktive Explosionsansicht
 
-[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat)
+[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat)
 
 Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Übersicht zeigt 41 Baugruppen. Für 37 davon gibt es eine eigene Explosionsansicht. Insgesamt lassen sich 192 Teile oder Teilesätze einzeln auswählen.
 
 [![BMW B48 in Einbaulage mit farblich markierten Kabelsträngen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
+
+## Das Motorgehäuse erkunden
+
+Unter **Baugruppen → Motorgehäuse ansehen** siehst du den Motor ohne Ansaugung, Abgasstrang und Kabelbaum. Der Schieberegler hebt Haube, Ventildeckel, Zylinderkopf und Dichtung an. Gleichzeitig öffnet sich das Steuergehäuse zur Seite und die Ölwanne senkt sich ab.
+
+[![Die beiden Deckel, der Zylinderkopf und das Kurbelgehäuse mit Steuergehäuse und Ölwanne](docs/casings.jpg)](https://valihar.github.io/BMW-B48/#gehaeuse)
+
+- Am [Motorblock](https://valihar.github.io/BMW-B48/#block) erkennst du auf der Einlassseite die Y-förmige Stütze und die vier Öffnungen zum Ölfiltergehäuse. Drehe den Block um die senkrechte Achse, um die breite Querrippe der Abgasseite zu sehen.
+- Das [Steuergehäuse](https://valihar.github.io/BMW-B48/#timingcase) zeigt den Rippenfächer am Wellendichtring. Oben liegen die beiden Öffnungen für die VANOS-Aktuatoren.
+- In der [Ölwanne](https://valihar.github.io/BMW-B48/#pan) trennt eine Stufe die Sensoraufnahme von der tieferen Mulde für den Saugkorb. Bei der [Motorabdeckung](https://valihar.github.io/BMW-B48/#shroud) lohnt sich der Blick auf die Dämmung und die vier Aufnahmen von unten.
 
 ## Bedienung
 
@@ -17,6 +27,8 @@ Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 6
 - Ein Klick auf ein Teil zeigt Funktion, Tafel und Position. Der Link **Zeichnung** öffnet den passenden Katalog bei BMW Sklep. Die Tafelnummer führt zu RealOEM.
 
 ## Wie genau ist das Modell?
+
+Block, Kopfdichtung und Zylinderkopf verwenden dieselbe Kontur für die Kühlmittelschlitze und Schraubdurchgänge. Auch das Ölfiltergehäuse und seine vier Dichtungen sowie der Abgasflansch und die Turbinendichtung teilen sich die jeweiligen Anschlusskonturen. So passen die modellierten Teile zusammen. Die Fotos erlauben keine millimetergenaue Bestimmung der Kanaltiefen, Wandstärken oder Befestigungspunkte.
 
 Der Katalog im Modell verknüpft 311 ausgewählte Positionen auf 47 Tafeln mit 328 verschiedenen BMW-Teilenummern. Eine Position kann mehrere Ausführungen enthalten, zum Beispiel je nach Bauzeit oder Lagerklasse. Umgekehrt umfasst ein Satz mit einer Nummer oft mehrere sichtbare Teile. Eine Bestellung erfordert die Prüfung am konkreten Fahrzeug.
 
@@ -52,7 +64,8 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Teilenummern, Mengen, Varianten und Suche | [oem.js](src/catalog/oem.js), [lookup.js](src/catalog/lookup.js) |
 | Links zu den Zeichnungen | [references.js](src/catalog/references.js) |
 | Gemeinsame Maße, Grundformen und Schrauben | [dimensions.js](src/model/dimensions.js), [primitives.js](src/model/primitives.js), [fasteners.js](src/model/fasteners.js) |
-| Block und Ölwanne | [castings.js](src/model/castings.js) |
+| Block, Dichtflächen, Ölkanäle und Ölwanne | [castings/](src/model/castings/), [profiles.js](src/model/profiles.js) |
+| Bauteilauswahl und Abstände der Gehäuseansicht | [casings.js](src/viewer/casings.js) |
 | Kurbeltrieb, Ausgleichswellen und Ölpumpe | [crank](src/model/crank/) |
 | Zylinderkopf, Zündung und Ventiltrieb | [head](src/model/head/) |
 | Luft, Einspritzung, Tankentlüftung, Turbo und Abgas | [induction](src/model/induction/) |
@@ -64,15 +77,17 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 
 ### Beispiel für eine Änderung am Kabelbaum
 
-Die Ölstandsonde sitzt in [castings.js](src/model/castings.js). Dort legt `socket('level', …)` die Position und Richtung der Buchse relativ zur Sonde fest. In [routes.js](src/model/electrical/routes.js) übernimmt `mate(lower, 'level', …)` diese Lage für den Stecker und liefert den Endpunkt der Leitung. Wenn die Sonde versetzt wird, kontrolliere in der Vorschau auch die benachbarten Stützpunkte des Kabels.
+Die Ölstandsonde sitzt in [sump.js](src/model/castings/sump.js). Dort legt `socket('level', …)` die Position und Richtung der Buchse relativ zur Sonde fest. In [routes.js](src/model/electrical/routes.js) übernimmt `mate(lower, 'level', …)` diese Lage für den Stecker und liefert den Endpunkt der Leitung. Wenn die Sonde versetzt wird, kontrolliere in der Vorschau auch die benachbarten Stützpunkte des Kabels.
 
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
-[Die Modelltests](tests/model.mjs) prüfen die Freiräume an 43 Bauteilachsen und im Pumpenträger, die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten. Die [Katalogtests](tests/catalog.mjs) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.mjs) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+[Die Modelltests](tests/model.mjs) prüfen mit 334 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.mjs) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.mjs) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
 ## Quellen und Grenzen
 
 Die Maße und Formen basieren auf [BMW-Daten](https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3) und Teilezeichnungen der Variante [U11 23iX, 61EE](https://www.realoem.com/bmw/enUS/partgrp?id=61EE-EUR---U11-BMW-X1+23iX). Die Vergleichszeichnungen stammen aus den Bereichen [Motor](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/silnik), [Motorelektrik](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/silnik-elektryka) und [Kraftstoff und Luft](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/mieszanka-paliwowa). Die Zeichnungen sind extern verlinkt. Die Geometrie entsteht im Projekt aus eigenen 3D-Formen.
+
+Für die Gussformen dienen Fotos der [Einlassseite mit Zylinderlaufbahnen](https://a.allegroimg.com/original/113ddd/a98847ae4931829bdf5368e831f4/BMW-2-U06-X1-U11-SILNIK-BLOK-DOL-TLOK-KORBOWOD-WAL-KORBOWY-B48N-B48A20P) und der [Abgasseite mit Zylinderkopf](https://a.allegroimg.com/original/114de0/5440e98b49909231e93883be6fdb/SILNIK-B48A20P-218-204-KM-BMW-X1-U11-2-U06-MINI-F65-F66-F67-2-0-COOPER-S) des B48A20P als Vergleich. Für die Unterseite und die Haube wurden Fotos der [Ölwanne 11 13 5 A6F 189](https://camp-parts.com/article/DYKQ/Original-BMW-Oelwanne-5A6F189-11135A6F189-NEU) und der [Motorabdeckung 11 14 7 935 407](https://prussianmotors.com/2023-2025-bmw-x1-u11-x2-u10-28i-228-engine-acoustic-plastic-trim-cover-oem/) mit den Katalogtafeln abgeglichen. Die Fotos bleiben bei den jeweiligen Anbietern.
 
 Die sechs Farben des Kabelbaums entsprechen den Positionen 01–06 der [Tafel 12_2916](https://www.realoem.com/bmw/enUS/showparts?diagId=12_2916&id=61EE-EUR---U11-BMW-X1+23iX). Sie helfen beim Zuordnen der Stränge. Die tatsächlichen Kabelfarben, Leitungswege, Steckerbelegungen und Einbauorte lassen sich daraus nicht ableiten. Die freien Enden am Getriebestrang zeigen die Grenze des Modells. Der 48-V-Elektromotor sitzt im Doppelkupplungsgetriebe und ist hier nicht dargestellt.
 

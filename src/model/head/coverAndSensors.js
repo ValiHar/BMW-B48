@@ -162,6 +162,12 @@ export function coverAndSensors({
   const cap = local(cover, capX, 427, capZ);
   band(cap, m.black, -18, 24, 20, 36, 32);
   band(cap, m.dark, -30, 29, 20, 6, 32);
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * tau) / 12;
+    const brace = box(cap, m.black, 25 * Math.cos(angle), -22, 25 * Math.sin(angle), 7, 19, 2.4, 0.7);
+    brace.rotation.y = -angle;
+    brace.rotateZ(0.18);
+  }
   const capTop = local(part('filler'), capX, 427, capZ);
   disk(capTop, m.dark, 1, 28, 5, 36);
   disk(capTop, m.black, 5.5, 24.5, 6, 36);

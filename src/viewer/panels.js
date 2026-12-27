@@ -62,7 +62,7 @@ export function menuPanel(assembly) {
   return `<input id="partSearch" type="search" aria-label="Name, Tafel oder Teilenummer" placeholder="Name, Tafel oder Teilenummer" autocomplete="off">
     <div id="results" aria-live="polite" hidden></div>
     <div id="groups"><button id="showall">Gesamter Motor · ${Object.keys(assemblies).length} Gruppen</button>
-    ${motionButton}${selected}<p class="small">Mit dem Würfel öffnest du die Einzelteile einer Baugruppe.</p>${sections.join('')}</div>`;
+    ${motionButton}<button id="casings">${icon('cube', 18)} Motorgehäuse ansehen</button>${selected}<p class="small">Mit dem Würfel öffnest du die Einzelteile einer Baugruppe.</p>${sections.join('')}</div>`;
 }
 
 export const aboutPanel = `
@@ -80,6 +80,7 @@ export const aboutPanel = `
   <dt>Systemmoment</dt><dd>360 Nm</dd>
 </dl>
 <p>Im Miller-Verfahren schließen die Einlassventile früher. Die Saugrohreinspritzung ergänzt die Direkteinspritzung. Der 48-V-Motor sitzt im Doppelkupplungsgetriebe außerhalb des Modells.</p>
+<p>„Motorgehäuse ansehen“ blendet die Anbauteile aus. Der Regler trennt die Guss- und Deckelteile und legt die Dichtflächen frei.</p>
 <p>Das Kolbensymbol öffnet den Kurbeltrieb. Drehe die Kurbelwelle mit dem Regler oder starte die Zeitlupe. Der Kolbenweg wird ab dem oberen Totpunkt für die Zylinderpaare 1 und 4 sowie 2 und 3 angezeigt.</p>
 ${partsList('engine')}
 <p class="small">Unter „Baugruppen“ kannst du nach Bezeichnung, Tafel oder BMW-Teilenummer suchen. Der Würfel öffnet eine Explosionsansicht. Ziehen dreht das Modell, das Mausrad oder zwei Finger ändern die Vergrößerung.</p>

@@ -749,6 +749,7 @@ dd {
 #showall:hover {
   background: #47515e;
 }
+#casings,
 #motion {
   width: 100%;
   margin: 4px 0;
@@ -758,6 +759,7 @@ dd {
   color: #b43e0e;
   border-radius: 9px;
 }
+#casings:hover,
 #motion:hover {
   background: #ffdfd2;
 }

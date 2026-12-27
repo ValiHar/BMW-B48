@@ -7,7 +7,7 @@ export const head = {
       '11_9080',
       '10',
       [0, 0, 0],
-      'Das Formteil dämpft Motorgeräusche. Die Öffnung lässt den Ölverschluss frei.',
+      'Unter der geformten Schale sitzt eine Dämmlage. Die trichterförmige Öffnung lässt den Ölverschluss frei. Von unten sind die vier Aufnahmen für die Gummipuffer zu sehen.',
     ),
     bushings: piece(
       'Anschlagpuffer',

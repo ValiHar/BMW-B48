@@ -31,7 +31,12 @@ export function primitives(m) {
     let q = new T.Path();
     q.absarc(0, 0, ri, 0, Math.PI * 2, true);
     o.holes.push(q);
-    const geo = new T.ExtrudeGeometry(o, { depth: h, curveSegments: n / 2, bevelEnabled: false });
+    const geo = new T.ExtrudeGeometry(o, {
+      depth: h,
+      steps: c === m.cast ? Math.ceil(h / 14) : 1,
+      curveSegments: n / 2,
+      bevelEnabled: false,
+    });
     geo.translate(0, 0, -h / 2);
     geo.rotateX(-Math.PI / 2);
     const N = geo.attributes.normal,
@@ -85,6 +90,7 @@ export function primitives(m) {
       g,
       new T.ExtrudeGeometry(shape, {
         depth,
+        steps: c === m.cast ? Math.ceil(depth / 14) : 1,
         bevelEnabled: !!r,
         bevelSegments: 2,
         bevelThickness: r,

@@ -7,7 +7,7 @@ import { acousticCover } from './acousticCover.js';
 import { ventilation } from './ventilation.js';
 
 export function buildHead(api) {
-  const { T, part, cyl, ring, extrude } = api;
+  const { T, part, cyl, ring } = api;
   const cover = part('lid'),
     seal = part('lidSeal');
   const pi = Math.PI,
@@ -35,49 +35,6 @@ export function buildHead(api) {
     shroud = part('trimPanel');
   const sides = [-1, 1],
     webs = mainBearings;
-  function poly(points, r = 0, hole = false) {
-    const p = points.map((a) => new T.Vector2(...a)),
-      n = p.length;
-    const q = hole ? new T.Path() : new T.Shape();
-    const f = (v, d) => v.clone().lerp(d, Math.min(0.48, r / v.distanceTo(d)));
-    p.forEach((v, i) => {
-      const a = f(v, p[(i + n - 1) % n]),
-        b = f(v, p[(i + 1) % n]);
-      q[i ? 'lineTo' : 'moveTo'](a.x, a.y);
-      if (r) q.quadraticCurveTo(v.x, v.y, b.x, b.y);
-    });
-    q.closePath();
-    return q;
-  }
-  function hole(q, x, y, a, b = a, n = 20) {
-    q.holes.push(
-      poly(
-        Array.from({ length: n }, (_, i) => [
-          x + a * Math.cos((i * tau) / n),
-          y + b * Math.sin((i * tau) / n),
-        ]),
-        0,
-        true,
-      ),
-    );
-  }
-  function shelf(g, mat, q, y, h, r = 0) {
-    const mesh = extrude(g, mat, q, h, r);
-    mesh.rotation.x = pi / 2;
-    mesh.position.y = y + h;
-    return mesh;
-  }
-  function face(g, mat, q, z, h, r = 0) {
-    const mesh = extrude(g, mat, q, h, r);
-    mesh.position.z = z;
-    return mesh;
-  }
-  function across(g, mat, q, x, h, r = 0) {
-    const mesh = extrude(g, mat, q, h, r);
-    mesh.rotation.y = -pi / 2;
-    mesh.position.x = x + h / 2;
-    return mesh;
-  }
   const mirrored = (arr) => [
     ...arr,
     ...arr
@@ -102,11 +59,6 @@ export function buildHead(api) {
     local,
     disk,
     band,
-    poly,
-    hole,
-    shelf,
-    face,
-    across,
     mirrored,
   };
   cylinderHead(tools);

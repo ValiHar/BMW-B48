@@ -1,4 +1,5 @@
 import { Vector3 as V } from 'three';
+import { casingView } from './casings.js';
 import { makeView } from './renderer.js';
 import { catalog, assemblies, families, meshIds, parentOf, breakdowns } from '../catalog/index.js';
 import { arrange } from './labels.js';
@@ -56,7 +57,8 @@ async function begin() {
     return assembly ? mesh : parentOf[mesh];
   };
   const offsets = positions(parts);
-  let family = '';
+  let family = '',
+    beforeCasings = 1;
   const dock = $('dock'),
     slider = $('slider'),
     panel = $('panel'),
@@ -246,7 +248,9 @@ async function begin() {
     $('family').title = assembly ? 'Zur vorherigen Ansicht' : 'Alle Baugruppen einblenden';
     $('return').lastChild.textContent = assembly
       ? 'Zurück zu ' + assemblies[assembly].title
-      : 'Alle Baugruppen';
+      : family
+        ? 'Zurück zu ' + family
+        : 'Alle Baugruppen';
     $('wiring').hidden = !!alone;
     $('wiring').setAttribute('aria-pressed', String(assembly === 'harness'));
     $('drive').hidden = !!alone;
@@ -255,7 +259,13 @@ async function begin() {
     $('travel').hidden = !driving;
     dock.setAttribute('aria-label', driving ? 'Kurbeltrieb' : 'Explosionsansicht');
     slider.max = driving ? 360 : 100;
-    const fragment = driving ? '#kurbeltrieb' : assembly ? '#' + assembly : '';
+    const fragment = driving
+      ? '#kurbeltrieb'
+      : assembly
+        ? '#' + assembly
+        : family === casingView
+          ? '#gehaeuse'
+          : '';
     if (location.protocol.startsWith('http') && location.hash !== fragment) {
       history.replaceState(null, '', location.pathname + location.search + fragment);
     }
@@ -338,6 +348,7 @@ async function begin() {
     search.onkeydown = (event) => {
       if (event.key === 'Enter') results.querySelector('button')?.click();
     };
+    $('casings').onclick = () => choose(casingView);
     $('showall').onclick = () => choose('');
     $('motion').onclick = startDrive;
     for (const b of panel.querySelectorAll('[data-show]'))
@@ -391,6 +402,14 @@ async function begin() {
   function choose(which) {
     stop();
     leaveAssembly();
+    if (family !== which) {
+      if (which === casingView) {
+        beforeCasings = progress;
+        progress = 0;
+        labels = true;
+      } else if (family === casingView) progress = beforeCasings;
+    }
+    direction = progress === 0 ? 1 : -1;
     family = which;
     alone = '';
     yaw = initYaw;
@@ -580,8 +599,9 @@ async function begin() {
   function openFragment() {
     const id = location.hash.slice(1);
     if (id === 'kurbeltrieb') startDrive();
+    else if (id === 'gehaeuse') choose(casingView);
     else if (Object.hasOwn(breakdowns, id)) explore(id);
-    else if (assembly || driving) choose('');
+    else if (assembly || driving || family) choose('');
   }
   window.addEventListener('hashchange', openFragment);
   openFragment();

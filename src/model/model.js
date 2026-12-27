@@ -2,7 +2,8 @@ import * as T from 'three';
 import { primitives } from './primitives.js';
 import { fasteners } from './fasteners.js';
 import { buildCrankDrive } from './crank/index.js';
-import { castings } from './castings.js';
+import { castings } from './castings/index.js';
+import { profiles } from './profiles.js';
 import { buildHead } from './head/index.js';
 import { buildAccessories } from './accessories/index.js';
 import { buildInduction } from './induction/index.js';
@@ -22,7 +23,7 @@ export function build() {
     return groups[id];
   };
   const api = { T, part, m, ...primitives(m) };
-  Object.assign(api, fasteners(api));
+  Object.assign(api, fasteners(api), profiles(api));
   Object.assign(api, createConnectors(api));
   buildHead(api);
   castings(api);
