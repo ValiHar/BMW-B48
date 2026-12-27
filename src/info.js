@@ -1,0 +1,77 @@
+// Nominal position in the exploded view (screen-right, screen-up, depth),
+// local leader anchor, label side, explanation and BMW catalogue plate(s).
+export const data={
+ shroud:['Motorabdeckung',[0,1378,0],[90,438,69],1,'Die obere Akustikabdeckung ist abnehmbar. Durch ihre Aussparung bleibt der Öleinfülldeckel zugänglich.','Abdeckung · Position 10','11_9080'],
+ ignition:['Zündanlage',[-545,1245,-120],[-136.5,403,0],-1,'Eine Zündspule sitzt direkt über jeder Zündkerze. Der Funke entzündet das Gemisch im Brennraum.','4 Zündspulen und 4 Zündkerzen','12_2911'],
+ cover:['Ventildeckel',[0,1181,0],[145,395,58],1,'Die Zylinderkopfhaube schließt den Ventiltrieb nach oben ab. Die Öffnungen nehmen die Zündspulen auf. Öleinfüllstutzen und Entlüftung sitzen an der Haube.','Mit Dichtung und Öleinfülldeckel','11_9080'],
+ valvetronic:['Valvetronic',[486,1250,-100],[118.5,370,66],1,'Ein Elektromotor dreht über einen Schneckentrieb die Exzenterwelle. Die Zwischenhebel verändern damit den Hub der Einlassventile.','Variabler Einlassventilhub','11_9085'],
+ cams:['Nockenwellen',[0,1007,0],[158,350,44],1,'Je eine Welle betätigt über Hebel die Einlass- bzw. Auslassventile. Die Nockenwellen drehen sich mit halber Kurbelwellendrehzahl.','Zwei obenliegende Nockenwellen','11_9086','11_9087'],
+ valves:['Federn und Schlepphebel',[0,843,0],[-155,305,31],-1,'Die Rollenschlepphebel übertragen die Bewegung auf die Ventilschäfte. Nach jedem Hub schließen die Federn die Ventile.','16 Federn und 16 Rollenschlepphebel','11_9086','11_9087'],
+ inlet:['Einlassventile',[0,448,65],[-154.5,238,17],-1,'Zwei Einlassventile pro Zylinder geben den Weg für die Frischluft frei. Die Valvetronic steuert ihren Hub.','8 Ventile · Teller 30,1 mm · Schaft 4,97 mm','11_9086'],
+ exhaust:['Auslassventile',[0,471,-72],[154.5,238,-17],1,'Die Auslassventile öffnen den Weg zu den Abgaskanälen im Zylinderkopf. Der Ventilteller ist in dieser Ansicht angenähert.','8 Auslassventile','11_9087'],
+ harness:['Motorkabelbaum',[962,-747,1231],[-220,386,72],1,'Die Leitungen verbinden Zündspulen, Einspritzung und Sensoren mit der Motorsteuerung. Gezeigt ist eine Auswahl der Abzweige. Die Verlegung und die Steckerformen sind angenähert.','Kabelstränge und Steckverbinder','12_2916','12_2894'],
+ starter:['Anlasser',[814,-391,66],[136,-17,-135],1,'Der Anlasser hat ein Ritzel, das in den Zahnkranz des Schwungrads eingreifen kann. Seine genaue Einbaulage ist angenähert. Der 48-Volt-Elektromotor im Getriebe ist ein separates Aggregat.','Anlasser mit Ritzel','12_2897'],
+ hotpipe:['Druckrohr zum Kühler',[-512,-744,485],[-299,73,125],-1,'Diese Leitung transportiert die verdichtete Luft vom Verdichter zum Ladeluftkühler. Die Biegungen sind an den verkürzten Abstand zum Kühler angepasst.','Warme Seite des Ladeluftsystems','13_2529'],
+ coldpipe:['Druckrohr zur Drosselklappe',[503,-718,754],[300,143,237],1,'Diese Leitung führt die abgekühlte Luft vom Ladeluftkühler zur Drosselklappe. Der räumliche Verlauf ist angenähert.','Kalte Seite des Ladeluftsystems','13_2529','13_2526'],
+ headbolts:['Zylinderkopfschrauben',[478,114,351],[182,309,56],1,'Die zehn langen Schrauben mit Unterlegscheiben verspannen den Zylinderkopf über die Kopfdichtung mit dem Motorblock. Die Gewinde sind vereinfacht dargestellt.','10 Schrauben M11 × 188 mm','11_9081'],
+ head:['Zylinderkopf',[0,656,0],[-141,271,82],-1,'Der Kopf schließt die vier Brennräume ab und trägt den Ventiltrieb. Auf der Abgasseite laufen die Kanäle im Kopf zu zwei Auslässen für den Turbolader zusammen. Die Innenkonturen sind angenähert.','Aluminium-Zylinderkopf','11_9081','11_9091'],
+ gasket:['Kopfdichtung',[0,310,0],[126,226,59],1,'Die Dichtung trennt Brennräume und Öl- und Kühlmittelkanäle. Das Modell zeigt die 0,80-mm-Ausführung. Der Teilekatalog führt auch eine dickere Variante.','Dichtungsstärke im Modell 0,80 mm','11_9081'],
+ block:['Motorblock',[0,0,0],[-144,12,89],-1,'Vier Zylinder liegen in einer Reihe. In ihren Laufbahnen bewegen sich die Kolben. Darunter sitzen die Lager der Kurbelwelle.','1.998 cm³ · 82 mm Bohrung','11_9500','11_9077'],
+ pistons:['Kolben und Pleuel',[-514,129,60],[-136.5,194,33],-1,'Die Pleuel übertragen die Kolbenkraft auf die Kurbelwelle. Die äußeren Kolben bewegen sich gemeinsam, ebenso die beiden inneren. Das Modell zeigt die beiden Paare an ihren gegenüberliegenden Totpunkten.','148,2 mm Pleuellänge · 94,6 mm Hub','11_9055'],
+ caps:['Pleueldeckel',[-519,-118,90],[-136.5,26,19],-1,'Die abnehmbaren unteren Hälften der großen Pleuelaugen umschließen zusammen mit den Pleueln die Hubzapfen.','4 Deckel mit Lagerschalen','11_9055'],
+ crank:['Kurbelwelle',[0,-210,0],[-174,0,22],-1,'Die Kurbelwelle wandelt die Bewegung der vier Kolben in Drehbewegung um. Der Hub entspricht dem doppelten Abstand zwischen Kurbelwellenachse und Hubzapfenmitte.','47,3 mm Kurbelradius','11_9083','11_9055'],
+ mains:['Hauptlagerdeckel',[0,-392,0],[-182,-26,20],-1,'Die Lagerdeckel schließen die Hauptlager der Kurbelwelle nach unten ab. Die Lagerschalen laufen auf den Hauptlagerzapfen.','5 Lagerstellen','11_9083','11_9500'],
+ balance:['Ausgleichswellen',[516,-151,162],[125,35,93],1,'Zwei gegenläufige Wellen mindern freie Massenkräfte zweiter Ordnung. Sie laufen mit doppelter Kurbelwellendrehzahl. Die Zahnprofile sind schematisch.','Zwei Wellen mit Zahnradantrieb','11_9084'],
+ flywheel:['Zweimassenschwungrad',[835,135,323],[299,43,-43],1,'Das getriebeseitige Schwungrad dämpft Drehschwingungen zwischen Motor und Getriebe. Die innere Federmechanik ist vereinfacht.','Getriebeseite','11_9053'],
+ chain:['Steuerkette',[394,504,120],[222,334,79],1,'Die Kette verbindet Kurbelwelle und Nockenwellenversteller. Gleitschienen führen die Kette. Der Spanner drückt die Spannschiene gegen das Leertrum.','Kette, Schienen und Spanner','11_9063'],
+ vanos:['Doppel-VANOS',[861,995,172],[228,350,44],1,'Je ein hydraulischer Versteller verdreht die Einlass- oder Auslassnockenwelle relativ zu ihrem Kettenrad. So ändern sich die Öffnungs- und Schließzeiten.','Zwei Nockenwellenversteller','11_9063'],
+ solenoids:['VANOS-Aktuatoren',[852,1225,238],[263,350,44],1,'Die beiden außen liegenden Aktuatoren betätigen die Zentralventile. Diese steuern den Ölstrom in den Nockenwellenverstellern.','Ansteuerung der beiden Zentralventile','11_9063'],
+ timingcase:['Steuergehäuse',[769,560,201],[239,37,96],1,'Der gerippte untere Gehäusedeckel umschließt den hinteren Kurbelwellendichtring. Für die Übersicht fasst das Modell ihn mit der oberen Kettenabdeckung zusammen.','Dichtring 90 × 104 × 9 mm','11_9047','11_9063'],
+ airbox:['Luftfilterkasten',[-1010,1035,-406],[-363,366,12],-1,'Die Ansaugluft durchströmt den Filtereinsatz und gelangt über das Reinluftrohr zum Verdichter. Die Einbaulage neben dem Motor ist angenähert.','Luftfilter, Resonator und Luftführung','13_2530','13_2529'],
+ turbo:['Turbolader',[456,958,-446],[-72,220,-220],1,'Abgas treibt die Turbine an. Über eine gemeinsame Welle dreht sie den Verdichter. Die beiden Auslassöffnungen des Zylinderkopfs münden in den Turbineneinlass. Hitzeschilde und Leitungen sind vereinfacht.','Abgasseite · mit Hitzeschilden','11_9091','11_9090'],
+ intercooler:['Ladeluftkühler',[0,-766,789],[0,45,431],-1,'Der vor dem Motor sitzende Kühler gibt Wärme der verdichteten Luft an den Fahrtwind ab. Die Leitungen führen vom Verdichter zum Kühler und zurück zur Drosselklappe. Der Abstand zur Fahrzeugfront ist verkürzt.','Ladeluftkühler und Druckleitungen','17_1816','13_2529'],
+ intake:['Ansauganlage',[-532,492,400],[-77,217,223],-1,'Die gekühlte Ladeluft strömt über die Drosselklappe in den Sammler. Vier Ansaugkanäle führen sie zu den Einlassventilen.','Saugrohr und Drosselklappe','11_9089','13_2526'],
+ high:['Direkteinspritzung',[-513,985,295],[-140,400,108],-1,'Die mechanische Hochdruckpumpe versorgt das Verteilerrohr. Von dort spritzen vier Injektoren Benzin direkt in die Brennräume.','Hochdruckpumpe, Rail und 4 Injektoren','13_2532','13_2528'],
+ low:['Saugrohreinspritzung',[-499,762,428],[-136.5,337,165],-1,'Ein zweites Verteilerrohr versorgt die vier Einspritzventile im Ansaugtrakt. Sie geben den Kraftstoff vor den Einlassventilen ab.','Niederdruck-Rail und 4 Injektoren','13_2533'],
+ pan:['Ölwanne',[0,-565,0],[130,-108,82],1,'Die Wanne verschließt den Motor von unten und sammelt das zurücklaufende Öl. Im unteren Bereich sitzt der Ölstandsensor.','Ölvorrat und Füllstandsmessung','11_9079','12_2894'],
+ oilpump:['Ölpumpe',[463,-466,386],[159,-102,34],1,'Eine eigene Kette treibt die Ölpumpe an. Sie saugt Öl aus der Wanne an und fördert es in den Schmierkreislauf.','Mit Antrieb und Ansaugung','11_9064'],
+ filter:['Ölfiltergehäuse',[-863,287,535],[113,101,195],-1,'Das Gehäuse nimmt den Filtereinsatz auf. Der Plattenwärmetauscher überträgt Wärme zwischen Motoröl und Kühlmittel.','Mit Öl-Kühlmittel-Wärmetauscher','11_9065','12_2894'],
+ cartridge:['Ölfiltereinsatz',[-859,59,539],[110,0,187],-1,'Das Öl strömt durch ein gefaltetes Filtermedium. Der untere Schraubdeckel verschließt das Filtergehäuse.','Filterelement und Verschlussdeckel','11_9065'],
+ belt:['Riementrieb',[-783,-373,-447],[-257,0,0],-1,'Die Riemenscheibe mit Schwingungsdämpfer sitzt am freien Ende der Kurbelwelle. Ein mechanischer Spanner hält den Keilrippenriemen unter Spannung. Der dargestellte Verlauf ist rekonstruiert.','6PK 1145 · sechs Rippen','11_9082'],
+ water:['Kühlmittelpumpe',[-911,638,-184],[-249,149,-10],-1,'Der Nebenaggregateriemen treibt die Pumpe an. Sie hält das Kühlmittel in Bewegung. Das Pumpengehäuse sitzt an einem Träger auf der Riemenseite.','Mechanischer Antrieb','11_9066'],
+ thermostat:['Thermostatgehäuse',[-514,-499,184],[-40,81,186],-1,'Das Wärmemanagement verteilt das Kühlmittel je nach Temperatur auf die beteiligten Kreisläufe. Die Schlauchwege sind verkürzt.','Kühlmittelmodul und Anschlüsse','11_9067'],
+ ac:['Klimakompressor',[-505,-313,114],[-131,9,214],-1,'Der riemengetriebene Kompressor verdichtet das Kältemittel der Klimaanlage. Dargestellt sind das Gehäuse, die Riemenscheibe und die Anschlüsse.','Nebenaggregat am Riementrieb','64_2805']
+};
+export const families={
+ 'Zylinderkopf und Ventiltrieb':['shroud','harness','ignition','cover','valvetronic','cams','valves','headbolts','head','inlet','exhaust','gasket'],
+ 'Kurbeltrieb und Block':['block','pistons','caps','crank','mains','balance','flywheel','starter'],
+ 'Steuertrieb':['chain','vanos','solenoids','timingcase'],
+ 'Luft und Kraftstoff':['airbox','turbo','hotpipe','intercooler','coldpipe','intake','high','low'],
+ 'Schmierung':['pan','oilpump','filter','cartridge'],
+ 'Nebenaggregate und Kühlung':['belt','water','thermostat','ac']
+};
+export const icons={
+ list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/>',
+ save:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+ full:'<path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/>',
+ exit:'<path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ fit:'<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="4"/>',
+ tag:'<path d="M3 4a1 1 0 0 1 1-1h8l9 9a1.8 1.8 0 0 1 0 2.5L14.5 21a1.8 1.8 0 0 1-2.5 0l-9-9Z"/><circle cx="8" cy="8" r="1.5"/>',
+ info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/>',
+ play:'<path d="M6.5 4.5q0-2 2-1l12 7.3q1.6 1.2 0 2.4l-12 7.3q-2 1-2-1Z" stroke="none" fill="currentColor"/>',
+ pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
+ reset:'<path d="M3 11a9 9 0 1 1 2.1 7M3 5v6h6"/>',
+ x:'<path d="M6 6l12 12M6 18 18 6"/>',
+ cube:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm9 5-9 5-9-5m9 5v10"/>'
+}
+// Positional callouts on the first linked catalogue plate. Part numbers can vary with production date.
+export const callouts={
+ headbolts:'03, 04',shroud:'10',cover:'01, 02, 13',ignition:'01, 02',valvetronic:'01, 03, 04',cams:'01',
+ valves:'04, 08',inlet:'02',exhaust:'02',head:'01',gasket:'02',block:'01',pistons:'01, 04',
+ caps:'04–07',crank:'01',mains:'05, 06',balance:'01–04',flywheel:'01',chain:'01–04, 10',
+ vanos:'05–07',solenoids:'08, 09',timingcase:'01–03',airbox:'01, 02',turbo:'01–04, 12, 13',
+ intercooler:'02',intake:'01',high:'01, 02, 06',low:'01, 03',pan:'01, 06',oilpump:'01, 02, 04',
+ filter:'01',cartridge:'02, 05',belt:'01, 02, 05',water:'01, 02',thermostat:'01',ac:'01',starter:'01',
+ harness:'01–04',hotpipe:'04',coldpipe:'08'
+};

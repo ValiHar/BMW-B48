@@ -1,0 +1,15 @@
+{
+  "name": "b48-exploded",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node export.mjs",
+    "build:fast": "node export.mjs --fast",
+    "test": "node src/verify.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@fontsource-variable/inter": "6.0.0",
+    "esbuild": "0.25.10"
+  }
+}

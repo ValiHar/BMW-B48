@@ -1,0 +1,10 @@
+import {build} from 'esbuild';
+import {readFileSync as read,writeFileSync as write,existsSync,mkdirSync} from 'node:fs';
+import {dirname,join} from 'node:path';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+if(!existsSync('../geometry.gz')||!process.argv.includes('--fast'))await import('./geometry.mjs');
+const three=dirname(dirname(require.resolve('three'))),inter=dirname(require.resolve('@fontsource-variable/inter'));
+const bundle=(await build({entryPoints:['app.js'],bundle:true,format:'iife',platform:'browser',minify:true,target:'es2020',write:false,legalComments:'none'})).outputFiles[0].text;
+let page=read('page.html','utf8').replace('SCRIPT_DATA',()=>bundle.replaceAll('</script','<\\/script')).replace('FONT_DATA',()=>read(join(inter,'files/inter-latin-wght-normal.woff2')).toString('base64')).replace('GEOMETRY_DATA',()=>read('../geometry.gz').toString('base64'));
+page=page.replace('</head>',()=>'<!--\n'+[three,inter].map(d=>read(join(d,'LICENSE'),'utf8')).join('\n').replaceAll('--','- -')+'\n-->\n</head>');
+mkdirSync('dist',{recursive:true});write('dist/index.html',page);console.log(page.length);
