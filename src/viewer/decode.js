@@ -12,6 +12,7 @@ export function decodeGeometry(bytes) {
     return o;
   };
 
+  /** @type {Record<string,T.BufferGeometry>} */
   const geometries = {};
   const materialCount = Object.keys(materials).length;
   for (const id of meshIds) {

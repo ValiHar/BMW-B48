@@ -31,10 +31,10 @@ if (fast) {
 }
 
 const three = dirname(dirname(require.resolve('three')));
-const inter = dirname(require.resolve('@fontsource-variable/inter'));
+const montserrat = dirname(require.resolve('@fontsource-variable/montserrat'));
 const bundle = (
   await build({
-    entryPoints: ['src/viewer/app.js'],
+    entryPoints: ['src/viewer/app.ts'],
     bundle: true,
     format: 'iife',
     platform: 'browser',
@@ -44,13 +44,17 @@ const bundle = (
     legalComments: 'none',
   })
 ).outputFiles[0].text;
-const licenses = [three, inter]
+const licenses = [three, montserrat]
   .map((d) => read(join(d, 'LICENSE'), 'utf8'))
   .join('\n')
   .replaceAll('--', '- -');
 const page = read('src/viewer/page.html', 'utf8')
-  .replace('STYLE_DATA', () => read('src/viewer/style.css', 'utf8'))
-  .replace('FONT_DATA', () => read(join(inter, 'files/inter-latin-wght-normal.woff2')).toString('base64'))
+  .replace('STYLE_DATA', () =>
+    ['style', 'catalog', 'responsive'].map((name) => read(`src/viewer/${name}.css`, 'utf8')).join('\n'),
+  )
+  .replace('FONT_DATA', () =>
+    read(join(montserrat, 'files/montserrat-latin-wght-normal.woff2')).toString('base64'),
+  )
   .replace('GEOMETRY_DATA', () => geometry.toString('base64'))
   .replace('SCRIPT_DATA', () => bundle.replaceAll('</script', '<\\/script'))
   .replace('</head>', () => '<!--\n' + licenses + '\n-->\n</head>');

@@ -22,6 +22,7 @@ const otherDrawings = {
   portAdapter: ['13_2533', '06'],
   probeClip: ['11_9080', '15, 16'],
 };
+/** @type {Record<string,{title:string,plates:string[],callout:string}>} */
 export const searchable = {
   engine: { title: 'BMW B48A20P', plates: ['11_9077'], callout: '01' },
   ...catalog,
@@ -38,6 +39,7 @@ function rowsFor(plate, callout) {
     });
   });
 }
+/** @returns {Array<{title:string,plate:string,position:string,quantity:number,variants:import('./oem.js').Variant[]}>} */
 export function partRows(id) {
   if (breakdowns[id]) return [];
   const { plates, callout } = searchable[id];

@@ -1,13 +1,13 @@
 import { searchable, partRows, searchParts, groupFor } from '../catalog/lookup.js';
 
-function variantRow(v) {
+function variantRow(v: import('../catalog/oem.js').Variant) {
   const notes = [v.spec, v.from && 'ab ' + v.from, v.until && 'bis ' + v.until, v.ended && 'ausgelaufen']
     .filter(Boolean)
     .join(' · ');
   return `<div class="variant"><code>${v.number}</code>${notes ? `<small>${notes}</small>` : ''}</div>`;
 }
 
-export function partsList(id) {
+export function partsList(id: string) {
   const rows = partRows(id);
   if (!rows.length) return '';
   const plates = new Set(rows.map((r) => r.plate));
@@ -28,7 +28,7 @@ export function partsList(id) {
     <p class="small">Menge je Katalogposition. Sätze können mehrere Modellteile umfassen. ${rows.some((r) => r.variants.length > 1) ? 'Mehrere Nummern sind Alternativen. ' : ''}Zuordnung abhängig von Bauzeit und Ausstattung.</p></div>`;
 }
 
-export function resultRows(query) {
+export function resultRows(query: string) {
   const hits = searchParts(query);
   if (!hits.length)
     return '<p class="small">Kein Treffer im Modell. Suche nach Bezeichnung, Tafel oder Teilenummer.</p>';

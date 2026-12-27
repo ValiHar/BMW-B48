@@ -2,8 +2,16 @@ import * as T from 'three';
 import { side } from './lighting.js';
 // Fallback for environments where WebGL2 is disabled. The same Three.js meshes,
 // camera and transforms are rasterized with a depth buffer in orthographic view.
-let depth, frame;
-export function raster(ctx, scene, cam, atlas, W, H) {
+let depth: Float32Array, frame: ImageData;
+const buffers = new WeakMap<T.Object3D, Float32Array>();
+export function raster(
+  ctx: CanvasRenderingContext2D,
+  scene: T.Scene,
+  cam: T.OrthographicCamera,
+  atlas: Uint8Array,
+  W: number,
+  H: number,
+) {
   if (!frame || frame.width !== W || frame.height !== H) {
     frame = ctx.createImageData(W, H);
     depth = new Float32Array(W * H);
@@ -12,7 +20,7 @@ export function raster(ctx, scene, cam, atlas, W, H) {
   let out = frame.data;
   out.fill(0);
   let vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-  for (let o of scene.children) {
+  for (const o of scene.children as T.Mesh<T.BufferGeometry, T.ShaderMaterial>[]) {
     if (!o.visible) continue;
     const g = o.geometry,
       a = g.attributes,
@@ -20,10 +28,14 @@ export function raster(ctx, scene, cam, atlas, W, H) {
       n = a.normal.array,
       oc = a.ao.array,
       mt = a.finish.array,
-      ix = g.index.array;
+      ix = g.index!.array;
     const q = new T.Matrix4().multiplyMatrices(vp, o.matrixWorld).elements,
       r = new T.Matrix4().multiplyMatrices(cam.matrixWorldInverse, o.matrixWorld).elements;
-    const v = o.buff || (o.buff = new Float32Array(p.length * 2));
+    let v = buffers.get(o);
+    if (!v) {
+      v = new Float32Array(p.length * 2);
+      buffers.set(o, v);
+    }
     for (let i = 0, j = 0; i < p.length; i += 3, j += 6) {
       let x = p[i],
         y = p[i + 1],
@@ -80,15 +92,15 @@ export function raster(ctx, scene, cam, atlas, W, H) {
             cg = atlas[idx + 1] * s,
             cb = atlas[idx + 2] * s;
           if (emp < 0) {
-            cr += (cr - 228) * emp;
-            cg += (cg - 232) * emp;
-            cb += (cb - 237) * emp;
+            cr += (cr - 18) * emp;
+            cg += (cg - 34) * emp;
+            cb += (cb - 35) * emp;
           }
           if (emp > 0) {
-            const hot = 72 + cr * 0.86;
-            cr += (hot - cr) * emp;
-            cg += (hot * 0.345 - cg) * emp;
-            cb += (hot * 0.065 - cb) * emp;
+            const hot = 135 + cr * 0.69;
+            cr += (hot * 0.52 - cr) * emp;
+            cg += (hot - cg) * emp;
+            cb += (hot * 0.87 - cb) * emp;
           }
           out[4 * l] = cr;
           out[4 * l + 1] = cg;

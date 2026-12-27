@@ -10,6 +10,7 @@ export function bounds(parts, id) {
 }
 
 export function positions(parts) {
+  /** @type {Record<string,Vector3>} */
   const destinations = {};
   const ca = Math.cos(initYaw),
     sa = Math.sin(initYaw),

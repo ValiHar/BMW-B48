@@ -8,7 +8,7 @@ Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 6
 
 ## Das Motorgehäuse erkunden
 
-Unter **Baugruppen → Motorgehäuse ansehen** siehst du den Motor ohne Ansaugung, Abgasstrang und Kabelbaum. Der Schieberegler hebt Haube, Ventildeckel, Zylinderkopf und Dichtung an. Gleichzeitig öffnet sich das Steuergehäuse zur Seite und die Ölwanne senkt sich ab.
+Unter **Gehäuse** siehst du den Motor ohne Ansaugung, Abgasstrang und Kabelbaum. Der Schieberegler hebt Haube, Ventildeckel, Zylinderkopf und Dichtung an. Gleichzeitig öffnet sich das Steuergehäuse zur Seite und die Ölwanne senkt sich ab.
 
 [![Die beiden Deckel, der Zylinderkopf und das Kurbelgehäuse mit Steuergehäuse und Ölwanne](docs/casings.jpg)](https://valihar.github.io/BMW-B48/#gehaeuse)
 
@@ -18,13 +18,13 @@ Unter **Baugruppen → Motorgehäuse ansehen** siehst du den Motor ohne Ansaugun
 
 ## Bedienung
 
-- Ziehen dreht den Motor, Umschaltziehen verschiebt ihn. Mausrad oder zwei Finger ändern die Vergrößerung.
-- Der Schieberegler bewegt die aktive Ansicht zwischen eingebauter Lage und Explosionsansicht.
-- Das **Kolbensymbol** öffnet den Kurbeltrieb. Mit dem Regler lässt sich die Welle von 0 bis 360° drehen. Die Wiedergabe zeigt die Bewegung in Zeitlupe. Unter dem Regler steht der Weg der beiden Kolbenpaare ab dem oberen Totpunkt.
-- Unter **Baugruppen** öffnet der Würfel die Einzelteile. Die Zahl daneben gibt an, wie viele Teile sich auswählen lassen.
-- Die Suche findet Namen, Tafeln und Teilenummern. Gib zum Beispiel `11 22 8 507 622` ein und drücke die Eingabetaste. Im [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) leuchten die acht Schrauben M12 × 1,5 × 26 auf. **Einzeln ansehen** blendet die übrigen Teile aus.
-- Das Steckersymbol öffnet den Kabelbaum direkt. Der Download speichert die komplette Anwendung als einzelne HTML-Datei.
-- Ein Klick auf ein Teil zeigt Funktion, Tafel und Position. Der Link **Zeichnung** öffnet den passenden Katalog bei BMW Sklep. Die Tafelnummer führt zu RealOEM.
+- Oben wechselst du zwischen **Übersicht**, **Gehäuse**, **Kurbeltrieb** und **Kabelbaum**. Jede Ansicht merkt sich Kameraposition, Beschriftungen und Reglerstand. Im Browser funktionieren auch **Zurück** und **Vorwärts**. Mit **R** setzt du alle Ansichten zurück.
+- Ziehen oder die Pfeiltasten drehen den Motor. Mit gedrückter Umschalttaste verschiebst du ihn. Das Mausrad oder zwei Finger ändern die Vergrößerung.
+- Das Kameramenü mit dem Würfelsymbol bietet sieben Blickwinkel. Mit den Tasten **1** bis **7** wählst du Perspektive, Einlassseite, Abgasseite, Riementrieb, Getriebeseite, Oberseite oder Unterseite.
+- Die Tasten an den Enden des Schiebereglers springen zur Einbaulage oder zur vollständigen Explosionsansicht. Im **Kurbeltrieb** stellst du stattdessen den Kurbelwinkel von 0 bis 360° ein. Die Wiedergabe zeigt die Bewegung in Zeitlupe. Unter dem Regler steht der Weg der beiden Kolbenpaare ab dem oberen Totpunkt.
+- Unter **Baugruppen** kannst du eine Gruppe aufklappen oder mit **Ansehen** gemeinsam betrachten. Ein Klick auf ein Teil zeigt Funktion, Tafel und Position. **Zeichnung** öffnet den Katalog bei BMW Sklep. Die Tafelnummer führt zu RealOEM.
+- **/** öffnet die Suche nach Namen, Tafeln und Teilenummern. Gib zum Beispiel `11 22 8 507 622` ein und drücke die Eingabetaste. Im [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) leuchten die acht Schrauben M12 × 1,5 × 26 auf. **Einzeln ansehen** blendet die übrigen Teile aus. Der Pfeil im Detailfenster führt zurück zur Trefferliste.
+- **Esc** schließt das offene Menü oder führt eine Ebene zurück. Der Download speichert die komplette Anwendung als einzelne HTML-Datei.
 
 ## Wie genau ist das Modell?
 
@@ -38,11 +38,11 @@ Im [Kurbeltrieb](https://valihar.github.io/BMW-B48/#kurbeltrieb) berechnet der V
 
 Öffne [dist/index.html](dist/index.html) im Browser. Die Datei enthält Modell, Skripte, Styles und Schrift. Nur die externen Quellen benötigen eine Internetverbindung.
 
-Für Änderungen installierst du die Abhängigkeiten mit Node.js und npm im Projektordner.
+Für Änderungen brauchst du Node.js und npm. Getestet mit Node.js 26. Die Navigationstests laden TypeScript-Dateien direkt in Node.js.
 
 ```sh
 npm ci
-npm test
+npm run check
 npm run build:fast
 ```
 
@@ -51,7 +51,11 @@ npm run build:fast
 | `npm run build:fast` | Bedienung, Beschriftungen, Farben oder Animation ändern | `dist/index.html` aus gespeicherter Geometrie |
 | `npm run build:preview` | Neue Formen schnell ohne C++ und vorberechnete Verschattung prüfen | `.cache/preview/index.html` |
 | `npm run build` | Geometrie, Materialreihenfolge oder Teileliste aktualisieren | `assets/geometry.gz`, `assets/layout.txt` und `dist/index.html` |
-| `npm test` | Modell und Animation aus den Quellen prüfen | Prüfbericht im Terminal |
+| `npm test` | Modell, Animation und Navigation prüfen | Prüfbericht im Terminal |
+| `npm run check` | Typen, Lint-Regeln, Formatierung und Tests prüfen | Ändert keine Quelldateien |
+| `npm run format` | Quellcode, Skripte und Tests mit Prettier formatieren | Aktualisierte Dateien |
+
+Die Oberfläche, Kamera, Navigation und Darstellung nutzen TypeScript im strikten Modus. Geometrie, Katalog und gemeinsam verwendete Berechnungen bleiben in JavaScript. Mit `npm run typecheck`, `npm run lint` und `npm run format:check` kannst du die Prüfungen einzeln ausführen. Oxlint und Prettier prüfen beide Sprachen. Beim Build bündelt esbuild den Viewer für den Browser.
 
 Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet das Skript Apple Clang und erkennt Homebrew-libomp automatisch. Ohne libomp funktioniert der Build dort seriell. Unter Linux wird OpenMP vorausgesetzt, mit `OPENMP=0 npm run build` lässt es sich abschalten. Über `CXX` kannst du den Compiler wählen.
 
@@ -72,7 +76,10 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Steuertrieb, Kühlung, Filter und Anlasser | [accessories](src/model/accessories/) |
 | Steuergerät, Sensoren, Stecker und Kabelwege | [electrical](src/model/electrical/) |
 | Bewegung von Kurbelwelle, Pleueln und Kolben | [crankMotion.js](src/viewer/crankMotion.js) |
-| Kamera, Animation, Interaktion und Oberfläche | [viewer](src/viewer/) |
+| Ansichten, Links, gespeicherte Kamerapositionen und Tastenkürzel | [navigation.ts](src/viewer/navigation.ts), [camera.ts](src/viewer/camera.ts), [app.ts](src/viewer/app.ts) |
+| Bedienoberfläche, Teileliste und Suchtreffer | [page.html](src/viewer/page.html), [panels.ts](src/viewer/panels.ts), [catalogPanel.ts](src/viewer/catalogPanel.ts) |
+| Farben, Bedienelemente, Seitenleiste und mobile Ansicht | [style.css](src/viewer/style.css), [catalog.css](src/viewer/catalog.css), [responsive.css](src/viewer/responsive.css) |
+| Bildausschnitt, Beschriftungen und Darstellung | [frame.ts](src/viewer/frame.ts), [labels.ts](src/viewer/labels.ts), [renderer.ts](src/viewer/renderer.ts) |
 | Geometrie komprimieren und HTML erzeugen | [scripts](scripts/) |
 
 ### Beispiel für eine Änderung am Kabelbaum
@@ -82,6 +89,8 @@ Die Ölstandsonde sitzt in [sump.js](src/model/castings/sump.js). Dort legt `soc
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
 [Die Modelltests](tests/model.mjs) prüfen mit 334 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.mjs) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.mjs) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+
+Die [Navigationstests](tests/navigation.mjs) prüfen 46 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht.
 
 ## Quellen und Grenzen
 
@@ -101,4 +110,4 @@ Der Quellcode liegt auf `main`. GitHub Pages liefert die Wurzel von `gh-pages` a
 git subtree push --prefix dist origin gh-pages
 ```
 
-Die Lizenzhinweise für Three.js, Inter und esbuild stehen in [Lizenzen](Lizenzen/).
+Die Lizenzhinweise für Three.js, Montserrat und esbuild stehen in [Lizenzen](Lizenzen/).

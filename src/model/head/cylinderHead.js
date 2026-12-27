@@ -7,7 +7,6 @@ export function cylinderHead({
   box,
   cyl,
   ring,
-  bolt,
   socket,
   screw,
   pi,

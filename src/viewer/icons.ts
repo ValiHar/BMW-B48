@@ -1,4 +1,10 @@
 export const icons = {
+  search: '<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>',
+  arrow: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  previous: '<path d="M5 5v14"/><path d="m18 5-9 7 9 7z" fill="currentColor" stroke-width="1"/>',
+  next: '<path d="M19 5v14"/><path d="m6 5 9 7-9 7z" fill="currentColor" stroke-width="1"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
   drive:
     '<g transform="rotate(32 12 12)"><path d="M5 3h14v9h-5l-2-2-2 2H5ZM5 6h14m-9 7-1 5m5-5 1 5"/><circle cx="12" cy="18.5" r="3"/></g>',
   list: '<path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/>',

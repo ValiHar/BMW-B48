@@ -3,9 +3,10 @@ import * as T from 'three';
 import { side, nmat, studio } from './lighting.js';
 import { decodeGeometry } from './decode.js';
 import { raster } from './raster.js';
-const finishIndex = (key) => Object.keys(materials).indexOf(key);
-export async function makeView(canvas) {
-  const zip = Uint8Array.from(atob(document.getElementById('geometry').textContent.trim()), (c) =>
+export type Parts = Record<string, T.Mesh<T.BufferGeometry, T.ShaderMaterial>>;
+const finishIndex = (key: keyof typeof materials) => Object.keys(materials).indexOf(key);
+export async function makeView(canvas: HTMLCanvasElement) {
+  const zip = Uint8Array.from(atob(document.getElementById('geometry')!.textContent.trim()), (c) =>
     c.charCodeAt(0),
   );
   const bytes = new DataView(
@@ -14,7 +15,7 @@ export async function makeView(canvas) {
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12000),
     scene = new T.Scene(),
     atlas = studio(),
-    parts = {},
+    parts: Parts = {},
     ray = new T.Raycaster();
   const tex = new T.DataTexture(atlas, side, side * nmat, T.RGBAFormat);
   tex.magFilter = T.LinearFilter;
@@ -44,8 +45,8 @@ export async function makeView(canvas) {
         p+=dot(p,p.yzx+33.33);
         c*=1.+(fract((p.x+p.y)*p.z)-.5)*grit;
       }
-      if(emph>0.)c=mix(c,vec3(1.,.345,.065)*(.28+c.r*.86),emph);
-      if(emph<0.)c=mix(c,vec3(.895,.91,.93),-emph);
+      if(emph>0.)c=mix(c,vec3(.52,1.,.87)*(.53+c.r*.69),emph);
+      if(emph<0.)c=mix(c,vec3(.07,.135,.137),-emph);
       gl_FragColor=vec4(c,1.);
     }`,
     });
@@ -54,14 +55,19 @@ export async function makeView(canvas) {
     scene.add(mesh);
     parts[id] = mesh;
   }
-  let renderer, ctx;
-  const options = { antialias: true, alpha: true, powerPreference: 'high-performance' };
+  let renderer: T.WebGLRenderer | undefined,
+    ctx: CanvasRenderingContext2D | null = null;
+  const options: WebGLContextAttributes = {
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  };
   const gl = canvas.getContext('webgl2', options);
   if (gl) renderer = new T.WebGLRenderer({ canvas, context: gl, ...options });
   else ctx = canvas.getContext('2d', { alpha: true });
   let w = 1,
     h = 1;
-  function render(width, height, moving = false) {
+  function render(width: number, height: number, moving = false) {
     let ratio = renderer
       ? Math.min(2.2, Math.max(1.35, window.devicePixelRatio || 1))
       : Math.min(moving ? 0.8 : 2, Math.sqrt((moving ? 650000 : 3100000) / (width * height)));
@@ -78,10 +84,12 @@ export async function makeView(canvas) {
     }
     scene.updateMatrixWorld(true);
     if (renderer) renderer.render(scene, camera);
-    else raster(ctx, scene, camera, atlas, w, h);
+    else if (ctx) raster(ctx, scene, camera, atlas, w, h);
+    else throw Error('Rendering unavailable');
   }
-  function pick(x, y) {
-    ray.setFromCamera({ x: x * 2 - 1, y: 1 - y * 2 }, camera);
+  const pointer = new T.Vector2();
+  function pick(x: number, y: number) {
+    ray.setFromCamera(pointer.set(x * 2 - 1, 1 - y * 2), camera);
     return ray.intersectObjects(
       scene.children.filter((o) => o.visible),
       false,

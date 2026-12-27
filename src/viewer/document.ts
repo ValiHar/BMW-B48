@@ -1,20 +1,25 @@
+import { icons } from './icons.js';
 import { $, icon, setButton } from './ui.js';
 export function initDocument() {
-  const buttons = document.querySelectorAll('button[data-i]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-i]');
   const html =
     '<!doctype html>\n<html lang="de"><head>' +
     Array.from(document.head.childNodes)
       .filter((e) => e.nodeType === 8 || ['META', 'STYLE', 'TITLE', 'LINK'].includes(e.nodeName))
-      .map((e) => (e.nodeType === 8 ? '<!--' + e.textContent + '-->' : e.outerHTML))
+      .map((e) => (e.nodeType === 8 ? '<!--' + e.textContent + '-->' : (e as Element).outerHTML))
       .join('') +
     '</head><body>' +
     $('app').outerHTML +
     $('geometry').outerHTML +
     $('viewer').outerHTML +
     '</body></html>';
-  for (let b of buttons) b.insertAdjacentHTML('afterbegin', icon(b.dataset.i));
-  let timer;
-  function message(t) {
+  for (const b of buttons) {
+    const name = b.dataset.i;
+    if (name && Object.hasOwn(icons, name))
+      b.insertAdjacentHTML('afterbegin', icon(name as keyof typeof icons));
+  }
+  let timer: number;
+  function message(t: string) {
     clearTimeout(timer);
     $('note').textContent = t;
     $('note').hidden = false;
@@ -34,7 +39,7 @@ export function initDocument() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-    } catch (e) {
+    } catch {
       message('Vollbild ist in diesem Browser gesperrt.');
     }
   };

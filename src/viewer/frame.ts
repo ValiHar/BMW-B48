@@ -1,3 +1,6 @@
+import type { OrthographicCamera } from 'three';
+import type { Parts } from './renderer.js';
+import type { Pose, Assembly, Family, Panel } from './navigation.js';
 import { Vector3 as V } from 'three';
 import { meshIds, parentOf, families } from '../catalog/index.js';
 import { position, compactView } from './motion.js';
@@ -5,6 +8,27 @@ import { clamp, $ } from './ui.js';
 import { casingView, casingParts, casingTravel } from './casings.js';
 import { movingParts } from './crankMotion.js';
 
+export interface Layout extends Pose {
+  W: number;
+  H: number;
+  landscape: boolean;
+  mode: Panel;
+  alone: string;
+  hot: string;
+  assembly: Assembly | '';
+  family: Family | typeof casingView | '';
+}
+interface Frame extends Layout {
+  parts: Parts;
+  offsets: Record<string, V>;
+  anchors: Record<string, V>;
+  camera: OrthographicCamera;
+  dock: HTMLElement;
+  panel: HTMLElement;
+  small: boolean;
+  driving: boolean;
+  selected: string;
+}
 // In the overview all descendants share their assembly transform, selection
 // and label. In detail mode they move independently in engine coordinates.
 export function frameModel({
@@ -32,7 +56,7 @@ export function frameModel({
   hot,
   progress,
   driving,
-}) {
+}: Frame) {
   const casings = family === casingView && !assembly && !alone && !driving;
   let compact = small && !landscape;
   const cos = Math.cos,
@@ -44,7 +68,7 @@ export function frameModel({
     minY = Infinity,
     maxX = -Infinity,
     maxY = -Infinity;
-  const visible = new Map();
+  const visible = new Map<string, Parts[string]>();
   for (const mesh of meshIds) {
     const o = parts[mesh],
       root = parentOf[mesh],
@@ -58,10 +82,11 @@ export function frameModel({
           ? root === assembly
           : casings
             ? casingParts.has(mesh)
-            : !family || families[family].includes(root);
+            : !family || (family !== casingView && families[family].includes(root));
     if (!o.visible) continue;
     visible.set(id, o);
-    if (casings) o.position.set(...casingTravel[root]).multiplyScalar(progress);
+    if (casings)
+      o.position.fromArray(casingTravel[root as keyof typeof casingTravel]).multiplyScalar(progress);
     else position(o.position, id, driving ? 0 : progress, offsets[id]);
     // Rotate the free fasteners a little so the rear row is visible from the home camera.
     if (root === 'headbolts') o.rotation.y = 0;
@@ -70,7 +95,7 @@ export function frameModel({
       o.rotation.y = 0.24 * k * k * (3 - 2 * k);
     }
     if (family && !casings && !assembly && !alone && !driving) compactView(id, o.position, progress);
-    const b = o.geometry.boundingBox;
+    const b = o.geometry.boundingBox!;
     for (let i = 0; i < 8; i++) {
       let v = new V(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z)
         .applyQuaternion(o.quaternion)
@@ -92,41 +117,20 @@ export function frameModel({
           ? 0.51
           : 0;
   }
+  // Frame against the rendered controls, including safe area insets and
+  // the two-line header on phones. A parts sheet should never cover its selection.
   const pad = compact ? 10 : landscape ? 12 : Math.max(14, 0.03 * W);
-  const drawer = mode === 'detail' && !compact;
-  let left = pad,
-    rightEdge = drawer ? W - panel.offsetWidth - (landscape ? 22 : 47) : W - pad;
-  let top = compact ? 80 : landscape ? 14 : Math.max(23, 0.035 * H),
-    bottom =
-      H -
-      (compact
-        ? 156
-        : landscape
-          ? 85
-          : dock.hidden
-            ? 87
-            : dock.offsetHeight + parseFloat(getComputedStyle(dock).bottom) + 22);
-  if (drawer && !small) top = Math.max(96, top);
-  if (compact && mode === 'detail') bottom = H - panel.offsetHeight - 25;
-  if (small && alone && !mode && !landscape) bottom = H - 154;
-  if ((family || assembly || driving) && !alone) top = Math.max(landscape ? 71 : compact ? 114 : 112, top);
-  if (driving && compact) bottom -= 20;
-  if (!small && !drawer && W / H < 1.38) {
-    top = Math.max(78, top);
-    rightEdge -= 45;
-    left += 30;
-  }
-  if (!small && !drawer && W < 1190 && W / H < 1.45) {
-    left = 110;
-    rightEdge = W - 120;
-  }
-  if (!small && W / H < 1.1 && !drawer) top = 112;
-  if (W < 901 && !small && !drawer && H > 650) {
-    left = 35;
-    rightEdge = W - 82;
-    top = Math.max(top, 119);
-    bottom -= 37;
-  }
+  const drawer = !!mode && !compact;
+  const left = pad,
+    rightEdge = drawer ? panel.offsetLeft - pad : W - pad;
+  const top =
+    $('header').offsetHeight +
+    (!$('family').hidden ? (landscape ? 30 : compact ? 45 : 54) : compact ? 12 : landscape ? 8 : 20);
+  let bottom = H - pad;
+  if (mode === 'detail' && compact) bottom = panel.offsetTop - 14;
+  else if (!small && (!mode || W >= 1000)) bottom = (alone ? $('return') : dock).offsetTop - 18;
+  else if (!mode) bottom = (landscape ? (alone ? $('return') : dock) : $('tools')).offsetTop - 14;
+  if (bottom < top + 80) bottom = top + 80;
   let usableH = Math.max(100, bottom - top),
     usableW = Math.max(150, rightEdge - left);
   let factor = alone ? 0.84 : compact && (family || assembly) && labels ? 0.91 : 1;
@@ -149,7 +153,7 @@ export function frameModel({
   camera.bottom = -camera.top;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
-  const coords = {};
+  const coords: Record<string, [number, number]> = {};
   for (const [id, mesh] of visible) {
     const point = anchors[id].clone().applyQuaternion(mesh.quaternion).add(mesh.position).project(camera);
     coords[id] = [((point.x + 1) * W) / 2, ((1 - point.y) * H) / 2];

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f6f7" />
+    <meta name="theme-color" content="#0e1618" />
     <link rel="icon" href="data:," />
     <title>BMW B48 · Interaktive Explosionsansicht</title>
     <style>
@@ -20,60 +20,64 @@
       ></canvas>
       <svg id="leaders" aria-hidden="true"></svg>
       <div id="labels"></div>
-      <header>
-        <div class="identity">
-          <svg class="logo" viewBox="0 0 46 50" fill="#f35c25" aria-hidden="true">
-            <path d="M1 12 23 0l22 12-22 12Z" />
-            <path d="m1 18 22 12 22-12v7L23 37 1 25Z" />
-            <path d="m1 31 22 12 22-12v7L23 50 1 38Z" />
-          </svg>
-          <div>
-            <h1>BMW B48</h1>
-            <p>X1 xDrive23i <b>·</b> U11</p>
-          </div>
-        </div>
-        <nav aria-label="Modell">
-          <button class="glass" id="list" aria-label="Baugruppen" title="Baugruppen" data-i="list">
-            <span>Baugruppen</span></button
-          ><button
-            class="glass"
+      <header id="header">
+        <h1>
+          <button id="home" aria-label="BMW B48 – Modell zurücksetzen">
+            <svg
+              class="logo"
+              width="36"
+              height="38"
+              viewBox="0 0 36 38"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 11 18 2l16 9-16 9Z" />
+              <path d="M2 18.5 18 27.5l16-9" opacity=".8" />
+              <path d="M2 26 18 35l16-9" opacity=".55" />
+            </svg>
+            <span class="brand">BMW B48<small>X1 xDrive23i · U11</small></span>
+          </button>
+        </h1>
+        <nav aria-label="Modellansichten">
+          <button id="overview" aria-pressed="true" aria-current="page">Übersicht</button>
+          <button id="housing" aria-pressed="false">Gehäuse</button>
+          <button id="drive" aria-pressed="false">Kurbeltrieb</button>
+          <button id="wiring" aria-pressed="false">Kabelbaum</button>
+        </nav>
+        <div class="utilities">
+          <button
+            id="list"
+            aria-label="Baugruppen durchsuchen"
+            aria-controls="panel"
+            aria-expanded="false"
+            aria-keyshortcuts="/"
+            title="Baugruppen durchsuchen (/)"
+            data-i="search"
+          >
+            <span>Baugruppen</span><kbd>/</kbd>
+          </button>
+          <button
             id="save"
             aria-label="Offline-Kopie speichern"
             title="Offline-Kopie speichern"
             data-i="save"
-          ></button
-          ><button
-            id="fullscreen"
-            class="glass"
-            aria-label="Vollbild"
-            title="Vollbild"
-            data-i="full"
           ></button>
-        </nav>
-      </header>
-      <button class="glass" hidden id="family" data-i="x" title="Alle Baugruppen einblenden">
-        <span id="familyName"></span>
-      </button>
-      <div id="tools">
-        <div class="glass">
-          <button data-i="plus" title="Vergrößern" aria-label="Vergrößern" id="zoomin"></button><i></i
-          ><button data-i="minus" title="Verkleinern" aria-label="Verkleinern" id="zoomout"></button><i></i
-          ><button data-i="fit" title="Ansicht einpassen" aria-label="Ansicht einpassen" id="fit"></button>
+          <button id="fullscreen" aria-label="Vollbild" title="Vollbild" data-i="full"></button>
         </div>
-        <button
-          id="drive"
-          data-i="drive"
-          class="glass"
-          title="Kurbeltrieb bewegen"
-          aria-label="Kurbeltrieb bewegen"
-        ></button>
-        <button
-          id="wiring"
-          data-i="wiring"
-          class="glass"
-          title="Motorkabelbaum aufschlüsseln"
-          aria-label="Motorkabelbaum aufschlüsseln"
-        ></button>
+      </header>
+      <button hidden id="family" data-i="arrow">
+        <span id="backLabel"></span><span id="familyName"></span>
+      </button>
+      <div id="tools" role="group" aria-label="Kamera und Beschriftungen">
+        <div class="glass zoom">
+          <button data-i="plus" title="Vergrößern" aria-label="Vergrößern" id="zoomin"></button>
+          <button data-i="minus" title="Verkleinern" aria-label="Verkleinern" id="zoomout"></button>
+          <button data-i="fit" title="Ansicht einpassen" aria-label="Ansicht einpassen" id="fit"></button>
+        </div>
         <button
           id="tag"
           data-i="tag"
@@ -83,31 +87,86 @@
           aria-pressed="true"
         ></button>
       </div>
-      <button id="about" data-i="info" aria-label="Modellinformationen" title="Modellinformationen">
-        <span>Schematische Darstellung</span>
+      <button
+        id="about"
+        data-i="info"
+        aria-controls="panel"
+        aria-expanded="false"
+        aria-label="Modelldaten und Bedienung"
+        title="Modelldaten und Bedienung"
+      >
+        <span>Modelldaten</span>
       </button>
       <section id="dock" class="glass" aria-label="Explosionsansicht">
         <button id="play" data-i="play" title="Animation abspielen" aria-label="Animation abspielen"></button>
         <div class="level">
           <label for="slider"
-            ><span id="quantity">Explosionsgrad</span> <output id="pct" for="slider">100 %</output></label
-          ><input id="slider" type="range" min="0" max="100" step="1" value="100" style="--pct:100%" />
+            ><span id="quantity">Explosionsgrad</span><output id="pct" for="slider">100 %</output></label
+          >
+          <div class="scrub">
+            <button
+              id="start"
+              data-i="previous"
+              title="Montiert anzeigen"
+              aria-label="Montiert anzeigen"
+            ></button>
+            <input id="slider" type="range" min="0" max="100" step="1" value="100" style="--pct:100%" />
+            <button
+              id="end"
+              data-i="next"
+              title="Vollständig zerlegen"
+              aria-label="Vollständig zerlegen"
+            ></button>
+          </div>
           <div id="travel" hidden title="Kolbenweg ab dem oberen Totpunkt in Millimetern"></div>
         </div>
         <div class="rule"></div>
         <button
           id="reset"
-          class="iconbtn"
           data-i="reset"
           aria-label="Modell zurücksetzen"
-          title="Modell zurücksetzen"
+          title="Modell zurücksetzen (R)"
         ></button>
       </section>
-      <button id="return" class="glass" hidden data-i="fit">Alle Baugruppen</button>
-      <aside id="panel" class="glass" aria-label="Informationen" hidden>
+      <div id="cameraWrap">
+        <button
+          id="camera"
+          class="glass"
+          data-i="cube"
+          aria-label="Blickwinkel wählen"
+          title="Blickwinkel wählen (1–7)"
+          aria-expanded="false"
+          aria-controls="cameraList"
+        >
+          <span id="cameraName">Perspektive</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div id="cameraList" role="group" class="glass" aria-label="Blickwinkel" hidden></div>
+      </div>
+      <button id="return" class="glass" hidden data-i="arrow">
+        <span id="returnLabel">Alle Baugruppen</span>
+      </button>
+      <aside id="panel" class="glass" aria-labelledby="heading" hidden>
         <div class="head">
-          <h2 id="heading"></h2>
-          <button id="close" class="iconbtn" data-i="x" aria-label="Schließen" title="Schließen"></button>
+          <button
+            id="backList"
+            data-i="arrow"
+            aria-label="Zurück zur Liste"
+            title="Zurück zur Liste"
+            hidden
+          ></button>
+          <h2 id="heading" tabindex="-1"></h2>
+          <button id="close" data-i="x" aria-label="Schließen" title="Schließen (Esc)"></button>
         </div>
         <div id="body"></div>
       </aside>

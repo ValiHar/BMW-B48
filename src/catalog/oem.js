@@ -1,6 +1,12 @@
 // Factual catalog references for the modeled U11 23iX positions.
 // Each quantity is per drawing position. Multiple numbers on one row are
 // alternatives, not extra geometry. Dates are catalog production limits.
+/**
+ * @typedef {{number: string, spec?: string, from?: string, until?: string, ended?: boolean}} Variant
+ * @param {string} title
+ * @param {number} quantity
+ * @param {...(string | Variant)} variants
+ */
 function item(title, quantity, ...variants) {
   return { title, quantity, variants: variants.map((v) => (typeof v === 'string' ? { number: v } : v)) };
 }

@@ -1,0 +1,360 @@
+@media (min-width: 1000px) {
+  .withPanel #return,
+  .withPanel #dock {
+    left: calc((100% - 385px - var(--gap)) / 2);
+  }
+  .withPanel #about span {
+    display: none;
+  }
+}
+@media (max-width: 999px) {
+  .withPanel #dock,
+  .withPanel #return,
+  .withPanel #about {
+    display: none;
+  }
+}
+@media (max-width: 1090px) {
+  #list kbd {
+    display: none;
+  }
+  nav {
+    gap: 20px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 935px) {
+  :root {
+    --gap: 16px;
+    --size: 41px;
+    --header: calc(70px + env(safe-area-inset-top));
+  }
+  #list span,
+  #about span {
+    display: none;
+  }
+  #list {
+    width: var(--size);
+    padding: 0;
+    margin-right: 2px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .logo {
+    width: 28px;
+  }
+  nav {
+    gap: 16px;
+  }
+  #panel {
+    --pad: 17px;
+    width: 342px;
+  }
+  #cameraWrap {
+    bottom: calc(var(--base) + 14px);
+  }
+}
+@media (max-width: 720px), (max-height: 520px) {
+  :root {
+    --gap: 14px;
+    --size: 40px;
+  }
+  #tools {
+    flex-direction: row;
+    bottom: calc(var(--base) + 87px);
+    right: var(--gap);
+    top: auto;
+    transform: none;
+    gap: 8px;
+  }
+  .zoom {
+    flex-direction: row;
+    padding: 0;
+  }
+  #about,
+  #cameraWrap {
+    bottom: calc(var(--base) + 87px);
+  }
+  #cameraWrap {
+    left: calc(var(--gap) + 44px);
+    right: auto;
+  }
+  #cameraList {
+    left: 0;
+    right: auto;
+    max-height: calc(100dvh - var(--header) - 166px);
+  }
+  #about {
+    padding: 0;
+    justify-content: center;
+    width: 40px;
+    min-height: 42px;
+  }
+  #camera {
+    min-height: 42px;
+    padding: 0 11px;
+    gap: 3px;
+  }
+  #cameraName {
+    display: none;
+  }
+  #dock {
+    width: calc(100% - 2 * var(--gap));
+    gap: 13px;
+    padding: 11px 13px;
+    border-radius: 19px;
+  }
+  #play {
+    width: 41px;
+    height: 41px;
+  }
+  .level label {
+    font-size: 12px;
+  }
+  #travel {
+    font-size: clamp(9px, 2.7vw, 12px);
+    letter-spacing: -0.02em;
+  }
+  #app[data-section='drive'] #dock {
+    padding-block: 6px;
+  }
+  .callout {
+    font-size: clamp(10px, 3vw, 12px);
+    white-space: normal;
+    line-height: 1.3;
+    padding: 4px 6px;
+    min-height: 30px;
+  }
+  #partSearch {
+    font-size: 16px;
+  }
+  #partSearch::placeholder {
+    font-size: 13px;
+  }
+  #family {
+    top: calc(var(--header) + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-height: 32px;
+  }
+  #familyName {
+    font-size: 11.5px;
+  }
+  #familyName::before {
+    margin: 0 7px 0 0;
+  }
+  #backLabel {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 30vw;
+    font-size: 11px;
+  }
+  .withPanel #dock,
+  .withPanel #return,
+  .withPanel #about {
+    display: none;
+  }
+  #panel {
+    --head: 61px;
+    --pad: 18px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  #panel .fact {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 720px) and (min-height: 521px), (max-aspect-ratio: 1/1) and (max-height: 520px) {
+  :root {
+    --header: calc(104px + env(safe-area-inset-top));
+  }
+  header {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 61px 43px;
+  }
+  nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 0;
+  }
+  nav button {
+    font-size: clamp(11px, 3.3vw, 14px);
+  }
+  #home {
+    gap: 8px;
+  }
+  #list span {
+    display: inline;
+  }
+  #list {
+    width: auto;
+    padding-inline: 11px;
+    font-size: 12px;
+    gap: 7px;
+    height: 36px;
+  }
+  #panel {
+    inset: auto var(--gap) var(--base);
+    width: auto;
+    max-height: calc(100% - var(--header) - var(--base) - var(--gap));
+  }
+  #panel.detail {
+    max-height: min(46%, 395px);
+  }
+}
+@media (max-width: 379px) {
+  #list span {
+    display: none;
+  }
+  #list {
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+  }
+}
+@media (max-width: 359px) {
+  :root {
+    --gap: 9px;
+    --size: 38px;
+  }
+  #dock {
+    gap: 9px;
+  }
+  .utilities {
+    gap: 1px;
+  }
+  #panel {
+    --pad: 14px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .logo {
+    width: 24px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --header: 50px;
+    --size: 36px;
+    --gap: 10px;
+  }
+  header {
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    padding-inline: max(12px, env(safe-area-inset-left));
+  }
+  nav {
+    justify-self: center;
+    gap: clamp(10px, 2vw, 24px);
+  }
+  nav button {
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand small,
+  .logo {
+    display: none;
+  }
+  #list {
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+  }
+  #dock {
+    width: min(394px, 100% - 274px);
+    left: clamp(80px, 50% - 232px, 50%);
+    transform: none;
+    padding: 6px 12px;
+    gap: 11px;
+  }
+  #tools,
+  #cameraWrap {
+    bottom: calc(var(--base) + 6px);
+  }
+  #cameraWrap {
+    left: var(--gap);
+  }
+  #camera {
+    min-height: 38px;
+    padding: 0 8px;
+  }
+  #cameraList {
+    max-height: calc(100dvh - var(--header) - 72px);
+  }
+  #about {
+    left: var(--gap);
+    bottom: auto;
+    top: calc(var(--header) + 3px);
+  }
+  #family {
+    left: 60px;
+    transform: none;
+  }
+  #panel {
+    top: calc(var(--header) + 7px);
+    max-height: calc(100% - var(--header) - 16px);
+    width: min(45%, 365px);
+  }
+  #play {
+    width: 36px;
+    height: 36px;
+  }
+  #travel {
+    font-size: 10px;
+  }
+  #app[data-section='drive'] #dock {
+    padding-block: 2px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 660px) {
+  .brand {
+    font-size: 14px;
+  }
+  header {
+    gap: 4px;
+  }
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  #dock {
+    width: calc(100% - 262px);
+    left: 76px;
+  }
+  #dock .rule,
+  #reset {
+    display: none;
+  }
+  .utilities {
+    gap: 0;
+  }
+  .utilities button,
+  #list {
+    width: 32px;
+  }
+  #travel {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

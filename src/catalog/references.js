@@ -48,6 +48,7 @@ const drawings = {
   '13_2532': 'mieszanka-paliwowa/szyna-rail-wtryskiwacz-13_2532',
   '13_2533': 'mieszanka-paliwowa/szyna-niskiego-cisnienia-wtryskiwacz-13_2533',
 };
+/** @param {string[]} plates @param {string} callout */
 export function references(plates, callout) {
   return plates.map((code, i) => ({
     code,

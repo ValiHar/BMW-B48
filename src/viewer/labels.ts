@@ -2,6 +2,18 @@ import { casingView, casingTravel } from './casings.js';
 import { catalog, members, families } from '../catalog/index.js';
 import { initYaw, initPitch } from './motion.js';
 import { clamp, $ } from './ui.js';
+import type { Layout, frameModel } from './frame.js';
+export interface Tag {
+  b: HTMLButtonElement;
+  line: SVGPathElement;
+  dot: SVGCircleElement;
+}
+interface Leader extends Tag {
+  id: string;
+  x: number;
+  y: number;
+}
+type Arrangement = Layout & ReturnType<typeof frameModel> & { animation: boolean; tags: Record<string, Tag> };
 const ids = Object.keys(catalog);
 export function arrange({
   midX,
@@ -29,7 +41,7 @@ export function arrange({
   panX,
   panY,
   hot,
-}) {
+}: Arrangement) {
   let show = labels && !alone && !mode && zoom <= 1.65 && !animation;
   $('labels').hidden = !show;
   $('leaders').style.display = show ? 'block' : 'none';
@@ -67,7 +79,7 @@ export function arrange({
         : ['airbox', 'shroud', 'intercooler', 'flywheel'];
   }
   if (landscape || H < 500) list = list.slice(0, 3);
-  if (compact && scoped && H > 555) {
+  if (compact && H > 500) {
     list = list.filter((id) => coords[id] !== undefined).sort((a, b) => coords[a][1] - coords[b][1]);
     let topPair = list.slice(0, 2).sort((a, b) => coords[a][0] - coords[b][0]);
     let bottomPair = list.slice(2, 4).sort((a, b) => coords[a][0] - coords[b][0]);
@@ -89,14 +101,14 @@ export function arrange({
         ly = above ? cy + h / 2 : cy - h / 2;
       b.style.top = cy - h / 2 + 'px';
       b.style.left = cx - w / 2 + 'px';
-      dot.setAttribute('cx', x);
-      dot.setAttribute('cy', y);
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(y));
       line.setAttribute('d', 'M' + x + ' ' + y + ' L' + cx + ' ' + (ly + (y - ly) * 0.18) + ' V' + ly);
     }
     return;
   }
-  const L = [],
-    R = [];
+  const L: Leader[] = [],
+    R: Leader[] = [];
   for (let id of ids) {
     let { b, line, dot } = tags[id],
       [x, y] = coords[id] ?? [];
@@ -124,13 +136,9 @@ export function arrange({
   for (const [ary, s] of [
     [L, -1],
     [R, 1],
-  ]) {
+  ] as const) {
     ary.sort((a, b) => a.y - b.y);
-    let ymin = Math.max(
-        landscape ? 68 : compact ? 85 : 105,
-        scoped ? (compact ? 123 : 164) : 0,
-        midY - bh * 0.49,
-      ),
+    let ymin = Math.max(top + 12, midY - bh * 0.49),
       ymax = Math.min(bottom + 3, midY + bh * 0.49);
     if (ymax <= ymin) ymax = ymin + 30;
     const step = Math.min(
@@ -146,7 +154,7 @@ export function arrange({
       zoom < 1.09 &&
       Math.abs(panX) < 25 &&
       Math.abs(panY) < 25;
-    const mobilePositions = {
+    const mobilePositions: Record<string, [number, number]> = {
       ignition: [0.22, -0.5],
       shroud: [0.72, -0.5],
       belt: [0.2, 0.5],
@@ -175,8 +183,8 @@ export function arrange({
         let iy = ey + (y - ey) * 0.26;
         b.style.left = Math.round(cx - tw / 2) + 'px';
         b.style.top = Math.round(yText - th / 2) + 'px';
-        dot.setAttribute('cx', x);
-        dot.setAttribute('cy', y);
+        dot.setAttribute('cx', String(x));
+        dot.setAttribute('cy', String(y));
         line.setAttribute('d', 'M' + x + ' ' + y + ' L' + cx + ' ' + iy + ' V' + ey);
         return;
       }
@@ -196,13 +204,13 @@ export function arrange({
       let lx = end + (s === 1 ? 0 : -width);
       let targetX = end;
       if ((end - x) * s < 14) {
-        ty += y < midY ? -17 : 17;
+        ty = clamp(ty + (y < midY ? -17 : 17), top + ht / 2, bottom - ht / 2);
         targetX = end + s * 9;
       }
       b.style.left = Math.round(lx) + 'px';
       b.style.top = Math.round(ty - ht / 2) + 'px';
-      dot.setAttribute('cx', x);
-      dot.setAttribute('cy', y);
+      dot.setAttribute('cx', String(x));
+      dot.setAttribute('cy', String(y));
       let knee = x + s * Math.max(0, Math.min(Math.abs(ty - y) * 1.12, (targetX - x) * s - 14));
       line.setAttribute('d', 'M' + x + ' ' + y + ' L' + knee + ' ' + ty + ' H' + targetX);
     });

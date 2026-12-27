@@ -172,7 +172,7 @@ export function deck(api) {
       hole(outer, x, s * 56, 6.2);
       if (Math.abs(x) < 180) hole(outer, x, s * 37, 3.8);
     }
-  for (const [x, z, w, d] of ports) slot(outer, x, z * 0.86, w - 1, 8, 2.8);
+  for (const [x, z, w] of ports) slot(outer, x, z * 0.86, w - 1, 8, 2.8);
   shelf(body, m.cast, outer, 116, 101);
   shelf(body, m.cast, jacket, 79, 37);
   for (const x of cylinderCenters) {
