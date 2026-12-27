@@ -1,0 +1,52 @@
+import * as T from 'three';
+import { primitives } from './primitives.ts';
+import { fasteners } from './fasteners.ts';
+import { buildCrankDrive } from './crank/index.ts';
+import { castings } from './castings/index.ts';
+import { profiles } from './profiles.ts';
+import { buildHead } from './head/index.ts';
+import { buildAccessories } from './accessories/index.ts';
+import { buildInduction } from './induction/index.ts';
+import { createConnectors } from './electrical/connectors.ts';
+import { electrics } from './electrical/index.ts';
+import { materials } from './materials.ts';
+import { meshIds, type MeshId } from '../catalog/index.ts';
+import type { Palette } from './types.ts';
+
+export type BaseTools = ReturnType<typeof primitives> & {
+  T: typeof T;
+  m: Palette;
+  part: (id: MeshId) => T.Group;
+};
+export type ModelTools = BaseTools &
+  ReturnType<typeof fasteners> &
+  ReturnType<typeof profiles> &
+  ReturnType<typeof createConnectors>;
+
+export function build() {
+  const groups: Record<string, T.Group> = {};
+  const m = Object.fromEntries(
+    Object.entries(materials).map(([name, [color, metalness]]) => [
+      name,
+      new T.MeshStandardMaterial({ color, metalness, name }),
+    ]),
+  ) as Palette;
+  for (const id of meshIds) {
+    const group = new T.Group();
+    group.name = id;
+    groups[id] = group;
+  }
+  const part = (id: MeshId) => {
+    if (!groups[id]) throw new Error('Unknown component: ' + id);
+    return groups[id];
+  };
+  const base: BaseTools = { T, part, m, ...primitives(m) };
+  const api: ModelTools = { ...base, ...fasteners(base), ...profiles(base), ...createConnectors(base) };
+  buildHead(api);
+  castings(api);
+  buildCrankDrive(api);
+  buildAccessories(api);
+  buildInduction(api);
+  electrics(api);
+  return groups;
+}

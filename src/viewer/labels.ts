@@ -1,8 +1,8 @@
-import { casingView, casingTravel } from './casings.js';
-import { catalog, members, families } from '../catalog/index.js';
-import { initYaw, initPitch } from './motion.js';
-import { clamp, $ } from './ui.js';
-import type { Layout, frameModel } from './frame.js';
+import { casingView, casingTravel } from './casings.ts';
+import { catalog, members, families, partIds } from '../catalog/index.ts';
+import { initYaw, initPitch } from './motion.ts';
+import { clamp, $ } from './ui.ts';
+import type { Layout, frameModel } from './frame.ts';
 export interface Tag {
   b: HTMLButtonElement;
   line: SVGPathElement;
@@ -14,7 +14,6 @@ interface Leader extends Tag {
   y: number;
 }
 type Arrangement = Layout & ReturnType<typeof frameModel> & { animation: boolean; tags: Record<string, Tag> };
-const ids = Object.keys(catalog);
 export function arrange({
   midX,
   midY,
@@ -83,7 +82,7 @@ export function arrange({
     list = list.filter((id) => coords[id] !== undefined).sort((a, b) => coords[a][1] - coords[b][1]);
     let topPair = list.slice(0, 2).sort((a, b) => coords[a][0] - coords[b][0]);
     let bottomPair = list.slice(2, 4).sort((a, b) => coords[a][0] - coords[b][0]);
-    for (const id of ids) {
+    for (const id of partIds) {
       let { b, line, dot } = tags[id],
         [x, y] = coords[id] ?? [];
       let yes = list.includes(id) && x > 0 && x < W && y > top - 15 && y < bottom + 20;
@@ -109,7 +108,7 @@ export function arrange({
   }
   const L: Leader[] = [],
     R: Leader[] = [];
-  for (let id of ids) {
+  for (let id of partIds) {
     let { b, line, dot } = tags[id],
       [x, y] = coords[id] ?? [];
     let yes =

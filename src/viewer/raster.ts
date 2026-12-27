@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { side } from './lighting.js';
+import { side } from './lighting.ts';
 // Fallback for environments where WebGL2 is disabled. The same Three.js meshes,
 // camera and transforms are rasterized with a depth buffer in orthographic view.
 let depth: Float32Array, frame: ImageData;

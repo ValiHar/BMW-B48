@@ -1,5 +1,5 @@
-import { icons } from './icons.js';
-import { $, icon, setButton } from './ui.js';
+import { icons } from './icons.ts';
+import { $, icon, setButton } from './ui.ts';
 export function initDocument() {
   const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-i]');
   const html =
@@ -23,7 +23,7 @@ export function initDocument() {
     clearTimeout(timer);
     $('note').textContent = t;
     $('note').hidden = false;
-    timer = setTimeout(() => ($('note').hidden = true), 2600);
+    timer = window.setTimeout(() => ($('note').hidden = true), 2600);
   }
   $('save').onclick = () => {
     const link = document.createElement('a');

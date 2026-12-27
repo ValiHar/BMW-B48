@@ -38,7 +38,7 @@ Im [Kurbeltrieb](https://valihar.github.io/BMW-B48/#kurbeltrieb) berechnet der V
 
 Öffne [dist/index.html](dist/index.html) im Browser. Die Datei enthält Modell, Skripte, Styles und Schrift. Nur die externen Quellen benötigen eine Internetverbindung.
 
-Für Änderungen brauchst du Node.js und npm. Getestet mit Node.js 26. Die Navigationstests laden TypeScript-Dateien direkt in Node.js.
+Für die Entwicklung brauchst du Node.js und npm. Die Build-Skripte und Tests laufen direkt als TypeScript in Node.js. Getestet mit Node.js 26.
 
 ```sh
 npm ci
@@ -55,7 +55,9 @@ npm run build:fast
 | `npm run check` | Typen, Lint-Regeln, Formatierung und Tests prüfen | Ändert keine Quelldateien |
 | `npm run format` | Quellcode, Skripte und Tests mit Prettier formatieren | Aktualisierte Dateien |
 
-Die Oberfläche, Kamera, Navigation und Darstellung nutzen TypeScript im strikten Modus. Geometrie, Katalog und gemeinsam verwendete Berechnungen bleiben in JavaScript. Mit `npm run typecheck`, `npm run lint` und `npm run format:check` kannst du die Prüfungen einzeln ausführen. Oxlint und Prettier prüfen beide Sprachen. Beim Build bündelt esbuild den Viewer für den Browser.
+Der [TypeScript-Compiler](tsconfig.json) prüft alle Module in `src/`, `scripts/` und `tests/` im strikten Modus. Neue Module verwenden relative Importe mit der Endung `.ts` und `import type` für reine Typen. Der Build bündelt den Viewer mit esbuild zu JavaScript und bettet ihn in die HTML-Datei ein. Für den Offline-Betrieb genügt ein Browser.
+
+Mit `npm run typecheck`, `npm run lint` und `npm run format:check` kannst du die Prüfungen mit TypeScript, Oxlint und Prettier einzeln ausführen.
 
 Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet das Skript Apple Clang und erkennt Homebrew-libomp automatisch. Ohne libomp funktioniert der Build dort seriell. Unter Linux wird OpenMP vorausgesetzt, mit `OPENMP=0 npm run build` lässt es sich abschalten. Über `CXX` kannst du den Compiler wählen.
 
@@ -63,34 +65,39 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 
 | Aufgabe | Einstieg |
 | --- | --- |
-| Baugruppen, Texte und Beschriftungsanker | [assemblies.js](src/catalog/assemblies.js) |
+| Teile-IDs, Katalogeinträge und Zuordnung der Einzelteile | [catalog/index.ts](src/catalog/index.ts), [catalog/types.ts](src/catalog/types.ts) |
+| Koordinaten, Achsen, Materialien und Geometriefunktionen | [model/types.ts](src/model/types.ts), [model.ts](src/model/model.ts) |
+| Baugruppen, Texte und Beschriftungsanker | [assemblies.ts](src/catalog/assemblies.ts) |
 | Einzelteile, Tafeln und Abstände in Detailansichten | [components/](src/catalog/components/), nach Teilsystem gegliedert |
-| Teilenummern, Mengen, Varianten und Suche | [oem.js](src/catalog/oem.js), [lookup.js](src/catalog/lookup.js) |
-| Links zu den Zeichnungen | [references.js](src/catalog/references.js) |
-| Gemeinsame Maße, Grundformen und Schrauben | [dimensions.js](src/model/dimensions.js), [primitives.js](src/model/primitives.js), [fasteners.js](src/model/fasteners.js) |
-| Block, Dichtflächen, Ölkanäle und Ölwanne | [castings/](src/model/castings/), [profiles.js](src/model/profiles.js) |
-| Bauteilauswahl und Abstände der Gehäuseansicht | [casings.js](src/viewer/casings.js) |
+| Teilenummern, Mengen, Varianten und Suche | [oem.ts](src/catalog/oem.ts), [lookup.ts](src/catalog/lookup.ts) |
+| Links zu den Zeichnungen | [references.ts](src/catalog/references.ts) |
+| Gemeinsame Maße, Grundformen und Schrauben | [dimensions.ts](src/model/dimensions.ts), [primitives.ts](src/model/primitives.ts), [fasteners.ts](src/model/fasteners.ts) |
+| Block, Dichtflächen, Ölkanäle und Ölwanne | [castings/](src/model/castings/), [profiles.ts](src/model/profiles.ts) |
+| Bauteilauswahl und Abstände der Gehäuseansicht | [casings.ts](src/viewer/casings.ts) |
 | Kurbeltrieb, Ausgleichswellen und Ölpumpe | [crank](src/model/crank/) |
 | Zylinderkopf, Zündung und Ventiltrieb | [head](src/model/head/) |
 | Luft, Einspritzung, Tankentlüftung, Turbo und Abgas | [induction](src/model/induction/) |
 | Steuertrieb, Kühlung, Filter und Anlasser | [accessories](src/model/accessories/) |
 | Steuergerät, Sensoren, Stecker und Kabelwege | [electrical](src/model/electrical/) |
-| Bewegung von Kurbelwelle, Pleueln und Kolben | [crankMotion.js](src/viewer/crankMotion.js) |
+| Bewegung von Kurbelwelle, Pleueln und Kolben | [crankMotion.ts](src/viewer/crankMotion.ts) |
 | Ansichten, Links, gespeicherte Kamerapositionen und Tastenkürzel | [navigation.ts](src/viewer/navigation.ts), [camera.ts](src/viewer/camera.ts), [app.ts](src/viewer/app.ts) |
 | Bedienoberfläche, Teileliste und Suchtreffer | [page.html](src/viewer/page.html), [panels.ts](src/viewer/panels.ts), [catalogPanel.ts](src/viewer/catalogPanel.ts) |
 | Farben, Bedienelemente, Seitenleiste und mobile Ansicht | [style.css](src/viewer/style.css), [catalog.css](src/viewer/catalog.css), [responsive.css](src/viewer/responsive.css) |
 | Bildausschnitt, Beschriftungen und Darstellung | [frame.ts](src/viewer/frame.ts), [labels.ts](src/viewer/labels.ts), [renderer.ts](src/viewer/renderer.ts) |
-| Geometrie komprimieren und HTML erzeugen | [scripts](scripts/) |
+| Geometrie komprimieren und HTML erzeugen | [geometry.ts](scripts/geometry.ts), [build.ts](scripts/build.ts) |
+| Verschattung vorberechnen | [bake.ts](scripts/bake.ts), [bake.cpp](scripts/bake.cpp) |
 
 ### Beispiel für eine Änderung am Kabelbaum
 
-Die Ölstandsonde sitzt in [sump.js](src/model/castings/sump.js). Dort legt `socket('level', …)` die Position und Richtung der Buchse relativ zur Sonde fest. In [routes.js](src/model/electrical/routes.js) übernimmt `mate(lower, 'level', …)` diese Lage für den Stecker und liefert den Endpunkt der Leitung. Wenn die Sonde versetzt wird, kontrolliere in der Vorschau auch die benachbarten Stützpunkte des Kabels.
+Der Katalog legt fest, welche Teile-IDs in der Geometrie zulässig sind. Eine Baugruppe mit Einzelteilen hat für jedes Einzelteil ein eigenes Mesh. Eine Baugruppe ohne Unterteilung verwendet ihre eigene ID für das Mesh.
+
+Die Ölstandsonde sitzt in [sump.ts](src/model/castings/sump.ts). Dort legt `socket('level', …)` die Position und Richtung der Buchse relativ zur Sonde fest. In [routes.ts](src/model/electrical/routes.ts) übernimmt `mate(lower, 'level', …)` diese Lage für den Stecker und liefert den Endpunkt der Leitung. Wenn die Sonde versetzt wird, kontrolliere in der Vorschau auch die benachbarten Stützpunkte des Kabels.
 
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
-[Die Modelltests](tests/model.mjs) prüfen mit 334 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.mjs) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.mjs) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+[Die Modelltests](tests/model.ts) prüfen mit 334 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
-Die [Navigationstests](tests/navigation.mjs) prüfen 46 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht.
+Die [Navigationstests](tests/navigation.ts) prüfen 46 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht.
 
 ## Quellen und Grenzen
 

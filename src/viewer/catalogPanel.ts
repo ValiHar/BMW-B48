@@ -1,17 +1,17 @@
-import { searchable, partRows, searchParts, groupFor } from '../catalog/lookup.js';
+import { searchable, partRows, searchParts, groupFor, type SearchId } from '../catalog/lookup.ts';
 
-function variantRow(v: import('../catalog/oem.js').Variant) {
+function variantRow(v: import('../catalog/oem.ts').Variant) {
   const notes = [v.spec, v.from && 'ab ' + v.from, v.until && 'bis ' + v.until, v.ended && 'ausgelaufen']
     .filter(Boolean)
     .join(' · ');
   return `<div class="variant"><code>${v.number}</code>${notes ? `<small>${notes}</small>` : ''}</div>`;
 }
 
-export function partsList(id: string) {
+export function partsList(id: SearchId) {
   const rows = partRows(id);
   if (!rows.length) return '';
   const plates = new Set(rows.map((r) => r.plate));
-  const listed = new Set();
+  const listed = new Set<string>();
   const body = rows
     .map(({ title, quantity, variants, plate, position }, i) => {
       const heading =

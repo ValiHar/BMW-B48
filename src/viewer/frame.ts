@@ -1,12 +1,12 @@
 import type { OrthographicCamera } from 'three';
-import type { Parts } from './renderer.js';
-import type { Pose, Assembly, Family, Panel } from './navigation.js';
+import type { Parts } from './renderer.ts';
+import type { Pose, Family, Panel } from './navigation.ts';
 import { Vector3 as V } from 'three';
-import { meshIds, parentOf, families } from '../catalog/index.js';
-import { position, compactView } from './motion.js';
-import { clamp, $ } from './ui.js';
-import { casingView, casingParts, casingTravel } from './casings.js';
-import { movingParts } from './crankMotion.js';
+import { meshIds, parentOf, families, type BreakdownId } from '../catalog/index.ts';
+import { position, compactView } from './motion.ts';
+import { clamp, $ } from './ui.ts';
+import { casingView, casingParts, casingTravel } from './casings.ts';
+import { movingParts } from './crankMotion.ts';
 
 export interface Layout extends Pose {
   W: number;
@@ -15,7 +15,7 @@ export interface Layout extends Pose {
   mode: Panel;
   alone: string;
   hot: string;
-  assembly: Assembly | '';
+  assembly: BreakdownId | '';
   family: Family | typeof casingView | '';
 }
 interface Frame extends Layout {
@@ -82,12 +82,14 @@ export function frameModel({
           ? root === assembly
           : casings
             ? casingParts.has(mesh)
-            : !family || (family !== casingView && families[family].includes(root));
+            : !family || (family !== casingView && families[family].some((member) => member === root));
     if (!o.visible) continue;
     visible.set(id, o);
-    if (casings)
-      o.position.fromArray(casingTravel[root as keyof typeof casingTravel]).multiplyScalar(progress);
-    else position(o.position, id, driving ? 0 : progress, offsets[id]);
+    if (casings) {
+      const travel = casingTravel[root];
+      if (!travel) throw Error('Missing casing travel for ' + root);
+      o.position.fromArray(travel).multiplyScalar(progress);
+    } else position(o.position, id, driving ? 0 : progress, offsets[id]);
     // Rotate the free fasteners a little so the rear row is visible from the home camera.
     if (root === 'headbolts') o.rotation.y = 0;
     if (id === 'headbolts') {

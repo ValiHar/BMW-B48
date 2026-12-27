@@ -1,5 +1,5 @@
-import { $, clamp, icon } from './ui.js';
-import { angles, type Pose } from './navigation.js';
+import { $, clamp, icon } from './ui.ts';
+import { angles, type Pose } from './navigation.ts';
 
 type Point = { x: number; y: number; pan: boolean };
 interface CameraHandlers {

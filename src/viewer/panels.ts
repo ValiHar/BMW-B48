@@ -1,17 +1,25 @@
-import { assemblies, catalog, families, breakdowns, members, parentOf } from '../catalog/index.js';
-import { references } from '../catalog/references.js';
-import { partRows } from '../catalog/lookup.js';
-import { partsList } from './catalogPanel.js';
-export { resultRows } from './catalogPanel.js';
-import { isAssembly } from './navigation.js';
-import { icon } from './ui.js';
+import {
+  assemblies,
+  catalog,
+  families,
+  hasBreakdown,
+  members,
+  parentOf,
+  type PartId,
+  type BreakdownId,
+} from '../catalog/index.ts';
+import { references } from '../catalog/references.ts';
+import { partRows } from '../catalog/lookup.ts';
+import { partsList } from './catalogPanel.ts';
+export { resultRows } from './catalogPanel.ts';
+import { icon } from './ui.ts';
 const motionButton = `<button id="motion">${icon('drive', 18)} Kurbeltrieb bewegen</button>`;
 
 function externalLink(href: string, label: string) {
   return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
 }
 
-function componentList(id: string, attribute: 'data-component' | 'data-part') {
+function componentList(id: BreakdownId, attribute: 'data-component' | 'data-part') {
   return members[id]
     .map((child) => {
       const { title, callout } = catalog[child];
@@ -19,7 +27,7 @@ function componentList(id: string, attribute: 'data-component' | 'data-part') {
     })
     .join('');
 }
-export function partPanel(id: string, alone: string) {
+export function partPanel(id: PartId, alone: string) {
   const part = catalog[id];
   const plates = [...new Set([...part.plates, ...partRows(id).map((row) => row.plate)])];
   const refs = references(plates, part.callout)
@@ -30,7 +38,7 @@ export function partPanel(id: string, alone: string) {
     )
     .join('');
   const fact = part.fact ?? assemblies[parentOf[id]].title + ' · Pos. ' + part.callout;
-  const drill = isAssembly(id);
+  const drill = hasBreakdown(id);
   return `<p>${part.description}</p>
   <div class="fact">${icon('cube', 17)}${fact}</div>
   <div class="actions">
@@ -43,7 +51,7 @@ export function partPanel(id: string, alone: string) {
   <div class="refs">Teilekatalog · RealOEM und BMW Sklep${refs}</div>`;
 }
 
-export function menuPanel(assembly: keyof typeof breakdowns | '') {
+export function menuPanel(assembly: BreakdownId | '') {
   const selected = assembly
     ? `<section><div class="section"><h3>${assemblies[assembly].title}</h3></div>
     <div class="components">${componentList(assembly, 'data-part')}</div></section>`
@@ -54,11 +62,11 @@ export function menuPanel(assembly: keyof typeof breakdowns | '') {
         const title = catalog[id].title;
         return `<div class="part-row">
         <button data-part="${id}">${title}</button>
-        ${isAssembly(id) ? `<button data-explode="${id}" title="${title} aufklappen" aria-label="${title} aufklappen">${icon('cube', 15)} ${members[id].length}</button>` : ''}
+        ${hasBreakdown(id) ? `<button data-explode="${id}" title="${title} aufklappen" aria-label="${title} aufklappen">${icon('cube', 15)} ${members[id].length}</button>` : ''}
       </div>`;
       })
       .join('');
-    return `<div class="group-row"><details id="family-${i}" ${group.includes(assembly) ? 'open' : ''}>
+    return `<div class="group-row"><details id="family-${i}" ${group.some((member) => member === assembly) ? 'open' : ''}>
       <summary>${icon('down', 16)}<span>${name}</span><small>${group.length}</small></summary>
       <div class="parts">${rows}</div>
     </details><button data-show="${i}" aria-label="${name} zusammen ansehen">Ansehen</button></div>`;

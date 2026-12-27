@@ -1,16 +1,25 @@
 import { Vector3 as V } from 'three';
-import { catalog, assemblies, families, meshIds, parentOf } from '../catalog/index.js';
-import { casingTravel, casingView } from './casings.js';
-import { makeView } from './renderer.js';
-import { arrange, type Tag } from './labels.js';
-import { clamp, $, setButton } from './ui.js';
-import { initDocument } from './document.js';
-import { partPanel, menuPanel, aboutPanel, resultRows } from './panels.js';
-import { groupFor } from '../catalog/lookup.js';
-import { positions } from './motion.js';
-import { frameModel } from './frame.js';
-import { makeCrankMotion } from './crankMotion.js';
-import { bindCamera } from './camera.js';
+import {
+  catalog,
+  partIds,
+  hasBreakdown,
+  isAssemblyId,
+  isPartId,
+  families,
+  meshIds,
+  parentOf,
+} from '../catalog/index.ts';
+import { casingTravel, casingView } from './casings.ts';
+import { makeView } from './renderer.ts';
+import { arrange, type Tag } from './labels.ts';
+import { clamp, $, setButton } from './ui.ts';
+import { initDocument } from './document.ts';
+import { partPanel, menuPanel, aboutPanel, resultRows } from './panels.ts';
+import { groupFor } from '../catalog/lookup.ts';
+import { positions } from './motion.ts';
+import { frameModel } from './frame.ts';
+import { makeCrankMotion } from './crankMotion.ts';
+import { bindCamera } from './camera.ts';
 import {
   Navigation,
   initialPose,
@@ -20,17 +29,17 @@ import {
   parseRoute,
   fragment,
   familyNames,
-  isAssembly,
   type Panel,
   type Route,
-} from './navigation.js';
+} from './navigation.ts';
 
 initDocument();
 const anchors: Record<string, V> = {},
   tags: Record<string, Tag> = {};
 const ns = 'http://www.w3.org/2000/svg',
   view = $('view');
-for (const [id, part] of Object.entries(catalog)) {
+for (const id of partIds) {
+  const part = catalog[id];
   const line = document.createElementNS(ns, 'path'),
     dot = document.createElementNS(ns, 'circle'),
     b = document.createElement('button');
@@ -323,10 +332,10 @@ async function begin() {
     navigate(nav.parent);
   }
   function explore(id: string, keepSearch = false) {
-    if (isAssembly(id)) navigate({ kind: 'assembly', id }, { keepSearch });
+    if (hasBreakdown(id)) navigate({ kind: 'assembly', id }, { keepSearch });
   }
   function detail(id: string) {
-    if (!catalog[id]) return;
+    if (!isPartId(id)) return;
     selected = id;
     open('detail', catalog[id].title, partPanel(id, alone));
     $('solo').onclick = () => {
@@ -341,7 +350,7 @@ async function begin() {
     $('all').onclick = () => menu();
     const motion = panel.querySelector<HTMLButtonElement>('#motion');
     if (motion) motion.onclick = () => navigate({ kind: 'kurbeltrieb' });
-    if (isAssembly(id)) $('explode').onclick = () => explore(id);
+    if (hasBreakdown(id)) $('explode').onclick = () => explore(id);
     for (const b of panel.querySelectorAll<HTMLButtonElement>('[data-component]')) {
       b.onclick = () => {
         explore(id, true);
@@ -393,13 +402,14 @@ async function begin() {
     function showPart(id: string, button: HTMLButtonElement) {
       remember(button);
       if (id === 'engine') return about();
+      if (!isPartId(id)) return;
       const parent = groupFor(id);
-      if (parent && isAssembly(parent)) explore(parent, true);
-      else if (Object.hasOwn(assemblies, id)) {
+      if (parent && hasBreakdown(parent)) explore(parent, true);
+      else if (isAssemblyId(id)) {
         const shown =
           route.kind === 'overview' ||
           (route.kind === 'gehaeuse' && Object.hasOwn(casingTravel, id)) ||
-          (route.kind === 'group' && families[route.name].includes(id));
+          (route.kind === 'group' && families[route.name].some((member) => member === id));
         if (!shown || alone) navigate(overview, { keepSearch: true });
       }
       detail(id);

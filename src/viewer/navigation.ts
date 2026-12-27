@@ -1,8 +1,7 @@
-import { assemblies, breakdowns, families } from '../catalog/index.js';
-import { casingView } from './casings.js';
-import { initPitch, initYaw } from './motion.js';
+import { assemblies, type BreakdownId, families, hasBreakdown } from '../catalog/index.ts';
+import { casingView } from './casings.ts';
+import { initPitch, initYaw } from './motion.ts';
 
-export type Assembly = keyof typeof breakdowns;
 export type Family = keyof typeof families;
 export type Panel = '' | 'detail' | 'about' | 'list';
 export type Route =
@@ -10,13 +9,10 @@ export type Route =
   | { kind: 'gehaeuse' }
   | { kind: 'kurbeltrieb' }
   | { kind: 'group'; name: Family }
-  | { kind: 'assembly'; id: Assembly };
+  | { kind: 'assembly'; id: BreakdownId };
 
 export const overview: Route = { kind: 'overview' };
 export const familyNames = Object.keys(families) as Family[];
-export function isAssembly(id: string): id is Assembly {
-  return Object.hasOwn(breakdowns, id);
-}
 
 export function fragment(route: Route): string {
   switch (route.kind) {
@@ -34,7 +30,7 @@ export function fragment(route: Route): string {
 export function parseRoute(hash: string): Route {
   const id = hash.slice(1);
   if (id === 'gehaeuse' || id === 'kurbeltrieb') return { kind: id };
-  if (isAssembly(id)) return { kind: 'assembly', id };
+  if (hasBreakdown(id)) return { kind: 'assembly', id };
   const name = familyNames.find((name) => id === 'gruppe-' + families[name][0]);
   return name ? { kind: 'group', name } : overview;
 }

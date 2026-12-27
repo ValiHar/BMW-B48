@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:fast": "node scripts/build.mjs --fast",
-    "build:preview": "node scripts/build.mjs --preview",
-    "test": "node tests/model.mjs && node tests/navigation.mjs",
+    "build": "node scripts/build.ts",
+    "build:fast": "node scripts/build.ts --fast",
+    "build:preview": "node scripts/build.ts --preview",
+    "test": "node tests/model.ts && node tests/navigation.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src scripts tests",
     "format": "prettier --write src scripts tests package.json tsconfig.json",
@@ -19,6 +19,7 @@
     "three": "0.180.0"
   },
   "devDependencies": {
+    "@types/node": "26.6.12",
     "@types/three": "0.180.0",
     "oxlint": "1.99.0",
     "prettier": "3.10.3",

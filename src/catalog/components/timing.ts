@@ -1,0 +1,138 @@
+import { piece, placed } from './part.ts';
+
+export const timing = {
+  chain: {
+    timingChain: piece(
+      'Steuerkette',
+      '11_9063',
+      '01',
+      [0, 0, 0],
+      'Bolzen und alternierende Laschen bilden den geschlossenen Kettenzug.',
+    ),
+    guide: piece(
+      'Führungsschiene',
+      '11_9063',
+      '02, 12, 13',
+      [100, 0, -94],
+      'Die feste Schiene hat einen Durchbruch und ein versteiftes Stegprofil.',
+    ),
+    shoe: piece(
+      'Spannschiene',
+      '11_9063',
+      '03, 12',
+      [-83, 0, 88],
+      'Die gebogene Schiene leitet die Kraft des Spanners auf die Kette.',
+    ),
+    slide: piece(
+      'Gleitschiene',
+      '11_9063',
+      '04',
+      [0, 112, 0],
+      'Die kurze obere Schiene führt die Kette zwischen den Nockenwellen.',
+    ),
+    plunger: piece(
+      'Kettenspanner',
+      '11_9063',
+      '10, 11',
+      [-115, 52, 170],
+      'Druckstück, Hülse und Sechskant bilden den seitlichen Spanner.',
+    ),
+  },
+  vanos: {
+    adjusters: piece(
+      'Nockenwellenversteller',
+      '11_9063',
+      '05, 06',
+      [0, 0, 0],
+      'Je ein Kettenrad ist mit dem hydraulischen Versteller für die Einlass- oder Auslassseite verbunden.',
+    ),
+    centralValves: piece(
+      'Zentralventile',
+      '11_9063',
+      '07',
+      [157, 0, 0],
+      'Die Ventile sitzen in den beiden Verstellern. Die äußeren Aktuatoren betätigen sie.',
+    ),
+  },
+  solenoids: {
+    vanosMotors: piece(
+      'VANOS-Aktuatoren',
+      '11_9063',
+      '08',
+      [0, 0, 0],
+      'Pro Nockenwelle betätigt ein Aktuator das zugehörige Zentralventil.',
+    ),
+    vanosSeals: piece(
+      'Dichtringe',
+      '11_9063',
+      '09',
+      [-108, 0, 0],
+      'Zwei Ringe dichten die Aktuatoren zur Abdeckung ab.',
+    ),
+    vanosBolts: piece(
+      'Aktuatorschrauben',
+      '11_9063',
+      '14',
+      [130, 0, 0],
+      'Vier selbstschneidende Schrauben M6 × 18 halten die zwei Aktuatoren an den Befestigungslaschen.',
+    ),
+  },
+  timingcase: {
+    caseBolts: placed(
+      'Deckelschrauben',
+      '11_9047',
+      '05',
+      [411, 226, 0],
+      'Elf M6 × 31 halten den gerippten Deckel auf der Getriebeseite.',
+    ),
+    caseDowels: placed(
+      'Passhülsen',
+      '11_9047',
+      '06, 07',
+      [-85, 123, 0],
+      'Vier hohle Passhülsen mit 14,5 mm Außendurchmesser richten den Deckel am Gehäuse aus.',
+    ),
+    caseVertical: placed(
+      'Flanschschrauben',
+      '11_9047',
+      '08–10',
+      [603, 81, 0],
+      'Zwei lange M8 × 110 und zwei M8 × 30 sitzen am unteren Flansch. Drei M8 × 40 greifen von oben ein.',
+    ),
+    caseBase: piece(
+      'Gehäusedeckel',
+      '11_9047',
+      '01',
+      [0, 0, 0],
+      'Der untere Deckel hat sternförmige Gussrippen und eine Aufnahme für den Radialdichtring.',
+    ),
+    caseTop: piece(
+      'Oberer Kettenschacht',
+      '11_9080',
+      '01',
+      [0, 85, 0],
+      'Die obere Abdeckung ist im Modell als separater Schacht ergänzt. Die Öffnungen geben die VANOS-Zentralventile frei.',
+    ),
+    crankSeal: piece(
+      'Wellendichtring',
+      '11_9047',
+      '02',
+      [140, 0, 0],
+      'Die Dichtlippe umschließt den hinteren Kurbelwellenflansch.',
+    ),
+    triggerWheel: piece(
+      'Geberrad',
+      '11_9047',
+      '04',
+      [280, 0, 0],
+      'Die rotierende Scheibe ist dem Kurbelwellensensor zugeordnet.',
+    ),
+    crankSensor: piece(
+      'Kurbelwellensensor',
+      '11_9047',
+      '03',
+      [0, 0, 159],
+      'Der Geber erfasst die Drehung der Kurbelwelle an der Getriebeseite.',
+    ),
+  },
+};

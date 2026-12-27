@@ -1,8 +1,8 @@
-import { materials } from '../model/materials.js';
+import { materials } from '../model/materials.ts';
 import * as T from 'three';
-import { side, nmat, studio } from './lighting.js';
-import { decodeGeometry } from './decode.js';
-import { raster } from './raster.js';
+import { side, nmat, studio } from './lighting.ts';
+import { decodeGeometry } from './decode.ts';
+import { raster } from './raster.ts';
 export type Parts = Record<string, T.Mesh<T.BufferGeometry, T.ShaderMaterial>>;
 const finishIndex = (key: keyof typeof materials) => Object.keys(materials).indexOf(key);
 export async function makeView(canvas: HTMLCanvasElement) {
