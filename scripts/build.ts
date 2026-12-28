@@ -49,6 +49,8 @@ const licenses = [three, montserrat]
   .join('\n')
   .replaceAll('--', '- -');
 const page = read('src/viewer/page.html', 'utf8')
+  .replace('FAVICON_DATA', () => read('src/viewer/favicon.svg').toString('base64'))
+  .replace('LOGO_DATA', () => read('src/viewer/logo.svg').toString('base64'))
   .replace('STYLE_DATA', () =>
     ['style', 'catalog', 'responsive', 'explorer']
       .map((name) => read(`src/viewer/${name}.css`, 'utf8'))

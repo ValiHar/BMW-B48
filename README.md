@@ -116,6 +116,7 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Bewegung von Kurbelwelle, Pleueln und Kolben | [crankMotion.ts](src/viewer/crankMotion.ts) |
 | Ansichten, Links, gespeicherte Kamerapositionen und Tastenkürzel | [navigation.ts](src/viewer/navigation.ts), [camera.ts](src/viewer/camera.ts), [app.ts](src/viewer/app.ts) |
 | Bedienoberfläche, Teileliste und Suchtreffer | [page.html](src/viewer/page.html), [panels.ts](src/viewer/panels.ts), [catalogPanel.ts](src/viewer/catalogPanel.ts) |
+| Logo und vereinfachtes Symbol für den Browser-Tab | [logo.svg](src/viewer/logo.svg), [favicon.svg](src/viewer/favicon.svg) · Der Build bettet beide in die HTML-Datei ein. |
 | Farben, Bedienelemente, Seitenleiste und mobile Ansicht | [style.css](src/viewer/style.css), [catalog.css](src/viewer/catalog.css), [responsive.css](src/viewer/responsive.css) |
 | Gruppen, Filter und Teilebaum | [groups.ts](src/viewer/groups.ts), [groupPanel.ts](src/viewer/groupPanel.ts), [explorer.css](src/viewer/explorer.css) |
 | Bildausschnitt, Gehäuse und Darstellung | [frame.ts](src/viewer/frame.ts), [renderer.ts](src/viewer/renderer.ts), [raster.ts](src/viewer/raster.ts) |

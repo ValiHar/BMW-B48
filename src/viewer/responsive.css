@@ -48,7 +48,7 @@
     font-size: 10px;
   }
   .logo {
-    width: 28px;
+    width: 32px;
   }
   nav {
     gap: 16px;
@@ -188,14 +188,14 @@
     font-size: clamp(11px, 3.3vw, 14px);
   }
   #home {
-    gap: 8px;
+    gap: 6px;
   }
   #list span {
     display: inline;
   }
   #list {
     width: auto;
-    padding-inline: 11px;
+    padding-inline: 10px;
     font-size: 12px;
     gap: 7px;
     height: 36px;
@@ -209,7 +209,7 @@
     max-height: min(46%, 395px);
   }
 }
-@media (max-width: 379px) {
+@media (max-width: 385px) {
   #list span {
     display: none;
   }
@@ -237,7 +237,7 @@
     font-size: 18px;
   }
   .logo {
-    width: 24px;
+    width: 30px;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -261,9 +261,14 @@
   .brand {
     font-size: 18px;
   }
-  .brand small,
-  .logo {
+  .brand small {
     display: none;
+  }
+  #home {
+    gap: 6px;
+  }
+  .logo {
+    width: 26px;
   }
   #list {
     width: var(--size);
@@ -313,6 +318,9 @@
   }
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 660px) {
+  .logo {
+    width: 24px;
+  }
   .brand {
     font-size: 14px;
   }
@@ -342,6 +350,14 @@
   }
   #travel {
     font-size: 9px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 500px) {
+  .brand {
+    display: none;
+  }
+  nav {
+    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

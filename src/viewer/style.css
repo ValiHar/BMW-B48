@@ -218,7 +218,7 @@ h1 {
   display: flex;
 }
 #home {
-  gap: 12px;
+  gap: 10px;
   color: var(--blush);
   text-align: left;
   background: none;
@@ -227,7 +227,9 @@ h1 {
   color: var(--clay);
 }
 .logo {
-  color: var(--accent);
+  height: auto;
+  flex: none;
+  pointer-events: none;
 }
 .brand {
   font-size: 23px;
