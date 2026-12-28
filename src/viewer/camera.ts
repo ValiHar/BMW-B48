@@ -1,5 +1,5 @@
 import { $, clamp, icon } from './ui.ts';
-import { angles, type Pose } from './navigation.ts';
+import { angles as partAngles, vehicleAngles, type Pose } from './navigation.ts';
 
 type Point = { x: number; y: number; pan: boolean };
 interface CameraHandlers {
@@ -125,6 +125,7 @@ export function bindCamera(pose: Pose, { schedule, pick, hover }: CameraHandlers
       if (!list.hidden && e.target instanceof Node && !$('cameraWrap').contains(e.target)) open(false);
     });
   }
+  let angles = partAngles;
   function orient(index: number) {
     const target = angles[index];
     if (!target) return;
@@ -156,7 +157,15 @@ export function bindCamera(pose: Pose, { schedule, pick, hover }: CameraHandlers
     return b;
   });
   let last = -2;
-  function update() {
+  function update(vehicle: boolean) {
+    const next = vehicle ? vehicleAngles : partAngles;
+    if (next !== angles) {
+      angles = next;
+      options.forEach((b, i) => {
+        b.querySelector('span')!.textContent = angles[i].name;
+      });
+      last = -2;
+    }
     $('zoomin').disabled = pose.zoom >= 5;
     $('zoomout').disabled = pose.zoom <= 0.5;
     const idx = angles.findIndex(

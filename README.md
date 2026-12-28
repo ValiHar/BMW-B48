@@ -10,9 +10,11 @@ Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 6
 
 Die [Startansicht](https://valihar.github.io/BMW-B48/) zeigt das Fahrzeug mit neun beschrifteten Systemen. Wähle im Modell oder in der Kopfzeile etwa **Motor**, **Getriebe** oder **xDrive**. Die übrigen Teile blenden aus. Mit dem Schichtensymbol kannst du das Fahrzeug zur Orientierung halbtransparent einblenden. **Fahrzeug** öffnet wieder die Übersicht.
 
-Bei 0 % siehst du die Baugruppen in ihrer Einbaulage. Mit dem Regler hebst du die Karosserie ab und trennst die Schichten am Unterboden. Der Motor bleibt dabei zusammengebaut.
+**Außenhaut** zeigt den X1 mit geschlossener Haube. Der kleine Regler daneben stellt die Deckkraft von 0 bis 100 % ein. Auch durch die Karosserie kannst du die Systeme direkt anwählen. Mit einem Klick auf **Außenhaut** wechselst du zwischen der offenen Ansicht und der zuletzt gewählten Deckkraft. Beim Zerlegen oder beim Wechsel in ein System blendet die Hülle aus.
 
-[![Vorderwagen mit geöffneter Motorhaube, Antriebsstrang, Tank und Hinterachsantrieb](docs/vehicle.jpg)](https://valihar.github.io/BMW-B48/#fahrzeug)
+Bei 0 % Explosionsgrad siehst du die Baugruppen in ihrer Einbaulage. Mit dem Regler hebst du die Karosserie ab und trennst die Schichten am Unterboden. Der Motor bleibt dabei zusammengebaut.
+
+[![X1 mit durchscheinender Karosserie und neun beschrifteten Fahrzeugsystemen](docs/vehicle.jpg)](https://valihar.github.io/BMW-B48/#fahrzeug)
 
 - **[Motorraum](https://valihar.github.io/BMW-B48/#motorraum)** zeigt den Blick von vorne unter die geöffnete [Haube](https://valihar.github.io/BMW-B48/#hood). Rechts neben der Motorabdeckung sitzt der [Luftfilterkasten](https://valihar.github.io/BMW-B48/#airbox) über dem Getriebe. Weiter außen stehen die beiden [Ausgleichsbehälter](https://valihar.github.io/BMW-B48/#reservoir).
 - **Antrieb** legt den Weg vom [Doppelkupplungsgetriebe](https://valihar.github.io/BMW-B48/#transmission) über das [Winkelgetriebe](https://valihar.github.io/BMW-B48/#transfer) und die [Gelenkwelle](https://valihar.github.io/BMW-B48/#propShaft) zur [Hinterachse](https://valihar.github.io/BMW-B48/#rearAxle) frei. Im [Getriebekabelbaum](https://valihar.github.io/BMW-B48/#gearboxWiring) lassen sich Geber und Leitungen einzeln untersuchen.
@@ -61,7 +63,7 @@ Unter **Kühlung → Gruppen & Teile** lassen sich [Kühlmodul und Lüfter](http
 
 - Unter **Motor** wechselst du zwischen **Gesamt**, **Innenleben**, **Gehäuse**, **Kurbeltrieb** und **Kabelbaum**. Jede Ansicht merkt sich Kameraposition, Beschriftungen und Reglerstand. Im Browser funktionieren auch **Zurück** und **Vorwärts**. Mit **R** setzt du alle Ansichten zurück.
 - Ziehen oder die Pfeiltasten drehen den Motor. Mit gedrückter Umschalttaste verschiebst du ihn. Das Mausrad oder zwei Finger ändern die Vergrößerung.
-- Das Kameramenü mit dem Würfelsymbol bietet sieben Blickwinkel. Mit den Tasten **1** bis **7** wählst du Perspektive, Einlassseite, Abgasseite, Riementrieb, Getriebeseite, Oberseite oder Unterseite.
+- Die Tasten **1** bis **7** entsprechen den sieben Blickwinkeln im Kameramenü. Beim gesamten Fahrzeug siehst du die Perspektive, Front, Heck, rechte und linke Seite, Oberseite und Unterseite. Beim Motor zeigen **2** bis **5** die Einlassseite, Abgasseite, den Riementrieb und die Getriebeseite.
 - Die Tasten an den Enden des Schiebereglers springen zur Einbaulage oder zur vollständigen Explosionsansicht. Im **Kurbeltrieb** stellst du stattdessen den Kurbelwinkel von 0 bis 360° ein. Die Wiedergabe zeigt die Bewegung in Zeitlupe. Unter dem Regler steht der Weg der beiden Kolbenpaare ab dem oberen Totpunkt.
 - In **Gruppen & Teile** kannst du ein System aufklappen und eine Baugruppe über den Würfel öffnen. Ein Klick auf ein Teil zeigt Funktion, Tafel und Position. **Zeichnung** öffnet die deutschsprachige Katalogtafel.
 - **/** durchsucht das ganze Fahrzeug nach Systemen, Gruppen, Teilen, Tafeln und BMW-Nummern. Gib zum Beispiel `11 22 8 507 622` ein und drücke die Eingabetaste. Im [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) leuchten die acht Schrauben M12 × 1,5 × 26 auf. **Einzeln ansehen** blendet die übrigen Teile aus. Der Pfeil im Detailfenster führt zurück zur Trefferliste.
@@ -158,6 +160,7 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Kurbeltrieb, Ausgleichswellen und Ölpumpe | [crank](src/model/crank/) |
 | Zylinderkopf, Zündung und Ventiltrieb | [head](src/model/head/) |
 | Luft, Einspritzung, Tankentlüftung, Turbo und Abgas | [induction](src/model/induction/) |
+| Außenhaut, Verglasung, Leuchten, Räder und Deckkraft | [exterior/](src/viewer/exterior/) |
 | Fahrzeugsysteme, Einbaulage und Sichtbarkeit | [vehicle/](src/model/vehicle/), [vehicleAssemblies.ts](src/catalog/vehicleAssemblies.ts), [systems.ts](src/viewer/systems.ts), [vehicleSections.ts](src/viewer/vehicleSections.ts), [vehicleMotion.ts](src/viewer/vehicleMotion.ts) |
 | Steuertrieb, Kühlung, Filter und Anlasser | [accessories](src/model/accessories/) |
 | Steuergerät, Sensoren, Stecker und Kabelwege | [electrical](src/model/electrical/) |
@@ -187,6 +190,8 @@ Die [Navigationstests](tests/navigation.ts) prüfen 95 Ansichten, die zugehörig
 ## Quellen und Grenzen
 
 Die Maße und Formen basieren auf [BMW-Daten](https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3) und Teilezeichnungen der Variante [U11 23iX, 61EE](https://www.realoem.com/bmw/de/partgrp?id=61EE-EUR---U11-BMW-X1+23iX). Die Anwendung verlinkt auf 115 Zeichnungen im deutschsprachigen BMW ETK, etwa [Motor](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/11/11_9077/) und [Motorkabelbaum](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/12/12_2916/). März 2025 ist die Vorauswahl im Katalog. Für elf dort leere Tafeln verweist die Anwendung über die Tafelnummer auf die deutsche Ausgabe von RealOEM. Die Geometrie entsteht im Projekt aus eigenen 3D-Formen.
+
+Die Außenhaut orientiert sich an [BMWs Pressefotos des X1 xDrive23i xLine](https://newsroom.bmwgroup.com/global/de/der-neue-bmw-x1-und-der-erste-bmw-ix1) (u. a. P90465574, P90465581, P90465582, P90465585 und P90465587). Die [Maßzeichnung von BMW, S. 29](https://www.bmw.bg/content/dam/bmw/marketBG/bmw_bg/topics/pricelists-brochures/brochures/oct_2022/U11_PSL_IME_web.pdf.asset.1665395820344.pdf#page=29) liefert die Außenmaße von 4.500 × 1.845 × 1.642 mm ohne Spiegel und den Radstand von 2.692 mm. Die Flächen sind im Code nachgebildet. Die Fotos sind nicht enthalten. Konturen, Felgen und Ausstattung sind angenähert und können vom konkreten Fahrzeug abweichen. Damit Kühlerpaket und Stoßfänger unter die geschlossene Front passen, verkürzt die Ansicht den vorderen Bereich des Modells in Längsrichtung. Ohne Außenhaut und in den Detailansichten gelten wieder die ursprünglichen Einbaulagen.
 
 Für die Haube dienten die [Innenansicht einer U11-Motorhaube](https://www.ebay.com/itm/267206319723) und der [Umriss des Ersatzteils 41 00 9 629 102](https://aletoparts.com/detail/the-bare-hood-of-the-bmw-x1-u11-24-25-2023-25/) als Vergleich. Die Heizungsrohre orientieren sich an [Tafel 64_2842](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/64/64_2842/), der verzweigte Rücklauf an [64_2797](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/64/64_2797/) und die Ausströmer an [64_2799](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/64/64_2799/).
 

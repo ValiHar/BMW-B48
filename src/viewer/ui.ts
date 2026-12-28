@@ -4,6 +4,7 @@ type Icon = keyof typeof icons;
 interface Elements {
   view: HTMLCanvasElement;
   slider: HTMLInputElement;
+  shellOpacity: HTMLInputElement;
   pct: HTMLOutputElement;
   partSearch: HTMLInputElement;
   showReference: HTMLInputElement;
@@ -20,6 +21,7 @@ type Control =
   | 'parentView'
   | 'hidePart'
   | 'colors'
+  | 'shellToggle'
   | 'context'
   | 'restore'
   | 'labelSettings'
@@ -53,6 +55,7 @@ type Block =
   | 'labelOptions'
   | 'systems'
   | 'scopeBar'
+  | 'shellControl'
   | 'pieceCount'
   | 'filters'
   | 'hint'

@@ -1,8 +1,10 @@
 import * as T from 'three';
+import type { Exterior } from './exterior/render.ts';
 import { side } from './lighting.ts';
 // Fallback for environments where WebGL2 is disabled. The same Three.js meshes,
 // camera and transforms are rasterized with a depth buffer in orthographic view.
 let depth: Float32Array, frame: ImageData, owner: Uint16Array;
+let shellPixels = new Uint32Array();
 const buffers = new WeakMap<T.Object3D, Float32Array>();
 // The same 8 × 8 coverage mask as the WebGL renderer. Test once per
 // pixel, so the fade remains consistent even for deeply nested meshes.
@@ -21,6 +23,7 @@ export function raster(
   atlas: Uint8Array,
   W: number,
   H: number,
+  shell?: Exterior,
 ) {
   if (!frame || frame.width !== W || frame.height !== H) {
     frame = ctx.createImageData(W, H);
@@ -32,16 +35,24 @@ export function raster(
   let out = frame.data;
   out.fill(0);
   let vp = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-  for (const o of scene.children as T.Mesh<T.BufferGeometry, T.ShaderMaterial>[]) {
+  const amount = shell?.opacity.value ?? 0;
+  if (amount > 0) {
+    if (shellPixels.length !== W * H) shellPixels = new Uint32Array(W * H);
+    else shellPixels.fill(0);
+  }
+  const batch = scene.children as T.Mesh<T.BufferGeometry, T.ShaderMaterial>[];
+  for (let pass = 0; pass < batch.length + Number(amount > 0); pass++) {
+    const overlay = pass === batch.length;
+    const o = overlay ? shell!.mesh : batch[pass];
     if (!o.visible) continue;
-    const layer: number = o.material.uniforms.layer.value;
-    const opacity: number = o.material.uniforms.opacity.value;
+    const layer: number = overlay ? 0 : o.material.uniforms.layer.value;
+    const opacity: number = overlay ? 1 : o.material.uniforms.opacity.value;
     const fading = layer >= 0 && opacity < 1;
     const g = o.geometry,
       a = g.attributes,
       p = a.position.array,
       n = a.normal.array,
-      oc = a.ao.array,
+      oc = a.ao?.array,
       mt = a.finish.array,
       ix = g.index!.array;
     const q = new T.Matrix4().multiplyMatrices(vp, o.matrixWorld).elements,
@@ -66,9 +77,9 @@ export function raster(
       v[j + 5] = r[2] * x + r[6] * y + r[10] * z;
     }
     const { emph, code, tint } = o.material.uniforms;
-    const emp: number = emph.value,
-      index: number = layer < 0 || fading ? 0 : code.value,
-      color: T.Vector3 = tint.value;
+    const emp: number = overlay ? 0 : emph.value,
+      index: number = overlay || layer < 0 || fading ? 0 : code.value,
+      color: T.Vector3 = tint?.value;
     for (let f = 0; f < ix.length; f += 3) {
       let ia = ix[f],
         ib = ix[f + 1],
@@ -83,7 +94,7 @@ export function raster(
         tx = v[k] - x,
         ty = v[k + 1] - y;
       let det = dx * ty - dy * tx;
-      if (det >= -0.00001) continue;
+      if (overlay ? Math.abs(det) < 0.00001 : det >= -0.00001) continue;
       const minx = Math.max(0, Math.ceil(Math.min(x, v[j], v[k]))),
         maxx = Math.min(W - 1, Math.floor(Math.max(x, v[j], v[k]))),
         miny = Math.max(0, Math.ceil(Math.min(y, v[j + 1], v[k + 1]))),
@@ -101,13 +112,18 @@ export function raster(
           if (z <= depth[l]) continue;
           if (fading && opacity < coverage[(py & 7) * 8 + (px & 7)]) continue;
           depth[l] = z;
-          owner[l] = index;
+          if (!overlay) owner[l] = index;
           const nx = v[i + 3] * aa + v[j + 3] * b + v[k + 3] * c,
             ny = v[i + 4] * aa + v[j + 4] * b + v[k + 4] * c,
             nz = v[i + 5] * aa + v[j + 5] * b + v[k + 5] * c;
-          const sc = (side * 0.496) / Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-8);
-          let idx = 4 * (bm + ((nx * sc + side * 0.5) | 0) + side * ((ny * sc + side * 0.5) | 0)),
-            s = ((aa * oc[ia] + b * oc[ib] + c * oc[ic]) * 0.91) / 255 + 0.09;
+          const sc =
+            ((overlay && nz < 0 ? -1 : 1) * (side * 0.496)) / Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-8);
+          const idx = 4 * (bm + ((nx * sc + side * 0.5) | 0) + side * ((ny * sc + side * 0.5) | 0));
+          if (overlay) {
+            shellPixels[l] = idx + 1;
+            continue;
+          }
+          const s = ((aa * oc[ia] + b * oc[ib] + c * oc[ic]) * 0.91) / 255 + 0.09;
           let cr = atlas[idx] * s,
             cg = atlas[idx + 1] * s,
             cb = atlas[idx + 2] * s;
@@ -141,6 +157,21 @@ export function raster(
           out[4 * l + 3] = 255;
         }
       }
+    }
+  }
+  // Composite the nearest exterior fragment once. Keep the underlying
+  // ID buffer untouched so labels and picking work right through the skin.
+  if (shell && amount > 0) {
+    for (let i = 0; i < shellPixels.length; i++) {
+      const index = shellPixels[i] - 1;
+      if (index < 0) continue;
+      const weight = shell.atlas[index + 3] / 51;
+      const alpha = (amount * weight) / (1 + amount * (weight - 1));
+      const j = 4 * i;
+      const base = (out[j + 3] * (1 - alpha)) / 255;
+      const sum = base + alpha;
+      for (let k = 0; k < 3; k++) out[j + k] = (shell.atlas[index + k] * alpha + out[j + k] * base) / sum;
+      out[j + 3] = 255 * sum;
     }
   }
   ctx.putImageData(frame, 0, 0);

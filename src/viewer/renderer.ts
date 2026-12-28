@@ -4,6 +4,7 @@ import { materials } from '../model/materials.ts';
 import * as T from 'three';
 import { side, nmat, studio } from './lighting.ts';
 import { decodeGeometry } from './decode.ts';
+import { exterior } from './exterior/render.ts';
 import { raster } from './raster.ts';
 export type Parts = Record<string, T.Mesh<T.BufferGeometry, T.ShaderMaterial>>;
 const finishIndex = (key: keyof typeof materials) => Object.keys(materials).indexOf(key);
@@ -24,6 +25,7 @@ export async function makeView(canvas: HTMLCanvasElement) {
   tex.minFilter = T.LinearFilter;
   tex.needsUpdate = true;
 
+  const shell = exterior();
   const picking = { value: false };
   const geometries = decodeGeometry(bytes);
   for (const [i, id] of meshIds.entries()) {
@@ -123,8 +125,10 @@ export async function makeView(canvas: HTMLCanvasElement) {
       }
     }
     scene.updateMatrixWorld(true);
-    if (renderer) renderer.render(scene, camera);
-    else if (ctx) softwareSurface = raster(ctx, scene, camera, atlas, w, h);
+    if (renderer) {
+      renderer.render(scene, camera);
+      shell.draw(renderer, camera);
+    } else if (ctx) softwareSurface = raster(ctx, scene, camera, atlas, w, h, shell);
     else throw Error('Rendering unavailable');
   }
   // Use the same geometry, camera and depth testing for the visible model
@@ -168,5 +172,5 @@ export async function makeView(canvas: HTMLCanvasElement) {
     );
     return (hits.find((hit) => layer(hit.object.name) > 0) ?? hits[0])?.object.name;
   }
-  return { parts, camera, pick, render, surface };
+  return { parts, camera, pick, render, surface, shell };
 }

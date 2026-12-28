@@ -1,3 +1,4 @@
+import type { Exterior } from './exterior/render.ts';
 import type { OrthographicCamera } from 'three';
 import type { Parts } from './renderer.ts';
 import { bayAngle, type Pose, type Family, type Panel } from './navigation.ts';
@@ -30,7 +31,21 @@ interface Frame extends Layout {
   small: boolean;
   driving: boolean;
   transition?: FocusTransition;
+  shell?: Exterior;
+  opacitySetting?: number;
 }
+export const shellFade = 0.17;
+// The glass car includes a closed bonnet. Its raised counterpart and
+// attached hardware reappear when the shell is off or lifts away.
+const raised = new Set([
+  'hoodSkin',
+  'hoodStops',
+  'hoodStrikers',
+  'hoodStrikerBolts',
+  'hoodStruts',
+  'hoodNuts',
+  'hoodHinges',
+]);
 // In the overview all descendants share their assembly transform. In detail
 // mode they can move independently in engine coordinates.
 export function frameModel({
@@ -58,6 +73,8 @@ export function frameModel({
   progress,
   driving,
   transition,
+  shell,
+  opacitySetting = 0,
 }: Frame) {
   const casings = family === casingView && !assembly && !alone && !driving;
   const compact = small && !landscape;
@@ -73,6 +90,14 @@ export function frameModel({
   const surroundings = alone ? 0 : groups.contextOpacity(progress);
   const system = surroundings ? new Set(groups.all) : undefined;
   const vehicle = groups.route.kind === 'overview';
+  const skin = shell && groups.wholeVehicle && !alone && !selected && opacitySetting > 0;
+  const coverage = skin ? clamp(1 - progress / shellFade, 0, 1) : 0;
+  const targetOpacity = coverage * opacitySetting;
+  if (shell)
+    shell.opacity.value = transition
+      ? transition.exterior + (targetOpacity - transition.exterior) * transition.fraction
+      : targetOpacity;
+  shell?.fit(parts, opacitySetting ? clamp(shell.opacity.value / opacitySetting, 0, 1) : 0);
   const visible = groups.visible;
   const corner = new V();
   for (const mesh of meshIds) {
@@ -83,10 +108,18 @@ export function frameModel({
     const reference = !!system && !system.has(mesh);
     const background = reference || (opacity > 0 && casingParts.has(mesh));
     o.visible = alone ? mesh === alone || root === alone : background || visible.has(mesh);
+    const lid = coverage > 0 && raised.has(mesh);
+    if (lid && coverage === 1) o.visible = false;
     if (!o.visible) continue;
     const foreground = selected === mesh || selected === root;
     o.material.uniforms.layer.value = background ? -1 : foreground ? 1 : 0;
-    o.material.uniforms.opacity.value = reference ? surroundings : background ? opacity : 1;
+    o.material.uniforms.opacity.value = reference
+      ? surroundings
+      : background
+        ? opacity
+        : lid
+          ? 1 - coverage
+          : 1;
     const tint: V = o.material.uniforms.tint.value;
     const color = !alone && groups.colored && groups.colors.get(mesh);
     if (color) {
@@ -124,6 +157,23 @@ export function frameModel({
       bounds.minY = Math.min(bounds.minY, y);
       bounds.maxY = Math.max(bounds.maxY, y);
     }
+  }
+  if (shell && coverage > 0) {
+    // Use sampled skin vertices for the silhouette. The empty corners of
+    // a box around the mirrors would shrink three-quarter views.
+    const positions = shell.mesh.geometry.attributes.position;
+    const projected = emptyBounds();
+    for (let i = 0; i < positions.count; i += 7) {
+      corner.fromBufferAttribute(positions, i);
+      const x = corner.dot(right),
+        y = corner.dot(up);
+      projected.minX = Math.min(projected.minX, x);
+      projected.maxX = Math.max(projected.maxX, x);
+      projected.minY = Math.min(projected.minY, y);
+      projected.maxY = Math.max(projected.maxY, y);
+    }
+    for (const key of ['minX', 'maxX', 'minY', 'maxY'] as const)
+      focus[key] += (projected[key] - focus[key]) * coverage;
   }
   // Look into the opening from the front. Framing the entire raised
   // bonnet would make the intake and both service caps hard to see.
@@ -165,9 +215,11 @@ export function frameModel({
   const factor = alone ? 0.84 : 1;
   if (compact && labels && !drawer && !alone && !mode)
     usableH = Math.max(80, usableH - Math.min(104, usableH * 0.28));
+  // Keep the side of the car clear of the zoom controls in profile.
+  if (!small && !drawer && !labels && coverage) usableW = Math.min(usableW, W - 184 * coverage);
   if (!small && labels && !drawer && !alone && W >= 900) {
     const labelSpace = vehicle
-      ? Math.min(544, W * 0.405)
+      ? Math.min(544 + coverage * 50, W * (0.405 + coverage * 0.037))
       : assembly
         ? Math.min(508, W * 0.46)
         : Math.min(414, W * 0.335);

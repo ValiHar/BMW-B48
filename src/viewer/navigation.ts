@@ -117,6 +117,7 @@ export function individualLabels(pose: Pose) {
   return pose.labelMode === 'parts' || (pose.labelMode === 'auto' && pose.zoom >= 1.45);
 }
 
+const vehicleAngle = { yaw: 0.94, pitch: 0.32 };
 export function initialPose(route: Route, portrait = false) {
   const vehicle = route.kind === 'overview';
   const bay = vehicle && route.bay;
@@ -126,14 +127,21 @@ export function initialPose(route: Route, portrait = false) {
   // The trim and the defrost controls face the occupants. Start on
   // the cabin side so the driver sees the adjustable vanes and keys.
   const detailYaw = route.kind === 'assembly' && route.id === 'ventilation' ? initYaw - Math.PI : initYaw;
+  function direction() {
+    if (bay) return bayAngle;
+    if (running) return { yaw: 0.38, pitch: 0.2 };
+    if ((vehicle || long) && portrait) return { yaw: 0.26, pitch: 0.99 };
+    if (vehicle) return vehicleAngle;
+    if (long) return { yaw: 1.05, pitch: 0.55 };
+    return { yaw: detailYaw, pitch: initPitch };
+  }
   return {
     progress: running
       ? 45 / 360
       : vehicle || route.kind === 'system' || route.kind === 'gehaeuse' || route.kind === 'innenleben'
         ? 0
         : 1,
-    yaw: bay ? bayAngle.yaw : running ? 0.38 : vehicle || long ? (portrait ? 0.26 : 1.05) : detailYaw,
-    pitch: bay ? bayAngle.pitch : running ? 0.2 : vehicle || long ? (portrait ? 0.99 : 0.55) : initPitch,
+    ...direction(),
     zoom: 1,
     panX: 0,
     panY: 0,
@@ -206,4 +214,13 @@ export const angles = [
   { name: 'Getriebeseite', yaw: halfTurn / 2, pitch: 0 },
   { name: 'Von oben', yaw: 0, pitch: halfTurn / 2 - 0.001 },
   { name: 'Von unten', yaw: 0, pitch: -halfTurn / 2 + 0.001 },
+];
+export const vehicleAngles = [
+  { name: 'Perspektive', ...vehicleAngle },
+  { ...angles[1], name: 'Von vorne' },
+  { ...angles[2], name: 'Von hinten' },
+  { ...angles[3], name: 'Von rechts' },
+  { ...angles[4], name: 'Von links' },
+  angles[5],
+  angles[6],
 ];

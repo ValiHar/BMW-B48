@@ -13,7 +13,7 @@ import { initDocument } from './document.ts';
 import { partPanel, aboutPanel } from './panels.ts';
 import { groupFor } from '../catalog/lookup.ts';
 import { positions } from './motion.ts';
-import { frameModel } from './frame.ts';
+import { shellFade, frameModel } from './frame.ts';
 import { makeCrankMotion } from './crankMotion.ts';
 import { bindCamera } from './camera.ts';
 import {
@@ -36,7 +36,7 @@ const view = $('view');
 
 type Playback = { begin: number; ms: number; from: number; to: number };
 async function begin() {
-  const { parts, camera, pick: pickMesh, render, surface } = await makeView(view);
+  const { parts, camera, pick: pickMesh, render, surface, shell } = await makeView(view);
   const nav = new Navigation(),
     pose = initialPose(overview, innerWidth < innerHeight),
     offsets = positions(parts);
@@ -44,6 +44,30 @@ async function begin() {
     slider = $('slider'),
     panel = $('panel'),
     app = $('app');
+  const shellSlider = $('shellOpacity');
+  let strength = shellSlider.valueAsNumber;
+  function setStrength(value: number) {
+    shellSlider.valueAsNumber = value;
+    if (value > 0) strength = value;
+    if (value > 0 && pose.progress > 0) seek(0);
+    schedule();
+  }
+  function syncSkin() {
+    const visible = shellSlider.valueAsNumber > 0 && pose.progress < shellFade;
+    const percent = shellSlider.value + ' %';
+    if (
+      $('shellToggle').getAttribute('aria-pressed') === String(visible) &&
+      shellSlider.getAttribute('aria-valuetext') === percent
+    )
+      return;
+    $('shellToggle').setAttribute('aria-pressed', String(visible));
+    $('shellToggle').title = visible ? 'Außenhaut ausblenden' : 'Außenhaut in Einbaulage anzeigen';
+    shellSlider.setAttribute('aria-valuetext', percent);
+    shellSlider.title = 'Deckkraft der Außenhaut · ' + percent;
+  }
+  $('shellToggle').onclick = () =>
+    setStrength($('shellToggle').getAttribute('aria-pressed') === 'true' ? 0 : strength);
+  shellSlider.oninput = () => setStrength(shellSlider.valueAsNumber);
   let crankMotion: ReturnType<typeof makeCrankMotion> | undefined;
   let selected = '',
     alone = '',
@@ -216,6 +240,8 @@ async function begin() {
       camera,
       groups: nav.groups,
       selected,
+      shell,
+      opacitySetting: shellSlider.valueAsNumber / 100,
       dock,
       panel,
       driving,
@@ -224,6 +250,7 @@ async function begin() {
       'aria-pressed',
       String(nav.groups.casingOpacity(pose.progress) > 0 || nav.groups.contextOpacity(pose.progress) > 0),
     );
+    syncSkin();
     const reading = Math.round(pose.progress * Number(slider.max));
     slider.value = String(reading);
     $('pct').value = reading + (driving ? '°' : ' %');
@@ -235,7 +262,7 @@ async function begin() {
         .map((mm) => mm.toFixed(1).replace('.', ','));
       $('travel').textContent = '1 + 4  ·  ' + outer + ' mm     2 + 3  ·  ' + inner + ' mm';
     }
-    controls.update();
+    controls.update(nav.groups.wholeVehicle && !alone && !selected);
     paint();
     rendered = true;
     if (!mode && !alone && !animation && !moving && !transition && pose.labels) {
@@ -317,6 +344,7 @@ async function begin() {
     $('scopeBar').hidden = !!mode || !!alone;
     $('pieces').hidden = $('colors').hidden = driving;
     $('pieces').setAttribute('aria-expanded', String(mode === 'list'));
+    $('shellControl').hidden = !nav.groups.wholeVehicle;
     groupControls(nav.groups, changeFilter);
     panel.hidden = !mode;
     panel.classList.toggle('detail', mode === 'detail');
@@ -395,8 +423,9 @@ async function begin() {
       mainView(nav.current) &&
       mainView(route) &&
       fragment(nav.current) !== fragment(route);
-    transition = animateFocus ? beginFocus(parts, camera) : undefined;
+    transition = animateFocus ? beginFocus(parts, camera, shell.opacity.value) : undefined;
     transitionStart = performance.now();
+    if (options.reset) strength = shellSlider.valueAsNumber = Number(shellSlider.defaultValue);
     if (nav.current.kind === 'kurbeltrieb') crankMotion?.hide();
     const from = options.external
       ? parseRoute(typeof history.state?.parent === 'string' ? history.state.parent : '')

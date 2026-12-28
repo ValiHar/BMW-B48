@@ -6,7 +6,7 @@ export const cameraDistance = 4800;
 
 // Capture what is actually on screen. Selecting another system mid-flight
 // starts from that intermediate view, including its partially faded parts.
-export function beginFocus(parts: Parts, camera: OrthographicCamera) {
+export function beginFocus(parts: Parts, camera: OrthographicCamera, exterior = 0) {
   const start = new Map<
     MeshId,
     { position: Vector3; tint: Vector3; turn: number; opacity: number; layer: number }
@@ -25,7 +25,7 @@ export function beginFocus(parts: Parts, camera: OrthographicCamera) {
   }
   const orientation = camera.quaternion.clone();
   const center = new Vector3(0, 0, -cameraDistance).applyQuaternion(orientation).add(camera.position);
-  return { start, center, orientation, halfWidth: camera.right, fraction: 0 };
+  return { start, center, orientation, halfWidth: camera.right, fraction: 0, exterior };
 }
 export type FocusTransition = ReturnType<typeof beginFocus>;
 

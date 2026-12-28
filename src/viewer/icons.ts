@@ -1,4 +1,5 @@
 export const icons = {
+  car: '<path d="M5 17H2v-5l2-2 2-5h12l2 5 2 2v5h-3M5 17h14M4 10h16M5 13l3 1m11-1-3 1M4 17v2h2v-2m12 0v2h2v-2"/>',
   layers: '<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   hidden: '<path d="M3 3l18 18M10 5q7-1 12 7l-3 4M6 6l-4 6q6 10 15 6M10 10a3 3 0 0 0 4 4"/>',

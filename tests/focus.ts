@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { BoxGeometry, Mesh, OrthographicCamera, ShaderMaterial, Vector3 } from 'three';
 import { meshIds } from '../src/catalog/index.ts';
 import { beginFocus, type FocusTransition } from '../src/viewer/focus.ts';
-import { frameModel } from '../src/viewer/frame.ts';
+import { exterior } from '../src/viewer/exterior/render.ts';
+import { frameModel, shellFade } from '../src/viewer/frame.ts';
 import { Groups } from '../src/viewer/groups.ts';
 import { positions } from '../src/viewer/motion.ts';
 import { initialPose, overview } from '../src/viewer/navigation.ts';
@@ -29,10 +30,14 @@ const control = {
   style: {},
 } as unknown as HTMLElement;
 Object.assign(globalThis, { document: { getElementById: () => control } });
-function draw(groups: Groups, transition?: FocusTransition) {
+const shell = exterior();
+function draw(groups: Groups, transition?: FocusTransition, opacitySetting = 0, progress = 0) {
   frameModel({
     ...initialPose(groups.route),
     W: 1280,
+    shell,
+    opacitySetting,
+    progress,
     H: 830,
     small: false,
     landscape: false,
@@ -91,4 +96,38 @@ assert(!parts.gearboxBody.visible, 'A hidden part must not reappear as vehicle c
 assert(parts.hoodSkin.visible);
 assert(parts.hoodSkin.material.uniforms.layer.value < 0, 'Context must be excluded from picking');
 assert.equal(parts.hoodSkin.material.uniforms.opacity.value, gearbox.contextOpacity(0));
-console.log('System focus, interrupted transitions and context framing verified');
+// The closed outer body is a viewing aid. Switching it off or focusing
+// the engine bay must return the actual meshes, including the raised lid.
+const bay = new Groups({ kind: 'overview', bay: true });
+draw(full, undefined, 0.34);
+assert.equal(shell.opacity.value, 0.34);
+assert(!parts.hoodSkin.visible);
+assert(parts.bumperBeam.geometry.boundingBox!.max.z < car.boundingBox!.max.z);
+assert.equal(car.boundingBox!.max.z, 800);
+const closing = beginFocus(parts, camera, shell.opacity.value);
+draw(bay, closing, 0.34);
+sameCamera(closing);
+assert.equal(shell.opacity.value, 0.34);
+closing.fraction = 0.5;
+draw(bay, closing, 0.34);
+assert.equal(shell.opacity.value, 0.17);
+draw(bay, undefined, 0.34);
+assert.equal(shell.opacity.value, 0);
+assert(parts.hoodSkin.visible);
+assert.equal(parts.bumperBeam.geometry, car);
+draw(full, undefined, 1, shellFade / 2);
+assert.equal(shell.opacity.value, 0.5);
+assert.equal(parts.hoodSkin.material.uniforms.opacity.value, 0.5);
+draw(full, undefined, 1, shellFade);
+assert.equal(shell.opacity.value, 0);
+assert.equal(parts.bumperBeam.geometry, car);
+draw(full, undefined, 0.8);
+draw(full);
+sameCamera(approach);
+assert(parts.hoodSkin.visible);
+full.hide(['radiatorCore']);
+draw(full, undefined, 1);
+assert.equal(shell.opacity.value, 0);
+assert.equal(parts.bumperBeam.geometry, car);
+assert(!parts.radiatorCore.visible);
+console.log('System focus, interrupted transitions, exterior and context framing verified');

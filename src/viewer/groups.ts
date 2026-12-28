@@ -331,6 +331,10 @@ function sections(route: Route): Section[] {
 // Visibility belongs to one route and filter. Hiding a part in the complete
 // engine has no effect when opening its assembly to inspect it separately.
 export class Groups {
+  get wholeVehicle() {
+    return this.route.kind === 'overview' && !this.route.bay && this.filter === -1 && !this.removed.size;
+  }
+
   readonly sections: Section[];
   readonly all: MeshId[];
   readonly colors = new Map<MeshId, string>();
