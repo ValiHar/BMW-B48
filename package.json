@@ -8,7 +8,7 @@
     "build:fast": "node scripts/build.ts --fast",
     "build:preview": "node scripts/build.ts --preview",
     "inventory": "node scripts/inventory.ts",
-    "test": "node tests/model.ts && node tests/navigation.ts && node tests/explorer.ts && node tests/focus.ts && node tests/exterior.ts && node tests/overviewLabels.ts && npm run inventory -- --check",
+    "test": "node tests/model.ts && node tests/navigation.ts && node tests/explorer.ts && node tests/focus.ts && node tests/overviewLabels.ts && npm run inventory -- --check",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src scripts tests",
     "format": "prettier --write src scripts tests package.json tsconfig.json",

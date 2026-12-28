@@ -2,10 +2,10 @@ import { materials } from '../model/materials.ts';
 export const side = 192,
   nmat = Object.keys(materials).length;
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
-export function studio(palette: readonly (readonly [number, number])[] = Object.values(materials)) {
+export function studio() {
   // Procedural matcaps in display RGB: broad overhead panels, vertical light strips,
   // an underlit rim, and a warm bounce coming from the left.
-  const pixels = new Uint8Array(side * side * palette.length * 4);
+  const pixels = new Uint8Array(side * side * nmat * 4);
   const lob = (v: number, r: number) => Math.exp((-v * v) / (r * r)),
     glow = (v: number, k: number) => Math.pow(Math.max(0, v), k);
   for (let j = 0; j < side; j++)
@@ -34,7 +34,7 @@ export function studio(palette: readonly (readonly [number, number])[] = Object.
         0.37 * lob(rx + 0.91, 0.066) +
         0.69 * lob(rx - 0.94, 0.062);
       let k = (j * side + i) * 4;
-      for (let [c, met] of palette) {
+      for (let [c, met] of Object.values(materials)) {
         let d = sky * (1 - met) + env * met;
         let hi =
           (0.065 + met * 0.77) * (vertical * 0.82 + shine) +
