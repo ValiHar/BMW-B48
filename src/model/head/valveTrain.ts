@@ -1,10 +1,11 @@
 import type { Group } from 'three';
-import type { Finish } from '../types.ts';
+import type { Finish, Point2 } from '../types.ts';
 import type { MeshId } from '../../catalog/index.ts';
 import type { HeadTools } from './index.ts';
 export function valveTrain({
   T,
   part,
+  unit,
   m,
   box,
   cyl,
@@ -16,6 +17,7 @@ export function valveTrain({
   tau,
   X,
   eccentric,
+  head,
   sides,
   webs,
   local,
@@ -78,12 +80,40 @@ export function valveTrain({
     for (const x of [-182, -91, 0, 91, 182]) {
       // Journal with a split aluminium bearing bridge and two fasteners.
       cyl(cams, m.light, x, 350, z, 12.2, 23, 'x', 32);
-      ring(bridges, m.brass, x, 350, z, 13.2, 12.1, 17.4, 'x', 32);
-      ring(bridges, m.al, x, 350, z, 17.6, 13.18, 15, 'x', 32);
+      // A split tunnel leaves a machined half-bearing on the casting when
+      // the caps and shafts are removed. Keep the two split planes aligned.
+      const arc = (r: number, half: number): Point2[] =>
+        Array.from({ length: 21 }, (_, i) => [
+          z + r * Math.cos((i * pi) / 20),
+          350 + half * r * Math.sin((i * pi) / 20),
+        ]);
+      for (const half of sides) {
+        const owner = half > 0 ? bridges : head;
+        const liner = poly([...arc(13.45, half), ...arc(12.37, half).reverse()]);
+        across(owner, m.iron, liner, x, 16);
+      }
+      const saddle = poly([[z - 16, 330], [z + 16, 330], [z + 17, 350], ...arc(13.45, -1), [z - 17, 350]]);
+      across(head, m.cast, saddle, x, 15);
+      const cap = poly([...arc(17.6, 1), ...arc(13.45, 1).reverse()]);
+      across(bridges, m.al, cap, x, 15);
       for (const d of [-1, 1]) {
-        box(bridges, m.al, x, 345, z + d * 18, 15, 12, 16, 1.8);
-        cyl(bridges, m.al, x, 337.8, z + d * 22, 6, 17, 'y', 14);
-        bolt(bridges, x, 354.6, z + d * 22, 'y', 4.35, 1);
+        const center = z + d * 22;
+        ring(head, m.cast, x, 340, center, 7.3, 3.95, 20, 'y', 20);
+        ring(bridges, m.milled, x, 351, center, 7, 3.35, 2, 'y', 20);
+        const arch = poly(
+          [
+            [0, 17.2],
+            [8, 16],
+            [15, 11],
+            [21, 4],
+            [22, 0],
+            [16, 0],
+            [11, 11],
+            [0, 15.5],
+          ].map(([u, v]) => [z + d * u, 350 + v]),
+          1,
+        );
+        across(bridges, m.cast, arch, x, 5);
       }
     }
     for (const x of [-1, 1]) {
@@ -188,7 +218,7 @@ export function valveTrain({
     for (const d of sides) {
       const u = x + d * 18;
       cyl(eccentric, m.steel, u, 371.8, 65, 8.5, 16, 'x', 20);
-      const intermediate = part('levers');
+      const intermediate = unit('levers');
       const lever = poly(
         [
           [50, 332],

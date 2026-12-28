@@ -1,28 +1,30 @@
-import type { Finish } from '../types.ts';
+import { turboControl } from './turboControl.ts';
+import { turboPlumbing } from './turboPlumbing.ts';
+import type { Finish, Point3 } from '../types.ts';
 import type { InductionTools } from './index.ts';
 import { portFlange, flangeStuds, outletX } from '../head/exhaustFlange.ts';
-export function turbo({
-  T,
-  poly,
-  hole,
-  part,
-  m,
-  box,
-  cyl,
-  ring,
-  pipe,
-  bolt,
-  extrude,
-  tau,
-  sin,
-  cos,
-  K,
-  sub,
-  shaft,
-  bead,
-  hex,
-  plug,
-}: InductionTools) {
+export function turbo(api: InductionTools) {
+  const {
+    T,
+    poly,
+    hole,
+    part,
+    m,
+    box,
+    cyl,
+    ring,
+    pipe,
+    bolt,
+    extrude,
+    tau,
+    sin,
+    cos,
+    K,
+    sub,
+    shaft,
+    bead,
+    screw,
+  } = api;
   const t = part('charger');
   // Single turbine fed by the two stacked passages of the integrated manifold.
   const flange = portFlange({ poly, hole });
@@ -33,10 +35,22 @@ export function turbo({
     const f = extrude(mat === m.chain ? part('turbineGasket') : t, mat, flange, d);
     f.position.set(outletX, 270, z);
   }
+  // One service stud and the companion threaded seat, two M7 flange
+  // nuts, two M7×30 screws, and the 4×16 locating pin (11_9091).
   for (const [u, v] of flangeStuds) {
-    cyl(t, m.steel, outletX + u, 270 + v, -101, 3.8, 27, 'z', 14);
-    bolt(t, outletX + u, 270 + v, -108, 'z', 6, -1);
+    const x = outletX + u,
+      y = 270 + v;
+    ring(t, m.iron, x, y, -109, 8.5, 3.9, 8, 'z', 22);
+    if (v < 0) screw(t, [x, y, -113], [0, 0, -1], 7, 30);
+    else {
+      const length = u < 0 ? 58 : 36;
+      cyl(t, m.steel, x, y, -123 + length / 2, 3.3, length, 'z', 14);
+      ring(t, m.steel, x, y, -114.3, 7.6, 3.5, 2.6, 'z', 20);
+      ring(t, m.light, x, y, -118.5, 6.8, 3.5, 6, 'z', 6);
+      for (let j = 0; j < 4; j++) ring(t, m.dark, x, y, -122.7 + j * 0.85, 3.55, 3, 0.32, 'z', 14);
+    }
   }
+  cyl(t, m.milled, outletX - 13, 242, -98, 2, 16, 'z', 16);
   for (let s of [-1, 1]) {
     let z = 270 + 14 * s;
     pipe(
@@ -53,6 +67,31 @@ export function turbo({
     ).scale.x = 1.96;
   }
   const H = 217;
+  // Raised parting line along the integral twin-entry neck.
+  pipe(
+    t,
+    m.iron,
+    [
+      [outletX, 270, -106],
+      [outletX, 270, -121],
+      [outletX / 2, 268, -148],
+      [0, 263, -179],
+      [0, 251, -204],
+    ],
+    22,
+  );
+  for (const s of [-1, 1])
+    pipe(
+      t,
+      m.iron,
+      [
+        [outletX + 24 * s, 270, -105],
+        [outletX + 24 * s, 270, -121],
+        [outletX / 2 + 24 * s, 268, -148],
+        [s * 22, 263, -179],
+      ],
+      2.6,
+    );
   // Scroll centres grow away from the shaft. Each starts under its outlet.
   function scroll(x: number, mat: Finish, start: number, R: number, width: number) {
     const v = [],
@@ -107,139 +146,62 @@ export function turbo({
     [-52, 38, m.light],
   ] as const)
     shaft(t, mat, x, H, K, 5, r);
-  scroll(-73, m.al, Math.PI, 38, 19);
+  // Centre housing V-band and bolted compressor backplate.
+  ring(t, m.steel, -24, H, K, 38, 34, 8, 'x', 44);
+  for (const x of [-28, -20]) bead(t, m.milled, x, H, K, 37, 0.9);
+  for (const y of [H - 7, H + 7]) box(t, m.steel, -24, y, K - 39, 10, 5, 11, 1);
+  screw(t, [-24, H + 10, K - 41], [0, 1, 0], 5, 25);
+  scroll(-73, m.cast, Math.PI, 38, 19);
+  ring(t, m.cast, -55, H, K, 46, 38, 7, 'x', 48);
+  for (let i = 0; i < 7; i++) {
+    const a = (tau * (i + 0.33)) / 7;
+    const pad = sub(t, -55, H + 45 * cos(a), K + 45 * sin(a), a);
+    box(pad, m.cast, -7, 0, 0, 23, 11, 12, 2);
+    bolt(pad, 5, 0, 0, 'x', 4.5);
+  }
   shaft(t, m.al, -66, H, K, 26, 38, 43);
   shaft(t, m.al, -88, H, K, 22, 30, 39);
   ring(t, m.al, -106, H, K, 30, 24, 16, 'x', 36);
   bead(t, m.steel, -111, H, K, 30);
   // Inlet elbow and the compressor outlet stub.
-  pipe(
-    t,
-    m.al,
-    [
-      [-113, H, K],
-      [-130, H, K],
-      [-151, 224, K],
-      [-160, 246, K],
-      [-160, 275, K],
-    ],
-    28,
-  );
+  const inlet: Point3[] = [
+    [-113, H, K],
+    [-130, H, K],
+    [-151, 224, K],
+    [-160, 246, K],
+    [-160, 275, K],
+  ];
+  pipe(t, m.cast, inlet, 28);
+  api.liner(t, m.dark, inlet, 24.8);
   ring(t, m.al, -160, 279, K, 31, 25, 11, 'y', 40);
   ring(t, m.light, -160, 286, K, 33, 25, 5, 'y', 40);
   ring(t, m.rubber, -160, 289, K, 29, 25, 2, 'y', 36);
+  const outlet: Point3[] = [
+    [-73, 181, -199],
+    [-80, 166, -193],
+    [-103, 157, K],
+    [-157, 157, K],
+  ];
+  pipe(t, m.cast, outlet, 19);
+  api.liner(t, m.dark, outlet, 16.9);
+  ring(t, m.light, -155, 157, K, 22, 17, 9, 'x', 32);
+  ring(t, m.milled, -143, 157, K, 20.5, 17, 14, 'x', 30);
+  bead(t, m.steel, -144, 157, K, 20.5);
+  // Raised casting seam along the bent inlet. Keep the top ring open.
   pipe(
     t,
-    m.al,
+    m.cast,
     [
-      [-73, 181, -199],
-      [-80, 166, -193],
-      [-103, 157, K],
-      [-157, 157, K],
+      [-113, H, K - 27],
+      [-130, H, K - 27],
+      [-151, 224, K - 27],
+      [-160, 246, K - 27],
+      [-160, 273, K - 27],
     ],
-    19,
+    2,
   );
-  ring(t, m.light, -155, 157, K, 22, 17, 9, 'x', 32);
-  // Compressor bypass valve, electric wastegate actuator, lever and rod.
-  const bypass = sub(part('recirculation'), -85, 209, -231);
-  bypass.rotation.y = Math.PI;
-  cyl(bypass, m.al, 0, 0, 0, 20, 15, 'z', 24);
-  cyl(bypass, m.black, 0, 0, 14, 16, 19, 'z', 24);
-  for (let i = 0; i < 3; i++) bolt(bypass, 18 * cos((i * tau) / 3), 18 * sin((i * tau) / 3), 10, 'z', 3.3);
-  plug('bypass', bypass, 0, 0, 28);
-  const actuator = part('wastegate');
-  const control = sub(actuator, -80, 278, -251);
-  control.rotation.y = Math.PI;
-  plug('wastegate', control, 0, 0, 0, 16);
-  box(actuator, m.steel, -56, 262, -226, 75, 7, 32, 3);
-  box(actuator, m.black, -59, 278, -232, 60, 28, 32, 7);
-  shaft(actuator, m.dark, -61, 277, -244, 51, 13);
-  shaft(actuator, m.steel, -30, 277, -244, 10, 9);
-  for (let i = 0; i < 4; i++) box(actuator, m.black, -79 + 11 * i, 277, -247, 2, 23, 16, 1);
-  shaft(actuator, m.chrome, 1, 277, -244, 54, 3);
-  hex(actuator, 9, 277, -244, 'x', 5);
-  box(actuator, m.steel, 27, 263, -244, 10, 38, 5, 2).rotation.z = -0.16;
-  cyl(actuator, m.dark, 24, 248, -234, 5, 25, 'z', 16);
-  bolt(actuator, 24, 248, -249, 'z', 4, -1);
-  bolt(actuator, 29, 277, -249, 'z', 4, -1);
-  // Oil supply, return and water hoses.
-  const oil = part('turboOil'),
-    water = part('turboWater');
-  pipe(
-    oil,
-    m.steel,
-    [
-      [-36, 238, K],
-      [-36, 258, K],
-      [-46, 275, -158],
-      [-60, 279, -130],
-      [-60, 300, -77],
-    ],
-    3.8,
-  );
-  hex(oil, -36, 246, K, 'y');
-  pipe(
-    oil,
-    m.dark,
-    [
-      [-36, 193, K],
-      [-36, 165, K],
-      [-27, 141, -164],
-      [-24, 125, -105],
-      [-24, 125, -76],
-    ],
-    8,
-  );
-  for (let j = 0; j < 5; j++) cyl(oil, m.steel, -36, 187 - j * 4, K, 9.5, 2, 'y', 16);
-  for (let j = 0; j < 5; j++) ring(oil, m.light, -36, 182 - j * 3, K, 10, 8, 1.2, 'y', 18);
-  ring(oil, m.dark, -24, 125, -79, 11, 8, 4, 'z', 18);
-  pipe(
-    water,
-    m.steel,
-    [
-      [-38, 217, -162],
-      [-42, 217, -131],
-      [-74, 213, -119],
-      [-93, 177, -103],
-      [-93, 177, -75],
-    ],
-    5,
-  );
-  pipe(
-    water,
-    m.steel,
-    [
-      [-38, 217, -207],
-      [-38, 187, -219],
-      [-21, 158, -208],
-      [2, 151, -161],
-      [15, 164, -109],
-      [48, 171, -79],
-    ],
-    5,
-  );
-  for (let z of [-158, -211]) hex(water, -38, 217, z, 'z');
-  pipe(
-    water,
-    m.rubber,
-    [
-      [-21, 158, -208],
-      [2, 151, -161],
-      [15, 164, -109],
-    ],
-    7,
-  );
-  pipe(
-    water,
-    m.rubber,
-    [
-      [-74, 213, -119],
-      [-93, 177, -103],
-      [-93, 177, -81],
-    ],
-    7,
-  );
-  ring(water, m.steel, -93, 177, -81, 8, 4, 8, 'z', 16);
-  ring(water, m.steel, 48, 171, -79, 7, 4, 9, 'z', 16);
-  ring(water, m.steel, -38, 217, -162, 7, 3, 8, 'z', 16);
+  ring(t, m.milled, -160, 276, K, 32, 26, 2.5, 'y', 36);
+  ring(t, m.dark, -160, 282, K, 31.8, 25.5, 2, 'y', 36);
+  turboControl(api);
+  turboPlumbing(api);
 }

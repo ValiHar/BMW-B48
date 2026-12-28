@@ -1,4 +1,11 @@
 const drawings = {
+  '17_1822': 'chlodnica/obieg-plynu-chlodzacego-ukladu-wys-nap-17_1822',
+  '17_1818': 'chlodnica/zbiornik-wyrownawczy-17_1818',
+  '17_1817': 'chlodnica/korpus-wentylatora-elementy-dod-17_1817',
+  '17_1944': 'chlodnica/wysunieta-chl-plynu-chlodz-17_1944',
+  '11_7898': 'silnik/plyn-chlodzacy-11_7898',
+  '12_3513': 'silnik-elektryka/sterownik-dme-12_3513',
+  '12_3493': 'silnik-elektryka/zintegrowany-modul-zasilania-z67-12_3493',
   '12_2902': 'silnik-elektryka/skrzynka-sterownikow-12_2902',
   '13_2527': 'mieszanka-paliwowa/zawor-odpow-zbiornika-paliwa-13_2527',
   '17_1821': 'chlodnica/weze-plynu-chlodzacego-ukladu-chlodzenia-17_1821',

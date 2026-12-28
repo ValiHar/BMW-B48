@@ -1,6 +1,7 @@
 import type { Group } from 'three';
-import type { Finish, Point2 } from '../types.ts';
+import type { Point2 } from '../types.ts';
 import type { ModelTools } from '../model.ts';
+import { accessBore, extraSeats, sumpHardware } from './sumpHardware.ts';
 // 11135A6F189. Asymmetric sealing rail, shallow sensor shelf and a deep
 // pickup well. The same coordinates drive both flanges and the screws.
 export const panSeats: Point2[] = [
@@ -76,8 +77,9 @@ const wall: Point2[] = [
   [220, -82],
   [199, -99],
   [183, -86],
-  [164, -106],
-  [116, -105],
+  [164, -104],
+  [146, -97],
+  [116, -96],
   [99, -84],
   [74, -104],
   [37, -96],
@@ -139,20 +141,22 @@ export function sump(api: ModelTools) {
   const { m, part, poly, hole, ring, shelf, screw, box, cyl } = api;
   const p = part('sump');
   const cavity = inset(wall, 0.963, 0.919);
-  function flange(group: Group, mat: Finish, y: number, thickness: number) {
-    const q = poly(rim, 7);
-    q.holes.push(poly(cavity, 12, true));
-    for (const [x, z] of panSeats) hole(q, x, z, 4.35, 4.35, 18);
+  const seats = [...panSeats, ...extraSeats];
+  const flange = poly(rim, 7);
+  flange.holes.push(poly(cavity, 12, true));
+  for (const [x, z] of seats) hole(flange, x, z, 4.35, 4.35, 18);
+  shelf(p, m.milled, flange, -75, 7.65);
 
-    shelf(group, mat, q, y, thickness);
-  }
+  // The liquid sealant follows the inside of the machined land.
+  const bead = poly(inset(cavity, 1.015, 1.022), 12);
+  bead.holes.push(poly(cavity, 12, true));
+  shelf(p, m.dark, bead, -67.35, 0.35);
+
   for (const gearboxSide of [false, true]) {
     const rail = poly([...railSection(rim, gearboxSide), ...railSection(cavity, gearboxSide).reverse()], 4);
-    for (const [x, z] of panSeats) if (x > 196 === gearboxSide) hole(rail, x, z, 4.35);
+    for (const [x, z] of seats) if (x > 196 === gearboxSide) hole(rail, x, z, 4.35);
     shelf(part(gearboxSide ? 'caseBase' : 'crankcase'), m.cast, rail, -67, 5);
   }
-  flange(p, m.dark, -68, 0.9);
-  flange(p, m.milled, -75, 7);
   const sides = poly(wall, 13);
   sides.holes.push(poly(cavity, 12, true));
   shelf(p, m.cast, sides, -133, 58, 0.65);
@@ -160,7 +164,8 @@ export function sump(api: ModelTools) {
   floor.holes.push(poly(well, 14, true));
   hole(floor, ...levelSeat, 18, 18, 44);
   for (const [u, v] of senderMounts) hole(floor, levelSeat[0] + u, levelSeat[1] + v, 4.4);
-  shelf(p, m.cast, floor, -140, 7, 1.1);
+  hole(floor, -106, 3, 4.3);
+  shelf(p, m.cast, floor, -140, 7, 0.85);
 
   const bowl = poly(
     well.map(([x, z]) => [1.055 * (x - 100) + 100, z * 1.085]),
@@ -184,7 +189,6 @@ export function sump(api: ModelTools) {
   for (const [x, z, radius] of [
     [-150, -61, 16],
     [-121, 51, 9],
-    [-106, 3, 7],
     [-41, -28, 6],
     [1, 73, 9],
   ]) {
@@ -192,6 +196,10 @@ export function sump(api: ModelTools) {
     ring(p, m.milled, x, -140, z, radius, 3, 4, 'y', 22);
     cyl(p, m.iron, x, -140, z, 3, 1, 'y', 18);
   }
+  // Blind M6 mounting tower for the double clip.
+  ring(p, m.cast, -106, -134, 3, 8.5, 3.3, 14, 'y', 24);
+  ring(p, m.milled, -106, -141, 3, 7, 3.3, 2, 'y', 24);
+  cyl(p, m.cast, -106, -126, 3, 8.5, 2, 'y', 24);
   for (const [x, z] of [
     [112, 67],
     [162, 61],
@@ -202,7 +210,7 @@ export function sump(api: ModelTools) {
   }
   for (const [x, z, u, v, height] of [
     [-178, -48, -80, -29, 33],
-    [-180, 26, -100, 4, 36],
+    [-180, 26, -98, 14, 36],
     [-143, 71, -102, 31, 31],
     [-3, 18, 24, 94, 53],
     [97, -74, 109, -41, 33],
@@ -231,15 +239,16 @@ export function sump(api: ModelTools) {
   // Drain and copper washer share a drilled seat at the lowest point.
   ring(p, m.milled, 181, -177, 54, 15, 6.1, 5, 'y', 32);
   ring(part('drainSeal'), m.copper, 181, -180.5, 54, 8.5, 6, 2, 'y', 32);
-  screw(part('drain'), [181, -181.5, 54], [0, -1, 0], 12, 16);
+  screw(part('drain'), [181, -181.5, 54], [0, -1, 0], 12, 16, 1.5);
   floorDetails(api, p);
   gearboxFlange(api, p);
   sender(api, p);
+  sumpHardware(api, p);
 }
 
 // Formed pockets around the belt end of the pan, a longitudinal rib
 // below the pickup and a threaded boss on the step between the two levels.
-function floorDetails({ m, poly, shelf, across, box, ring, cyl }: ModelTools, p: Group) {
+function floorDetails({ m, poly, shelf, across, box, ring, cyl, face }: ModelTools, p: Group) {
   const pocket = poly(
     [
       [-184, -76],
@@ -286,11 +295,56 @@ function floorDetails({ m, poly, shelf, across, box, ring, cyl }: ModelTools, p:
   across(p, m.cast, roll, 95, 146, 3.8);
   for (const z of [-52, 39]) box(p, m.cast, 205, -157, z, 17, 26, 30, 7);
   for (const z of [-9, 9]) box(p, m.cast, 194, -158, z, 41, 20, 5, 2);
-  for (const x of [20, 85, 154]) box(p, m.cast, x, -112, -95, 6, 74, 15, 3);
-  ring(p, m.cast, -10, -157, -43, 12, 4.2, 25, 'x', 22);
-  ring(p, m.milled, -23, -157, -43, 10, 4.2, 1.3, 'x', 22);
-  cyl(p, m.iron, -14, -157, -43, 4, 1, 'x', 18);
-  box(p, m.cast, -12, -145, -43, 17, 22, 18, 4);
+  // The deep half has two thin triangular ribs above the sealing rail and
+  // a shallow rectangular foundry pad beside the lengthwise bead.
+  for (const [x, w, h] of [
+    [-110, 4, 50],
+    [21, 8, 88],
+    [82, 3, 68],
+  ]) {
+    const gusset = poly(
+      [
+        [-113, -75],
+        [-109, -87],
+        [-87, -75 - h],
+        [-75, -75 - h],
+        [-83, -75],
+      ],
+      3,
+    );
+    across(p, m.cast, gusset, x, w, 0.7);
+  }
+  const ramp = poly(
+    [
+      [-104, -140],
+      [-72, -140],
+      [-24, -146],
+      [-1, -159],
+      [-4, -139],
+      [-78, -132],
+    ],
+    4,
+  );
+  face(p, m.cast, ramp, -54, 5, 0.9);
+  const step = poly(
+    [
+      [-15, -139],
+      [25, -139],
+      [28, -174],
+      [18, -174],
+      [-13, -144],
+    ],
+    2,
+  );
+  face(p, m.cast, step, 60, 3, 0.65);
+  box(p, m.cast, 70, -176.5, 41, 52, 2.7, 26, 1);
+  box(p, m.iron, 70, -178, 41, 44, 0.5, 20, 0.2);
+  for (const x of [44, 51, 129]) ring(p, m.cast, x, -177, 59, 5.5, 4.7, 2.8, 'y', 18);
+  // Threaded side boss on the step behind the oil level probe.
+  ring(p, m.cast, -11, -157, -43, 12, 4.2, 24, 'x', 24);
+  ring(p, m.milled, -23, -157, -43, 10, 4.2, 1.3, 'x', 24);
+  cyl(p, m.iron, 1.5, -157, -43, 4.2, 1, 'x', 18);
+  box(p, m.cast, -12, -144, -43, 17, 15, 18, 4);
 }
 
 function gearboxFlange({ m, poly, hole, across, box, ring }: ModelTools, p: Group) {
@@ -315,25 +369,80 @@ function gearboxFlange({ m, poly, hole, across, box, ring }: ModelTools, p: Grou
   );
   for (const [z, y] of [
     [-122, -83],
-    [113, -82],
+    [120, -82],
     [-60, -161],
     [44, -153],
   ])
     hole(flange, z, y, 5.25);
+  hole(flange, ...accessBore, 7.7);
+  // The gearbox side is a recessed die-casting. A narrow, curved machined
+  // perimeter surrounds the ribs, with open windows either side.
+  flange.holes.push(
+    poly(
+      [
+        [-78, -79],
+        [68, -79],
+        [71, -116],
+        [57, -130],
+        [31, -134],
+        [-36, -134],
+        [-64, -127],
+        [-77, -117],
+      ],
+      5,
+      true,
+    ),
+  );
   across(p, m.milled, flange, 230, 8, 0.7);
+  across(
+    p,
+    m.cast,
+    poly(
+      [
+        [-84, -94],
+        [74, -94],
+        [72, -119],
+        [58, -132],
+        [36, -137],
+        [-36, -137],
+        [-67, -131],
+        [-82, -117],
+      ],
+      6,
+    ),
+    225,
+    4,
+    0.65,
+  );
   for (const [z, y] of [
     [-122, -83],
-    [113, -82],
+    [120, -82],
     [-60, -161],
     [44, -153],
   ])
     ring(p, m.cast, 222, y, z, 10, 5.25, 24, 'x', 22);
-  for (const z of [-74, -58, 54, 73]) box(p, m.cast, 236, -109, z, 6, 64, 3, 1);
-  for (const y of [-85, -119]) box(p, m.cast, 236, y, 0, 6, 4, 155, 1);
+  for (const z of [-74, -63, 64, 70]) box(p, m.cast, 230, -107, z, 11, 57, 3, 0.7);
+  for (const y of [-97, -113]) box(p, m.cast, 230, y, 0, 10, 3, 153, 0.7);
   for (const sign of [-1, 1]) {
-    box(p, m.cast, 236, -104, sign * 38, 6, 79, 3, 1).rotation.x = 0.34 * sign;
-    box(p, m.cast, 217, -106, sign * 85, 30, 7, 40, 1.3).rotation.x = 0.9 * sign;
+    box(p, m.cast, 230, -106, sign * 28, 12, 59, 3, 0.8).rotation.x = -0.34 * sign;
+    box(p, m.cast, 217, -118, sign * 80, 18, 5, 32, 1.3).rotation.x = -0.9 * sign;
+    box(p, m.cast, 173, -80, sign * 111, 99, 8, 3, 1).rotation.y = -0.32 * sign;
+    for (const y of [-84, -103, -123]) ring(p, m.iron, 230, y, sign * 64, 5.8, 4.5, 6, 'x', 18);
   }
+  const lip = poly(
+    [
+      [-60, -129],
+      [-38, -132],
+      [0, -133],
+      [34, -131],
+      [58, -126],
+      [56, -137],
+      [0, -144],
+      [-50, -141],
+    ],
+    4,
+  );
+  across(p, m.cast, lip, 231, 6, 0.5);
 }
 
 function sender({ m, part, ring, poly, hole, shelf, cyl, bolt, box, socket }: ModelTools, p: Group) {
@@ -363,22 +472,26 @@ function sender({ m, part, ring, poly, hole, shelf, cyl, bolt, box, socket }: Mo
   for (const [u, v] of senderMounts) {
     hole(flange, x + u, z + v, 3.3, 3.3, 16);
     cyl(part('senderStuds'), m.steel, x + u, -139, z + v, 3, 30, 'y', 16);
-    bolt(part('senderStuds'), x + u, -152, z + v, 'y', 5.3, -1);
+    bolt(part('senderStuds'), x + u, -153, z + v, 'y', 5.3, -1);
     ring(p, m.cast, x + u, -131, z + v, 7, 3.25, 13, 'y', 20);
+    ring(level, m.steel, x + u, -147, z + v, 5.9, 3.2, 7, 'y', 20);
   }
-  shelf(level, m.black, flange, -150, 6);
-  cyl(level, m.dark, x, -139, z, 16.9, 11);
-  cyl(level, m.black, x, -125, z, 9, 20, 'y', 20, 13);
-  cyl(level, m.dark, x, -99, z, 6, 32, 'y', 16, 9);
-  for (let i = 0; i < 8; i++) {
-    const angle = (Math.PI * i) / 4;
-    const fin = box(level, m.black, x + 9 * Math.sin(angle), -103, z + 9 * Math.cos(angle), 2, 42, 5, 0.65);
-    fin.rotation.y = angle;
-    fin.rotateX(-0.105);
-  }
-  cyl(level, m.black, x, -84, z, 8, 9, 'y', 14);
-  ring(level, m.dark, x, -149, z, 23, 20, 4);
-  box(level, m.black, x - 21, -152, z, 48, 13, 22, 3);
+  // 12 61 5 A74 0A2. Stepped probe with a narrow cap and a single axial
+  // index rib, mounted on a three-bush flange with a recessed cable socket.
+  shelf(level, m.black, flange, -150, 6, 0.4);
+  cyl(level, m.dark, x, -138, z, 16.9, 13);
+  ring(level, m.trimEdge, x, -132, z, 17.4, 15.2, 2);
+  cyl(level, m.black, x, -124, z, 12, 16, 'y', 30, 15);
+  ring(level, m.dark, x, -116, z, 12.4, 8.5, 2);
+  cyl(level, m.black, x, -99, z, 7.6, 33, 'y', 28, 8.5);
+  box(level, m.trimEdge, x + 7.5, -100, z, 2.2, 30, 3, 0.6);
+  cyl(level, m.dark, x, -84, z, 9, 8, 'y', 28, 9.5);
+  ring(level, m.trimEdge, x, -79.8, z, 8.3, 6.7, 1);
+  ring(level, m.void, x, -104, z + 7.9, 2, 1.3, 0.8, 'z', 14);
+  box(level, m.dark, x, -152, z, 34, 7, 30, 3);
+  box(level, m.black, x, -155, z, 31, 5, 27, 2);
+  box(level, m.black, x - 29, -152, z, 32, 13, 17, 2);
+  box(level, m.trimEdge, x - 35, -158, z, 12, 2, 9, 0.6);
   box(level, m.void, x - 45, -152, z, 1.5, 9, 17, 1);
   socket('level', level, x - 45, -152, z, 0, -Math.PI / 2);
   for (const dz of [-5, 0, 5]) box(level, m.brass, x - 45, -152, z + dz, 3, 2, 1.6);

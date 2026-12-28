@@ -1,3 +1,6 @@
+import { lowTemp } from './accessories/lowTemp.ts';
+import { reservoir } from './accessories/reservoir.ts';
+import { radiator } from './accessories/radiator.ts';
 import * as T from 'three';
 import { primitives } from './primitives.ts';
 import { fasteners } from './fasteners.ts';
@@ -17,6 +20,7 @@ export type BaseTools = ReturnType<typeof primitives> & {
   T: typeof T;
   m: Palette;
   part: (id: MeshId) => T.Group;
+  unit: (id: MeshId) => T.Group;
 };
 export type ModelTools = BaseTools &
   ReturnType<typeof fasteners> &
@@ -40,13 +44,22 @@ export function build() {
     if (!groups[id]) throw new Error('Unknown component: ' + id);
     return groups[id];
   };
-  const base: BaseTools = { T, part, m, ...primitives(m) };
+  // Keep the solids of each repeated component together for quantity tests.
+  const unit = (id: MeshId) => {
+    const instance = new T.Group();
+    part(id).add(instance);
+    return instance;
+  };
+  const base: BaseTools = { T, part, unit, m, ...primitives(m) };
   const api: ModelTools = { ...base, ...fasteners(base), ...profiles(base), ...createConnectors(base) };
   buildHead(api);
   castings(api);
   buildCrankDrive(api);
   buildAccessories(api);
   buildInduction(api);
+  radiator(api);
+  reservoir(api);
+  lowTemp(api);
   electrics(api);
   return groups;
 }

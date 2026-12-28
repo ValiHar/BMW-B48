@@ -1,4 +1,12 @@
-import { catalog, hasBreakdown, isAssemblyId, isPartId, meshIds, parentOf } from '../catalog/index.ts';
+import {
+  families,
+  catalog,
+  hasBreakdown,
+  isAssemblyId,
+  isPartId,
+  meshIds,
+  parentOf,
+} from '../catalog/index.ts';
 import { casingView } from './casings.ts';
 import { makeView } from './renderer.ts';
 import { labels, labelControls, hint } from './labels.ts';
@@ -20,6 +28,7 @@ import {
   title,
   tab,
   parseRoute,
+  linkedPart,
   fragment,
   familyNames,
   type Panel,
@@ -485,7 +494,12 @@ async function begin() {
           route.kind !== 'assembly' &&
           route.kind !== 'kurbeltrieb' &&
           nav.groups.all.some((mesh) => parentOf[mesh] === id);
-        if (!shown || alone) navigate(overview, { keepSearch: true });
+        if (!shown || alone) {
+          const target: Route = families.Fahrzeugkühlung.some((root) => root === id)
+            ? { kind: 'group', name: 'Fahrzeugkühlung' }
+            : overview;
+          navigate(target, { keepSearch: true });
+        }
       }
       detail(id);
     }
@@ -575,7 +589,12 @@ async function begin() {
     else return;
     e.preventDefault();
   });
-  const openFragment = () => navigate(parseRoute(location.hash), { external: true });
+  const openFragment = () => {
+    navigate(parseRoute(location.hash), { external: true });
+    const part = linkedPart(location.hash);
+    if (part) detail(part);
+    else if (location.hash === '#teil-engine') about();
+  };
   window.addEventListener('hashchange', openFragment);
   openFragment();
   const resize = new ResizeObserver(() => schedule());

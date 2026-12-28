@@ -27,7 +27,7 @@ export const assemblies = {
       'Die Zylinderkopfhaube schließt den Ventiltrieb nach oben ab. Die Öffnungen nehmen die Zündspulen auf. Öleinfüllstutzen und Entlüftung sitzen an der Haube.',
     fact: 'Mit Dichtung und Öleinfülldeckel',
     plates: ['11_9080', '11_9049'],
-    callout: '01, 02, 04, 05, 13, 17, 18',
+    callout: '01, 02, 04, 05, 09, 13, 17, 18, 22',
   },
   valvetronic: {
     title: 'Valvetronic',
@@ -80,7 +80,7 @@ export const assemblies = {
     description:
       'Sechs farblich unterschiedene Stränge führen zu Sensoren, Zündung, Valvetronic, Einspritzung und Getriebe. Die Farben folgen der Zeichnung. Leitungswege und Stecker sind rekonstruiert.',
     fact: '6 Kabelstränge · Kabelkanal · DME · Plus und Masse',
-    plates: ['12_2916', '12_2915', '12_2902'],
+    plates: ['12_2916', '12_2915', '12_2902', '12_3493', '12_3513', '12_2912', '12_2900'],
     callout: '01–09',
   },
   starter: {
@@ -189,7 +189,7 @@ export const assemblies = {
       'Zwei gegenläufige Wellen mindern freie Massenkräfte zweiter Ordnung. Sie laufen mit doppelter Kurbelwellendrehzahl. Die Zahnprofile sind schematisch.',
     fact: 'Zwei Wellen mit Zahnradantrieb',
     plates: ['11_9084'],
-    callout: '01–04',
+    callout: '01–06',
   },
   flywheel: {
     title: 'Zweimassenschwungrad',
@@ -207,7 +207,7 @@ export const assemblies = {
       'Die Kette verbindet Kurbelwelle und Nockenwellenversteller. Gleitschienen führen die Kette. Der Spanner drückt die Spannschiene gegen das Leertrum.',
     fact: 'Kette, Schienen und Spanner',
     plates: ['11_9063'],
-    callout: '01–04, 10',
+    callout: '01–04, 10–13',
   },
   vanos: {
     title: 'Doppel-VANOS',
@@ -261,7 +261,7 @@ export const assemblies = {
       'Der motornahe Partikelfilter sitzt hinter der Turbine. Zwei Lambdasonden und ein Differenzdrucksensor mit zwei Druckleitungen überwachen die Abgase und den Filter.',
     fact: 'Ottopartikelfilter · 2 Lambdasonden · Druckmessung',
     plates: ['18_1953', '18_1484', '18_1952', '11_9090'],
-    callout: '01–04, 11–13',
+    callout: '01–13',
   },
   intercooler: {
     title: 'Ladeluftkühler',
@@ -306,7 +306,7 @@ export const assemblies = {
       'Die Wanne sammelt das zurücklaufende Öl. Der Sensor sitzt im flacheren Abschnitt, der Saugkorb der Pumpe in der tiefen Mulde.',
     fact: 'Ölvorrat und Füllstandsmessung',
     plates: ['11_9079', '12_2894'],
-    callout: '01–07, 10',
+    callout: '01–07, 09–16',
   },
   oilpump: {
     title: 'Ölpumpe',
@@ -315,7 +315,7 @@ export const assemblies = {
       'Eine eigene Kette treibt die Ölpumpe an. Sie saugt Öl aus der Wanne an und fördert es in den Schmierkreislauf.',
     fact: 'Mit Antrieb und Ansaugung',
     plates: ['11_9064'],
-    callout: '01, 02, 04',
+    callout: '01–06',
   },
   filter: {
     title: 'Ölfiltergehäuse',
@@ -371,6 +371,42 @@ export const assemblies = {
     plates: ['64_2805'],
     callout: '01, 02',
   },
+  radiator: {
+    title: 'Kühlmodul und Lüfter',
+    target: [-545, 398, 200],
+    description:
+      'Die Lüfterzarge sitzt auf der Motorseite des Kühlers. Luftführungen, Schaumdichtungen und elastische Lager sind getrennt anwählbar. Der Ladeluftkühler gehört zur Ansaugluft.',
+    fact: 'Kühlmittelkühler · Lüfter mit Zarge',
+    plates: ['17_1816', '17_1817'],
+    callout: '01, 03, 05–08, 10–14',
+  },
+  reservoir: {
+    title: 'Behälter und Zusatzkühler',
+    target: [545, 398, -100],
+    description:
+      'Zwei Ausgleichsbehälter, seitliche Wärmetauscher und eine weitere elektrische Pumpe ergänzen das Kühlmodul. Höhen und Leitungswege sind schematisch.',
+    fact: 'Zwei Deckel · zwei Zusatzkühler',
+    plates: ['17_1944', '17_1818', '17_1823', '17_1821'],
+    callout: '01–09',
+  },
+  lowTemp: {
+    title: 'Niedertemperaturkreis',
+    target: [-545, -426, 500],
+    description:
+      'Der separate Kühler sitzt im Luftstrom vor dem Hauptkühler. Die Schläuche zu Getriebe, Pumpe und Stirnwand sind verkürzt.',
+    fact: 'Kühler · Steinschlagschutz · Anschlüsse',
+    plates: ['17_1822'],
+    callout: '01–16',
+  },
+  batteryLines: {
+    title: 'Batteriekühlung',
+    target: [545, -426, 0],
+    description:
+      'Die Leitungen führen durch eine Tülle zu Batterie und Gleichspannungswandler. Das Modell zeigt die gekürzten Leitungen mit ihren Haltern. Die elektrischen Geräte selbst liegen außerhalb des Modells.',
+    fact: 'Vor- und Rücklauf · Leitungsbefestigung',
+    plates: ['17_1822'],
+    callout: '17–30',
+  },
 } satisfies Record<string, AssemblyDefinition>;
 
 export type AssemblyId = keyof typeof assemblies;
@@ -402,6 +438,7 @@ export const families = {
     'high',
     'low',
   ],
+  Fahrzeugkühlung: ['radiator', 'reservoir', 'lowTemp', 'batteryLines'],
   Schmierung: ['pan', 'oilpump', 'filter', 'cartridge'],
   'Nebenaggregate und Kühlung': ['belt', 'water', 'thermostat', 'ac'],
 } satisfies Record<string, AssemblyId[]>;

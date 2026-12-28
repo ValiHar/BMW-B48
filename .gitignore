@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 .cache/
+# Keep local source workbooks and annotated copies private.
+/docs/*.xlsx

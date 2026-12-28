@@ -12,14 +12,14 @@ export const timing = {
     guide: piece(
       'Führungsschiene',
       '11_9063',
-      '02, 12, 13',
+      '02',
       [100, 0, -94],
       'Die feste Schiene hat einen Durchbruch und ein versteiftes Stegprofil.',
     ),
     shoe: piece(
       'Spannschiene',
       '11_9063',
-      '03, 12',
+      '03',
       [-83, 0, 88],
       'Die gebogene Schiene leitet die Kraft des Spanners auf die Kette.',
     ),
@@ -33,9 +33,30 @@ export const timing = {
     plunger: piece(
       'Kettenspanner',
       '11_9063',
-      '10, 11',
+      '10',
       [-115, 52, 170],
       'Druckstück, Hülse und Sechskant bilden den seitlichen Spanner.',
+    ),
+    railPins: placed(
+      'Lagerzapfen am Block',
+      '11_9063',
+      '12',
+      [415, 125, 0],
+      'Zwei Zapfen lagern die unteren Enden der Führungs- und Spannschiene.',
+    ),
+    railHeadPin: placed(
+      'Lagerzapfen am Kopf',
+      '11_9063',
+      '13',
+      [413, 301, 0],
+      'Dieser längere Zapfen sitzt oben an der festen Führung.',
+    ),
+    tensionSeal: placed(
+      'Dichthülse',
+      '11_9063',
+      '11',
+      [-195, 310, 0],
+      'Die Hülse umschließt den Kolben des Kettenspanners.',
     ),
   },
   vanos: {

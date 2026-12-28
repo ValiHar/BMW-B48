@@ -28,7 +28,21 @@ const otherDrawings: Partial<Record<MeshId, [Plate, string]>> = {
   vanosSeals: ['11_9080', '07'],
   vanosBolts: ['11_9080', '08'],
   portAdapter: ['13_2533', '06'],
-  probeClip: ['11_9080', '15, 16'],
+  probeClip: ['11_9080', '15, 16, 20'],
+  dme: ['12_3513', '01'],
+  frontSeal: ['11_9078', '14'],
+  caseVertical: ['11_9079', '08'],
+  fuelPump: ['11_9080', '03'],
+  fuelFeed: ['11_9080', '21'],
+  servo: ['11_9081', '07–09'],
+  fuelPumpTappet: ['11_9081', '20'],
+  ballStuds: ['11_9089', '05'],
+  throttleSeal: ['13_2526', '05'],
+  sumpBracket: ['12_2912', '05'],
+  sumpClipBolt: ['12_2912', '06'],
+  heatHose: ['17_1821', '10'],
+  waterPipe: ['17_1821', '11–14'],
+  shutoff: ['17_1823', '07'],
 };
 export type SearchId = PartId | 'engine';
 export const searchable: Record<SearchId, CatalogReference> = {
@@ -37,6 +51,7 @@ export const searchable: Record<SearchId, CatalogReference> = {
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 function rowsFor(plate: Plate, callout: string) {
+  if (callout === '–') return [{ plate, position: callout, ...drawings[plate][callout] }];
   return callout.split(', ').flatMap((range) => {
     const [first, last = first] = range.split('–').map(Number);
     return Array.from({ length: last - first + 1 }, (_, i) => {
@@ -47,6 +62,29 @@ function rowsFor(plate: Plate, callout: string) {
     });
   });
 }
+// Related hardware and service supplies are also searchable. Each retains
+// its own drawing quantity, even when supplied with a larger assembly.
+function companion(plate: Plate, number: string, title: string, quantity = 1, position = '–') {
+  return { plate, position, title, quantity, variants: [{ number }] };
+}
+function sealant(plate: Plate, position: string) {
+  return companion(plate, '83190404517', 'Dichtmittel Loctite 5970 · 50 ml', 1, position);
+}
+export const consumables = new Set(['83190404517', '83192210339', '83195B305D6']);
+const related: Partial<Record<MeshId, ReturnType<typeof companion>[]>> = {
+  fuelPumpTappet: [companion('11_9077', '11328629250', 'Rollenstößel')],
+  headPins: [companion('11_9077', '07119942082', 'Zylinderstift · 4 × 16 mm')],
+  caseBase: [sealant('11_9047', '11')],
+  sump: [sealant('11_9079', '17')],
+  crankcase: [sealant('11_9500', '03')],
+  caseDowels: [companion('11_9500', '11112245180', 'Passhülse · 14,5 mm', 2)],
+  frontSeal: [companion('11_9500', '11118664905', 'Wellendichtring · 55 × 68 × 8 mm')],
+  headCasting: [companion('11_9081', '83192210339', 'Schraubensicherung mittelfest · 10 ml', 4)],
+  charger: [companion('11_9091', '83195B305D6', 'Turboladeradditiv · 17 ml')],
+  sensors1: [companion('12_2894', '12527507258', 'Dreipoliges Buchsengehäuse')],
+  servoLead: [companion('12_2916', '07129904319', 'Sechskantmutter M5')],
+  injectionLead: [companion('12_2916', '07129907489', 'Schraube 6 × 20')],
+};
 export function partRows(id: SearchId) {
   if (hasBreakdown(id)) return [];
   const { plates, callout } = searchable[id];
@@ -54,6 +92,7 @@ export function partRows(id: SearchId) {
   if (id === 'engine') return rows;
   if (exhaustPositions[id]) rows.push(...rowsFor('11_9087', exhaustPositions[id]));
   if (otherDrawings[id]) rows.push(...rowsFor(...otherDrawings[id]));
+  rows.push(...(related[id] ?? []));
   return rows;
 }
 

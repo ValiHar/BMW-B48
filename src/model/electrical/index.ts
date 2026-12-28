@@ -1,6 +1,7 @@
 import type { Group } from 'three';
 import type { Finish, Point3 } from '../types.ts';
 import type { ModelTools } from '../model.ts';
+import { supply } from './supply.ts';
 import { controller } from './controller.ts';
 import { blockSensors } from './sensors.ts';
 import { sensorCables, injectionCables, gearboxCable, powerCables } from './routes.ts';
@@ -34,6 +35,7 @@ function prepareWiring(api: ModelTools) {
         band.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis);
       }
     }
+    return curve;
   }
   return { ...api, outlets, run };
 }
@@ -42,6 +44,7 @@ export type WiringTools = ReturnType<typeof prepareWiring>;
 
 export function electrics(api: ModelTools) {
   const wiring = prepareWiring(api);
+  supply(api);
   sensorCables(wiring);
   injectionCables(wiring);
   gearboxCable(wiring);

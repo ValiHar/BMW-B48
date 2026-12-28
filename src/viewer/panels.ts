@@ -19,6 +19,10 @@ function externalLink(href: string, label: string) {
   return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
 }
 
+const auditLink = externalLink(
+  'https://github.com/ValiHar/BMW-B48/blob/main/docs/parts.csv',
+  'Teileliste mit 3D-Links',
+);
 function componentList(id: BreakdownId, attribute: 'data-component' | 'data-part') {
   return members[id]
     .map((child) => {
@@ -78,13 +82,16 @@ export function menuPanel(assembly: BreakdownId | '') {
     <div id="groups">${selected}
     <div class="catalog-label"><h3>Bereiche</h3><button id="showall">Gesamter Motor</button></div>
     ${sections.join('')}
-    <p class="small">Öffne einen Bereich, um die Baugruppen zu durchsuchen. Der Würfel zeigt die Einzelteile einer Baugruppe.</p>
+    <p class="small">Die Fahrzeugkühlung hat eine eigene Ansicht, damit der Motor frei sichtbar bleibt. Der Würfel zeigt die Einzelteile einer Baugruppe.</p>
+    <div class="refs">${auditLink}</div>
     <div class="quick">${motionButton}<button id="casings">${icon('cube', 18)} Motorgehäuse ansehen</button></div></div>`;
 }
 
 export const aboutPanel = `
 <p>BMW X1 xDrive23i · U11 · Europa. Der aufgeladene Reihenvierzylinder arbeitet mit variablem Ventilhub, verstellbaren Nockenwellen und zwei Einspritzsystemen.</p>
 <dl>
+  <dt>Teilekatalog</dt><dd>54 Tafeln · 444 Nummern</dd>
+  <dt>Modell</dt><dd>316 Teile und Teilesätze</dd>
   <dt>Hubraum</dt><dd>1.998 cm³</dd>
   <dt>Bohrung × Hub</dt><dd>82 × 94,6 mm</dd>
   <dt>Pleuellänge</dt><dd>148,2 mm</dd>
@@ -106,6 +113,7 @@ ${partsList('engine')}
 <div class="refs">
   ${externalLink('https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3', 'BMW X1 · technische Daten')}
   ${externalLink('https://www.press.bmwgroup.com/france/article/attachment/T0395413FR/556080#page=23', 'BMW · Motorentechnik')}
+  ${auditLink}
   ${externalLink(references(['11_9077'], '01')[0].realOEM, 'B48A20P · Tafel 11_9077')}
   ${externalLink(references(['11_9055'], '04')[0].realOEM, 'Pleuelsatz · Tafel 11_9055')}
   ${externalLink('https://www.realoem.com/bmw/enUS/partgrp?id=61EE-EUR---U11-BMW-X1+23iX', 'Teilekatalog U11 · 61EE')}

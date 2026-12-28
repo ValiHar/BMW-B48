@@ -1,4 +1,11 @@
-import { searchable, partRows, searchParts, groupFor, type SearchId } from '../catalog/lookup.ts';
+import {
+  consumables,
+  searchable,
+  partRows,
+  searchParts,
+  groupFor,
+  type SearchId,
+} from '../catalog/lookup.ts';
 
 function variantRow(v: import('../catalog/oem.ts').Variant) {
   const notes = [v.spec, v.from && 'ab ' + v.from, v.until && 'bis ' + v.until, v.ended && 'ausgelaufen']
@@ -21,11 +28,12 @@ export function partsList(id: SearchId) {
       const duplicate = plates.size > 1 && variants.length && variants.every((v) => listed.has(v.number));
       for (const v of variants) listed.add(v.number);
       return `${heading}<section><div class="item"><span>${position}</span><b>${title}</b><span>${quantity}×</span></div>
-      ${variants.length ? variants.map(variantRow).join('') : '<small>Nicht einzeln gelistet</small>'}${duplicate ? '<small>Dasselbe Teil auf einer weiteren Tafel.</small>' : ''}</section>`;
+      ${variants.some((v) => consumables.has(v.number)) ? '<small>Verbrauchsmittel · ohne eigenes 3D-Teil</small>' : ''}
+      ${variants.length ? variants.map(variantRow).join('') : '<small>Nicht einzeln gelistet</small>'}${duplicate ? '<small>Dieselbe Teilenummer auf einer weiteren Tafel.</small>' : ''}</section>`;
     })
     .join('');
   return `<div class="oem"><h3>BMW-Teilenummern</h3>${body}
-    <p class="small">Menge je Katalogposition. Sätze können mehrere Modellteile umfassen. ${rows.some((r) => r.variants.length > 1) ? 'Mehrere Nummern sind Alternativen. ' : ''}Zuordnung abhängig von Bauzeit und Ausstattung.</p></div>`;
+    <p class="small">Menge je Katalogposition. Sätze können mehrere Modellteile umfassen. ${rows.some((r) => r.variants.length > 1) ? 'Mehrere Nummern können Varianten oder linke und rechte Teile bezeichnen. ' : ''}Zuordnung abhängig von Bauzeit und Ausstattung.</p></div>`;
 }
 
 export function resultRows(query: string) {

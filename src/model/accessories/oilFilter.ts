@@ -65,6 +65,6 @@ export function oilFilter(api: AccessoryTools) {
   ring(cap, m.black, fx, -44, 164, 35, 6.2, 8, 'y', 32);
   ring(cap, m.dark, fx, -50, 164, 16, 6.2, 7, 'y', 6);
   cyl(plug, m.steel, fx, -48, 164, 6, 14);
-  ring(plug, m.copper, fx, -54, 164, 8.5, 6, 1.4);
+  ring(part('capWasher'), m.copper, fx, -54, 164, 8.5, 6, 1.4);
   bolt(plug, fx, -57, 164, 'y', 8, -1);
 }

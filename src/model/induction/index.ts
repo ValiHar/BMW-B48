@@ -1,5 +1,5 @@
 import type { Group } from 'three';
-import type { Finish, Axis } from '../types.ts';
+import type { Finish, Axis, Point3 } from '../types.ts';
 import type { ModelTools } from '../model.ts';
 import { cylinderCenters } from '../dimensions.ts';
 import { intake } from './intake.ts';
@@ -49,6 +49,20 @@ function inductionTools(api: ModelTools) {
     cyl(g, m.light, x, y, z, r, 9, axis, 6);
     cyl(g, m.steel, x, y, z, r * 0.78, 12, axis, 14);
   }
+  // A tube's normal winding faces out. Reverse the inner skin to keep
+  // the passage visible through the mouth of a bent duct.
+  function liner(g: Group, mat: Finish, points: Point3[], radius: number) {
+    const skin = api.pipe(g, mat, points, radius);
+    const indices = skin.geometry.index!.array;
+    for (let i = 0; i < indices.length; i += 3) {
+      const swap = indices[i + 1];
+      indices[i + 1] = indices[i + 2];
+      indices[i + 2] = swap;
+    }
+    const n = skin.geometry.attributes.normal;
+    for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+    return skin;
+  }
   function plug(id: string, g: Group, x: number, y: number, z: number, w = 13) {
     socket(id, g, x, y, z + 8);
     box(g, m.black, x, y, z, w, 10, 15, 2);
@@ -57,7 +71,7 @@ function inductionTools(api: ModelTools) {
     for (let s of [-1, 1]) box(g, m.brass, x + (s * w) / 6, y, z + 8.6, 1, 2, 1.5);
     box(g, m.rubber, x, y + 5.5, z, 5, 2, 9, 0.5);
   }
-  return { ...api, tau, sin, cos, X, Y, Z, K, sub, shaft, bead, hex, plug };
+  return { ...api, tau, sin, cos, X, Y, Z, K, sub, shaft, bead, hex, liner, plug };
 }
 
 export type InductionTools = ReturnType<typeof inductionTools>;

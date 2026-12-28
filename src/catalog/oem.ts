@@ -1,8 +1,8 @@
 import type { Plate } from './references.ts';
 
 // Factual catalog references for the modeled U11 23iX positions.
-// Each quantity is per drawing position. Multiple numbers on one row are
-// alternatives, not extra geometry. Dates are catalog production limits.
+// Each quantity is per drawing position. Numbers on the same row can
+// vary by build or side. Dates are catalog production limits.
 export interface Variant {
   number: string;
   spec?: string;
@@ -16,6 +16,14 @@ function item(title: string, quantity: number, ...variants: (string | Variant)[]
 }
 
 export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = {
+  '12_3493': {
+    '01': item('Versorgungsmodul Z67', 1, '12637952991'),
+    '02': item('SVM-Versorgungsleitung', 1, { number: '12638490500', spec: 'SVM' }),
+  },
+  '12_3513': {
+    '01': item('Motorsteuergerät DME940', 1, { number: '12145B93615', spec: 'DME940' }),
+  },
+  '11_7898': {},
   '11_9047': {
     '01': item('Steuergehäusedeckel', 1, '11148687456'),
     '02': item('Radialdichtring', 1, { number: '11148664904', spec: '90 × 104 × 9 mm' }),
@@ -118,6 +126,7 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '01': item('Klopfsensor', 2, '13629845632'),
     '02': item('Sensorschraube', 2, { number: '13629907870', spec: 'BM8 × 30-8.8 ZNS3' }),
     '03': item('Öldrucksensor', 1, '12618482216'),
+    '04': item('Verschlussstopfen', 1, '11668471789'),
     '05': item('Temperaturfühler', 1, '13628661436'),
     '06': item('Magnetventil', 1, '11417639993'),
     '07': item('Befestigungsschraube', 2, { number: '07119906651', spec: 'M6 × 18-10.9-ZNS3' }),
@@ -132,7 +141,14 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '03': item('Kupferring', 1, { number: '07119963132', spec: 'A12 × 16-CU' }),
     '04': item('Stehbolzen', 3, { number: '07129904544', spec: 'M6 × 30-ZNNIV SI' }),
     '07': item('Bundmutter', 3, { number: '07119905544', spec: 'M6-8-ZNNIV SI' }),
+    '09': item('Wannenstopfen', 1, '11117536143'),
     10: item('ASA-Schraube', 16, { number: '11138592611', spec: 'M8 × 30' }),
+    '11': item('Torx-Schraube', 1, { number: '11138514342', spec: 'M8x45' }),
+    '12': item('Hintere Wannenschrauben', 4, { number: '07119907836', spec: 'BM8X40-8.8-ZNNI' }),
+    '13': item('Halterschraube', 1, { number: '07149390155', spec: 'M8x28-10.9-ZNS3' }),
+    '14': item('Leitungsträger', 1, '12527645649'),
+    '15': item('Haltebolzen', 1, { number: '07119904524', spec: 'M6X16-U1-8.8' }),
+    '16': item('Leitungsklammer', 1, '11787549563', { number: '07147568538', spec: '15-19' }),
   },
   '11_9080': {
     '01': item('Haube', 1, '11127952875'),
@@ -144,6 +160,7 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
       { number: '11121033473', spec: 'M6 × 29' },
     ),
     '05': item('Bundschraube', 1, { number: '11129847204', spec: 'M6 × 59' }),
+    '09': item('Hinweisetikett', 1, { number: '71228656625', ended: true }),
     10: item('Motorabdeckung', 1, '11147935407'),
     11: item('Gummipuffer', 4, '11127614138'),
     12: item('Kugelzapfen', 4, '11127848457'),
@@ -153,6 +170,8 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     16: item('Clip', 2, '12521437136'),
     17: item('Nockenwellensensor', 2, '13627633958'),
     18: item('O-Ring', 2, { number: '13628658854', spec: '18,2 × 2,5' }),
+    '20': item('Linsenschraube', 4, '07149272649'),
+    '22': item('Leitungshalter', 1, '07146976165'),
   },
   '11_9081': {
     '01': item('Zylinderkopf mit Ventiltrieb', 1, '11121019174'),
@@ -164,12 +183,18 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     ),
     '03': item('Kopfschraube', 10, { number: '11128644674', spec: 'M11 × 188' }),
     '04': item('Scheibe', 10, '11127583138'),
+    '05': item('Flanschschrauben', 5, { number: '07119907475', spec: 'M8X40' }),
     '06': item('Stutzen mit O-Ring', 1, '11128626622'),
     10: item('Hebeöse', 1, '11127638711'),
     11: item('Schraube mit Scheibe', 2, { number: '07119905739', spec: 'M8 × 22' }),
     12: item('Temperatursensor', 1, '13627580635'),
+    '13': item('Passhülsen', 17, { number: '11127606504', spec: 'D=7,5MM' }),
+    '14': item('Kurze Senkschrauben', 18, { number: '07119909683', spec: 'M6x35-10.9' }),
+    '15': item('Lange Senkschrauben', 9, { number: '07149844207', spec: 'M6x65-10.9' }),
+    '16': item('Verschlussschrauben', 3, { number: '11128697732', spec: 'M28X1.5' }),
     17: item('Motortragbock', 1, '11128691847'),
     18: item('Befestigungsschraube', 3, '07119909811'),
+    '19': item('Stehbolzen', 2, { number: '11127638700', spec: 'M7x58' }),
   },
   '11_9082': {
     '01': item('Keilrippenriemen', 1, { number: '11287952905', spec: '6PK 1145' }),
@@ -274,14 +299,26 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '02': item('Rücklauf', 1, '11538489611'),
     '03': item('O-Ring', 3, { number: '07148842768', spec: '9,7 × 1,5 mm' }),
     '04': item('ISA-Schraube', 3, { number: '07129905867', spec: 'M6 × 12-8.8-ZNNIV' }),
+    '05': item('Schlauchklammer', 1, { number: '12527578321', spec: 'D=12-14/B=5' }),
   },
   '11_9089': {
     '01': item('Saugrohr', 1, '11618487589'),
     '02': item('Ansaugdichtung', 4, '11614A0D223'),
+    '03': item('Saugrohrschrauben', 5, { number: '07148490195', spec: 'M6x33,5mm' }),
+    '04': item('Drosselklappendichtung', 1, '11617633558'),
+    '06': item(
+      'Kabelklemmen',
+      2,
+      { number: '11787549563', until: '09/2024' },
+      { number: '07147568538', spec: '15-19' },
+    ),
     '07': item('T-MAP-Sensor', 1, { number: '13628489536', spec: '2,5 bar' }),
     '08': item('Schraube', 1, { number: '07129907489', spec: '6 × 20' }),
     '09': item('Absperrventil', 1, '11519896405'),
     10: item('Senkschraube', 1, { number: '07119907160', spec: 'M6 × 25-8.8-ZNNIV' }),
+    '11': item('Leitungsclip vorn', 1, { number: '12527620158', spec: 'NW4,5' }),
+    '12': item('Leitungsclip hinten', 1, { number: '12527620156', spec: 'NW4,5' }),
+    '13': item('Kabelbinder mit Halter', 1, { number: '61136915982', spec: 'L=200mm' }),
   },
   '11_9090': {
     '01': item('Hitzeschild oben', 1, { number: '11659895277', until: '04/2024' }, '11655B3A042'),
@@ -295,7 +332,9 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     ),
     '05': item('Krümmerblech', 1, { number: '11658489631', until: '04/2024' }, '11655B3A034'),
     '06': item('Unterer Halter', 1, { number: '11658489637', until: '04/2024' }, '11655B3A039'),
+    '07': item('Hitzeschildhalter', 1, '11658632104'),
     '08': item('Außentorx-Schraube', 2, { number: '07119907332', spec: 'M8 × 16-8.8-ZNS3' }),
+    '09': item('Hitzeschildschrauben', 18, '07119908062'),
   },
   '11_9091': {
     '01': item('Turbolader', 1, '11655A32F50'),
@@ -334,8 +373,11 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
   },
   '12_2902': {
     '01': item('DME-Abdeckung', 1, '12907952982'),
+    '02': item('PDM-Abdeckung', 1, '12907952985'),
     '03': item('Zugstrebe', 1, '12909894708'),
     '04': item('DME-Halter', 1, '12905A22699'),
+    '05': item('Abdeckung ZSK/VVT', 1, { number: '12905A23A80', spec: 'ZSK/VVT' }),
+    '06': item('Abdeckung SENS', 1, { number: '12905A23A79', spec: 'SENS' }),
     '07': item('Befestigungsschraube', 1, { number: '51719908456', spec: 'M8 × 40-PC-U2-10' }),
     '08': item('Befestigungsschraube', 1, { number: '07119904124', spec: 'M8 × 16-8.8-ZNS3' }),
   },
@@ -345,9 +387,18 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
   },
   '12_2912': {
     '01': item('Plusleitung', 1, '12427953080'),
+    '02': item('Polmutter', 1, { number: '07119904920', spec: 'M8-A2-70' }),
     '03': item('Bundmutter', 2, { number: '07143413174', spec: 'M8' }),
     '04': item('Gehäusedichtung', 1, '12528585259'),
     '05': item('Halter', 1, '12527645649'),
+    '07': item(
+      'Kabelschellen',
+      3,
+      { number: '11787549563', until: '03/2025' },
+      { number: '07147568538', spec: '15-19' },
+    ),
+    '08': item('Leitungshalter NW12–13', 1, { number: '07145A3CF94', spec: 'NW12-13' }),
+    '09': item('Pluspolabdeckung', 1, '12425A22D40', '12425A44702'),
   },
   '12_2915': {
     '01': item(
@@ -400,8 +451,8 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '02': item('Profildichtung', 1, '11129847198'),
     '03': item('Rollenstößel', 1, '11328629250'),
     '04': item('Schraube mit Scheibe', 2, { number: '13517632572', spec: 'M6 × 25-U1' }),
-    '05': item('Hochdruckleitung', 1, '13538489570'),
-    '06': item('Verbindungsleitung', 1, '13539456688'),
+    '05': item('Hochdruckleitung', 1, '13538489570', '13535B74496'),
+    '06': item('Verbindungsleitung', 1, '13539456688', '13535A08A99'),
     '07': item('Kraftstoffschlauch', 1, '13538600440'),
     '08': item('Dämpfungsgummi', 1, '13539469318'),
   },
@@ -436,36 +487,143 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '07': item('Dichtring', 4, '13539847174'),
   },
   '13_2533': {
-    '06': item('Railadapter', 1, { number: '12519844534', ended: true }),
     '01': item('Niederdruckrail', 1, { number: '13535A13100', until: '04/2024' }, '13535A9E128'),
     '02': item('Halteklammer', 4, '13535A19BB3'),
     '03': item('Saugrohrinjektor', 4, '13538483304'),
     '04': item('O-Ring', 4, { number: '13641437476', spec: '7,52 × 3,51' }),
     '05': item('O-Ring', 4, { number: '13647675557', spec: '8,3 × 3,05' }),
-    '07': item('Befestigungsschraube', 2, '07149149705'),
+    '06': item('Railadapter', 1, { number: '12519844534', ended: true }, '12515A7A0E9'),
+    '07': item('Befestigungsschraube', 2, '07149149705', '07148894327'),
   },
   '17_1816': {
+    '01': item('Kühlmittelkühler', 1, '17119846868', '17119846867'),
     '02': item('Ladeluftkühler', 1, '17519846916'),
+    '03': item('Obere Abdeckung', 1, '17119846969'),
     '04': item('Untere Abdeckung', 1, '17119846970'),
+    '05': item(
+      'Abdeckung oben links und rechts',
+      1,
+      { number: '17119846974', spec: 'links' },
+      { number: '17119846975', spec: 'rechts' },
+    ),
+    '06': item(
+      'Abdeckung unten links und rechts',
+      1,
+      { number: '17119846978', spec: 'links' },
+      { number: '17119846979', spec: 'rechts' },
+    ),
+    '07': item(
+      'Modullager links und rechts',
+      1,
+      { number: '17115A0E224', spec: 'links', ended: true },
+      { number: '17115A0E227', spec: 'rechts', ended: true },
+    ),
+    '08': item(
+      'Schaumdichtungen',
+      1,
+      { number: '17119847005', spec: 'mittig' },
+      { number: '17119847008', spec: 'links' },
+    ),
     '09': item(
       'Schaumdichtung',
       1,
       { number: '17119847006', until: '12/2023' },
       { number: '17115A50177', from: '12/2023' },
     ),
+    '10': item('Abdichtung', 1, '17119847004'),
+    '11': item('Oberes Kühlmodullager', 2, '17115A0E501'),
+    '12': item('Befestigungselement', 2, '17115A06888'),
+    '13': item('Schraube', 6, { number: '07129909795', spec: '6X18' }),
+    '14': item('Linsenkopfschraube', 2, { number: '17117596108', spec: 'M6X30' }),
   },
   '17_1821': {
+    '01': item('Kühlerschlauch', 1, '17125A0C5A3'),
+    '02': item('Rücklauf zur Wasserpumpe', 1, '17125A0C5A4'),
     '03': item('Ölfilterleitung', 1, '17125A0C5A8'),
     '04': item('Ventilschlauch', 1, '17125A0C5A7'),
+    '05': item('Rohr zum Doppelkupplungsgetriebe', 1, '17125A0C5A6'),
+    '06': item('Ventilleitung', 1, '17125A0C5A1'),
     '07': item('Kopfschlauch', 1, '17125A0C5A2'),
     '08': item('Pumpenschlauch', 1, '17125A0C5A9'),
+    '09': item('Schlauchhalter', 1, { number: '17128632053', spec: 'D=22-24' }),
   },
   '17_1823': {
     '01': item('Zusatzwasserpumpe', 1, '11519455020'),
     '02': item('Pumpenhalter', 1, '11519452722'),
+    '03': item('Zusatzwasserpumpe', 1, '11515A03F46'),
+    '04': item('Pumpenaufnahme', 1, { number: '64115A4B4A0', until: '05/2023', ended: true }, '64115A81210'),
+    '05': item('Pumpenhalter', 1, '11515A43319'),
     '06': item('Absperrventil', 1, '11519896406'),
     '08': item('Senkschraube', 2, { number: '07119908698', spec: 'M6 × 20-PCU2-10.9' }),
+    '09': item('Sechskantmutter', 4, { number: '34506859776', spec: 'M6-8-SC-ZNNIV S' }),
     10: item('Ventilschraube', 2, { number: '07119907160', spec: 'M6 × 25-8.8-ZNNIV' }),
+  },
+  '17_1944': {
+    '01': item('Seitlicher Kühlmittelkühler', 2, '17119847023'),
+    '02': item('Steinschlagschutz', 2, '17115A1E2B0'),
+    '03': item('ISA-Schraube', 2, { number: '07129906470', spec: 'M6X45 ZNS3' }),
+    '04': item('Kühlerschlauch', 1, '17125A0C597'),
+    '05': item('Leitung zum Zusatzkühler', 1, '17125A0C596'),
+    '06': item('Schlauchhalter', 1, '12528577055'),
+    '07': item('Leitungshalter', 3, '13311714453'),
+    '08': item('Kühlerrücklauf', 1, '17125A0C598'),
+    '09': item('Schlauchklemme', 3, { number: '13537708472', spec: 'D=16MM' }),
+  },
+  '17_1817': {
+    '01': item('Lüfter mit Zarge', 1, { number: '17429846923', spec: '850W' }),
+    '02': item('Luftführung', 1, { number: '17429847054', spec: '850W/1000W' }),
+    '03': item('Schraubensatz', 1, { number: '17429847055', spec: 'M6X20MM' }),
+    '04': item('Schraube', 1, { number: '07129909795', spec: '6X18' }),
+  },
+  '17_1818': {
+    '01': item('Ausgleichsbehälter', 1, '17135A14990'),
+    '02': item('Verschlussdeckel', 2, '17135A1BD89'),
+    '03': item('Ausgleichsbehälter', 1, '17135A14989'),
+    '04': item('Gummitülle', 1, '64126910076'),
+    '05': item('Sechskantschraube', 3, { number: '07149905728', spec: 'M6X20' }),
+    '06': item('Steckkupplung', 1, '46638551936'),
+  },
+  '17_1822': {
+    '01': item('Niedertemperaturkühler', 1, '17119846881'),
+    '02': item('Steinschlagschutz', 1, '17119846899'),
+    '03': item(
+      'Schlauch zum Doppelkupplungsgetriebe',
+      1,
+      { number: '17128473765', until: '03/2024' },
+      '17125A68CC2',
+    ),
+    '04': item('Schlauchschelle', 1, '17127807844'),
+    '05': item('Kühlerschlauch', 1, '17128473767'),
+    '06': item('Schlauchschelle', 2, { number: '17128659078', spec: 'D=19-21' }),
+    '07': item('Behälterschlauch', 1, '17125A1D497'),
+    '08': item('Schlauch zum Getriebe', 1, '17128473763'),
+    '09': item('Schlauchschelle', 1, '17123417852'),
+    '10': item('Pumpenleitung 1', 1, '17128473766'),
+    '11': item('Rohrclip', 2, { number: '17128644287', spec: 'D=19-21' }),
+    '12': item('Leitungsclip', 1, { number: '07145A89B31', spec: 'D=15' }),
+    '13': item('Leitungsclip', 1, { number: '07145A89B90', spec: 'D=15' }),
+    '14': item('Pumpenleitung 2', 1, '17128478420'),
+    '15': item('Doppelclip', 1, { number: '17128608773', spec: 'D=19-22' }),
+    '16': item(
+      'Rücklauf zur Stirnwand',
+      1,
+      { number: '17128473764', until: '11/2023' },
+      { number: '17125A9DB28', from: '11/2023' },
+    ),
+    '17': item('Vorlauf zum Behälter', 1, '17127824519'),
+    '18': item('Rücklauf zur Stirnwand', 1, '17127824518'),
+    '19': item('Vorlauf zur Tülle', 1, '17128473769'),
+    '20': item('Rücklauf zum Behälter', 1, '17128473770'),
+    '21': item('Durchführung der Kühlmittelleitungen', 1, '17128477790'),
+    '22': item('Batterievorlauf', 1, '17129886650'),
+    '23': item('Leitung zum Gleichspannungswandler', 1, '17129886651'),
+    '24': item('Rücklauf zur Tülle', 1, '17129886652'),
+    '25': item('Sechsfachhalter', 7, '17128474570'),
+    '26': item('Hutmutter mit Scheibe', 7, { number: '07147169847', spec: 'D=22MM' }),
+    '27': item('Dreifachclip', 1, '17128474572'),
+    '28': item('Dreifachclip', 2, '17128474571'),
+    '29': item('Doppelclip', 3, { number: '17127935684', spec: 'D=15MM' }),
+    '30': item('Sechskantmutter', 3, { number: '34506859776', spec: 'M6-8-SC-ZNNIV S' }),
   },
   '18_1484': {
     '01': item('Regelsonde', 1, '11788686977'),
@@ -475,7 +633,12 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '08': item('Schraube', 1, '07149272649'),
   },
   '18_1952': {
-    '01': item('Differenzdrucksensor', 1, { number: '13628490050', spec: '100 kPa', until: '07/2026' }),
+    '01': item(
+      'Differenzdrucksensor',
+      1,
+      { number: '13628490050', spec: '100 kPa', until: '07/2026' },
+      { number: '13625B31BA1', spec: '100 kPa' },
+    ),
     '02': item('Doppelschlauch', 1, '18329845456'),
     '03': item('Befestigungsschraube', 1, { number: '07129907489', spec: '6 × 20' }),
     '04': item('Sensorabdeckung', 1, '12529894139'),
@@ -485,6 +648,12 @@ export const drawings: Record<Plate, Record<string, ReturnType<typeof item>>> = 
     '02': item('Spannschelle', 1, '18307606136'),
     '03': item('Dichtring', 1, '18307581970'),
     '04': item('Abgasschelle', 1, { number: '18305A04BD6', spec: 'D=70 mm' }),
+    '05': item('Katalysatorstütze I', 1, '18325A1D1E9'),
+    '06': item('Katalysatorstütze II', 1, '18329845451'),
+    '07': item('Stützmuttern', 2, { number: '07129905095', spec: 'BM8-8-ZNS3' }),
+    '08': item('Stützschrauben', 3, { number: '07119904992', spec: 'M8X20-U1-8.8' }),
+    '09': item('Gewindefurchende Schrauben', 2, { number: '31106783907', spec: 'M8x33-10.9 ZNS3' }),
+    '10': item('Gummilager', 2, '18208570671'),
     11: item('Druckleitung vorn', 1, '18329845454'),
     12: item('Druckleitung hinten', 1, '18329845455'),
     13: item('Schlauch', 1, '18329845456'),
@@ -515,3 +684,21 @@ drawings['12_2894']['03'] = drawings['11_9079']['07'];
 drawings['11_9080']['06'] = drawings['11_9063']['08'];
 drawings['11_9080']['07'] = drawings['11_9063']['09'];
 drawings['11_9080']['08'] = drawings['11_9063']['14'];
+
+drawings['11_9081']['–'] = item('Zylinderstift', 2, { number: '07119942082', spec: '4 × 16 mm' });
+drawings['11_9078']['14'] = drawings['11_9082']['06'];
+drawings['11_9079']['08'] = drawings['11_9047']['08'];
+drawings['11_9080']['03'] = drawings['13_2528']['02'];
+drawings['11_9080']['21'] = drawings['13_2528']['08'];
+drawings['11_9081']['07'] = drawings['11_9085']['01'];
+drawings['11_9081']['08'] = drawings['11_9085']['02'];
+drawings['11_9081']['09'] = drawings['11_9085']['08'];
+drawings['11_9081']['20'] = drawings['13_2528']['03'];
+drawings['11_9089']['05'] = item('Kugelzapfen am Saugrohr', 2, '11127848457');
+drawings['12_2912']['06'] = drawings['11_9079']['15'];
+drawings['17_1821']['10'] = drawings['11_9067']['02'];
+drawings['17_1821']['11'] = drawings['11_9066']['08'];
+drawings['17_1821']['12'] = drawings['11_9066']['10'];
+drawings['17_1821']['13'] = drawings['11_9066']['09'];
+drawings['17_1821']['14'] = drawings['11_9066']['11'];
+drawings['17_1823']['07'] = drawings['11_9089']['09'];

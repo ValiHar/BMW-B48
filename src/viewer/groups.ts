@@ -32,11 +32,74 @@ const systems: Record<Family, Sections<AssemblyId>> = {
     Abgas: ['turbo', 'aftertreatment'],
     Einspritzung: ['high', 'low'],
   },
+  Fahrzeugkühlung: { Kühlmodul: ['radiator', 'reservoir'], Niedertemperatur: ['lowTemp', 'batteryLines'] },
   Schmierung: { Ölversorgung: ['pan', 'oilpump'], Filter: ['filter', 'cartridge'] },
   'Nebenaggregate und Kühlung': { Riementrieb: ['belt', 'ac'], Kühlung: ['water', 'thermostat'] },
 };
 
 const circuits: Partial<Record<BreakdownId, Sections<MeshId>>> = {
+  radiator: {
+    Wärmetauscher: [
+      'radiatorCore',
+      'radiatorMounts',
+      'radiatorBearings',
+      'radiatorClips',
+      'radiatorScrews',
+      'radiatorMountBolts',
+    ],
+    Luftführung: ['radiatorTop', 'radiatorUpperSides', 'radiatorLowerSides', 'radiatorFoam', 'radiatorSeal'],
+    Lüfter: ['radiatorFan', 'fanShroud', 'fanScrewSet', 'fanScrew'],
+  },
+  reservoir: {
+    Behälter: ['mainTank', 'reservoirCaps', 'secondaryTank', 'tankGrommet', 'tankBolts', 'tankLatch'],
+    Zusatzkühler: [
+      'remoteRadiators',
+      'remoteGuards',
+      'remoteScrews',
+      'remoteHose',
+      'remoteSupply',
+      'remoteClamp',
+      'remoteSupports',
+      'remoteReturn',
+      'remoteClips',
+    ],
+    Pumpe: ['heaterPump', 'heaterHolder', 'heaterBracket', 'heaterNuts', 'gearboxCoolant'],
+  },
+  lowTemp: {
+    Kühler: [
+      'ltCore',
+      'ltGuard',
+      'ltDctHose',
+      'ltDctClip',
+      'ltCoreHose',
+      'ltHoseClips',
+      'ltTankHose',
+      'ltDctTank',
+      'ltTankClip',
+    ],
+    Leitungen: [
+      'ltPumpIn',
+      'ltPipeClips',
+      'ltLineClip',
+      'ltMountClip',
+      'ltPumpOut',
+      'ltDoubleClip',
+      'ltCowlReturn',
+    ],
+  },
+  batteryLines: {
+    Leitungen: [
+      'btFeed',
+      'btReturn',
+      'btFeedHose',
+      'btReturnHose',
+      'btGrommet',
+      'btBatteryIn',
+      'btConverterIn',
+      'btConverterOut',
+    ],
+    Halter: ['btSixClips', 'btCapNuts', 'btTripleClip', 'btTripleClips', 'btDoubleClips', 'btNuts'],
+  },
   harness: {
     Leitungen: [
       'sensors1',
@@ -48,17 +111,40 @@ const circuits: Partial<Record<BreakdownId, Sections<MeshId>>> = {
       'dummyPlug',
     ],
     Steuergerät: ['dme', 'dmeHolder', 'dmeCover', 'duct', 'ductScrews'],
-    Strom: ['positive', 'ground'],
+    Strom: [
+      'positive',
+      'ground',
+      'positiveNut',
+      'positiveClips',
+      'positiveClip',
+      'positiveLid',
+      'positiveBoot',
+      'positiveNuts',
+    ],
+    Verteilung: ['pdm', 'pdmLead', 'pdmLid', 'ignitionLid', 'sensorLid'],
   },
   block: {
-    Gehäuse: ['crankcase', 'endCovers'],
+    Gehäuse: ['crankcase', 'endCovers', 'blockPlug'],
     Ölsystem: ['oilJets', 'oilValve', 'oilBaffle', 'baffleBolts'],
     Sensoren: ['knock', 'pressure', 'temperature'],
   },
   cover: {
-    Haube: ['lid', 'lidSeal', 'filler', 'lidBolts'],
+    Haube: ['lid', 'lidSeal', 'filler', 'lidBolts', 'coverDecal', 'coverClip'],
     Entlüftung: ['breather', 'scavenge', 'ventSeals'],
     Sensoren: ['camSensors'],
+  },
+  head: {
+    Kopf: ['headCasting', 'bleedFitting', 'coolantSender', 'headPlugs'],
+    Lagerrahmen: ['camSleeves', 'camShortBolts', 'camLongBolts'],
+    Anbau: ['headBracket', 'liftingEye', 'headFlangeBolts', 'headStuds', 'headPins'],
+  },
+  chain: {
+    Kette: ['timingChain', 'slide', 'guide', 'shoe'],
+    Lagerung: ['railPins', 'railHeadPin', 'plunger', 'tensionSeal'],
+  },
+  turbo: {
+    Lader: ['charger', 'recirculation', 'wastegate', 'turbineGasket'],
+    Leitungen: ['turboOil', 'turboWater', 'coolantClip'],
   },
   timingcase: {
     Deckel: ['caseBase', 'caseTop', 'crankSeal'],
@@ -68,26 +154,34 @@ const circuits: Partial<Record<BreakdownId, Sections<MeshId>>> = {
   aftertreatment: {
     Filter: ['catalyst', 'clampSet'],
     Sensorik: ['regulatingProbe', 'monitorProbe', 'probeClip', 'filterPressure', 'pressurePipes'],
-    Hitzeschutz: ['manifoldShield', 'upperShield', 'lowerShield'],
+    Hitzeschutz: ['manifoldShield', 'upperShield', 'lowerShield', 'shieldBracket', 'shieldScrews'],
+    Stützen: ['catSupportUpper', 'catSupportLower', 'catBolts', 'catNuts', 'catTappingBolts', 'catBushes'],
   },
   intake: {
-    Luftweg: ['manifold', 'throttle', 'adapter', 'shutoff'],
+    Luftweg: ['manifold', 'manifoldSeals', 'throttle', 'throttleSeal', 'adapter', 'shutoff'],
     Entlüftung: ['purgeHoses', 'purgeValve', 'jetPump'],
     Sensoren: ['mapSensor', 'boostSensor'],
+    Halter: ['manifoldBolts', 'inletClip', 'rearClip', 'intakeTie', 'manifoldClips'],
   },
   high: {
     Versorgung: ['fuelPump', 'fuelPumpCap', 'fuelPumpTappet', 'fuelLines'],
     Rail: ['rail', 'railBolts', 'railSender'],
     Injektoren: ['direct', 'retainers'],
   },
-  pan: { Wanne: ['sump', 'sumpBolts', 'drain', 'drainSeal'], Ölstand: ['level', 'levelSeal', 'senderStuds'] },
+  pan: {
+    Halter: ['sumpBracket', 'sumpBracketBolt', 'sumpClip', 'sumpClipBolt'],
+    Schrauben: ['sumpLongBolt', 'sumpRearBolts', 'sumpBolts'],
+    Wanne: ['sump', 'sumpPlug', 'drain', 'drainSeal'],
+    Ölstand: ['level', 'levelSeal', 'senderStuds'],
+  },
   water: {
     Pumpe: ['waterRotor', 'pumpBolts', 'pumpGasket', 'waterPipe'],
     Träger: ['pumpSupport', 'supportSeal', 'supportBolts', 'pumpDowels'],
   },
   thermostat: {
     Regelung: ['heatModule', 'heatSeals', 'auxPump', 'auxBracket', 'coolantValve'],
-    Leitungen: ['auxHose', 'headHose', 'heatHose'],
+    Leitungen: ['auxHose', 'headHose', 'heatHose', 'coolantClipPair', 'cutoffLine'],
+    Kühler: ['radiatorIn', 'radiatorReturn'],
   },
 };
 const housing: Sections<AssemblyId> = {
@@ -131,13 +225,17 @@ function sections(route: Route): Section[] {
   switch (route.kind) {
     case 'innenleben':
     case 'overview':
-      return (Object.keys(families) as Family[])
-        .map((family) => ({
-          family,
-          title: family,
-          ids: expand(families[family].filter((id) => route.kind === 'overview' || inner.includes(id))),
-        }))
-        .filter((section) => section.ids.length);
+      return (
+        (Object.keys(families) as Family[])
+          // Vehicle hardware sits in front of the engine and has its own view.
+          .filter((family) => family !== 'Fahrzeugkühlung')
+          .map((family) => ({
+            family,
+            title: family,
+            ids: expand(families[family].filter((id) => route.kind === 'overview' || inner.includes(id))),
+          }))
+          .filter((section) => section.ids.length)
+      );
     case 'gehaeuse':
       return Object.entries(housing).map(([title, roots]) => ({
         title,

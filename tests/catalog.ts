@@ -1,3 +1,4 @@
+import { counted, paired, bothValveTrains } from '../scripts/quantities.ts';
 import assert from 'node:assert/strict';
 import { meshIds } from '../src/catalog/index.ts';
 import { drawings } from '../src/catalog/oem.ts';
@@ -41,30 +42,17 @@ export function checkCatalog(groups: Record<string, Group>) {
     partRows('followers').map((r) => r.position),
     ['08', '07'],
   );
-  for (const id of [
-    'flywheelScrews',
-    'rodBolts',
-    'mainScrews',
-    'ductScrews',
-    'starterScrews',
-    'lidBolts',
-    'baffleBolts',
-    'railBolts',
-    'sumpBolts',
-    'hotPipeBolts',
-    'mainShells',
-    'thrustShells',
-    'rodShells',
-    'caseBolts',
-    'caseVertical',
-    'caseDowels',
-    'pumpBolts',
-    'supportBolts',
-    'pumpDowels',
-  ] as const) {
+  for (const id of paired) {
+    const row = partRows(id)[0];
+    assert.equal(row.variants.length, 2, id);
+    assert.equal(groups[id].children.length, row.quantity * 2, id);
+  }
+  for (const id of counted) {
     // Alternative part numbers do not add extra fasteners or bearings.
     const rows = partRows(id);
-    const count = rows.filter((row) => row.plate === rows[0].plate).reduce((n, row) => n + row.quantity, 0);
+    const count = rows
+      .filter((row) => bothValveTrains.has(id) || row.plate === rows[0].plate)
+      .reduce((n, row) => n + row.quantity, 0);
     assert.equal(groups[id].children.length, count, id);
   }
   console.log(

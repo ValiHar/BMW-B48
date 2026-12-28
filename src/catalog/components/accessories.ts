@@ -12,7 +12,7 @@ export const accessories = {
     tensioner: piece(
       'Riemenspanner',
       '11_9082',
-      '02–04',
+      '02',
       [15, 42, 0],
       'Die Rolle sitzt auf einem schwenkbaren Träger.',
     ),
@@ -36,6 +36,20 @@ export const accessories = {
       '05',
       [75, 0, 0],
       'Die Riemenscheibe mit elastischer Zwischenlage sitzt auf der Kurbelwelle.',
+    ),
+    longTensionBolt: placed(
+      'Lange Spannerschraube',
+      '11_9082',
+      '03',
+      [55, 325, 0],
+      'Die längere Schraube BM10 × 75 durchsetzt das obere Lagerauge.',
+    ),
+    shortTensionBolt: placed(
+      'Kurze Spannerschraube',
+      '11_9082',
+      '04',
+      [55, 230, 0],
+      'Die zweite Befestigung ist eine BM10 × 35.',
     ),
   },
   water: {
@@ -122,7 +136,7 @@ export const accessories = {
       'Schläuche und Rohr',
       '17_1821',
       '03, 04, 08',
-      [25, -147, 0],
+      [-42, -224, 0],
       'Die gekürzten Schläuche stellen die motorseitigen Verbindungen zwischen Ventil, Ölkühlung und Zusatzpumpe vereinfacht dar.',
     ),
     headHose: placed(
@@ -152,6 +166,34 @@ export const accessories = {
       '03, 04',
       [0, 0, -133],
       'Die beiden Dichtungen schließen die Übergänge zum Motorblock ab.',
+    ),
+    coolantClipPair: placed(
+      'Schlauchhalter',
+      '17_1821',
+      '09',
+      [303, -245, 0],
+      'Die Klammer der Nennweite 22–24 hält den Schlauch der elektrischen Pumpe.',
+    ),
+    radiatorIn: placed(
+      'Kühlerschlauch',
+      '17_1821',
+      '01',
+      [35, -533, 0],
+      'Der motorseitige Abschnitt führt vom Wärmemanagement zum Kühleranschluss.',
+    ),
+    radiatorReturn: placed(
+      'Rücklauf zur Wasserpumpe',
+      '17_1821',
+      '02',
+      [-417, -574, 0],
+      'Der gebogene Schlauch endet am fahrzeugseitigen Übergang zum Kühler.',
+    ),
+    cutoffLine: placed(
+      'Ventilleitung',
+      '17_1821',
+      '06',
+      [0, 525, 0],
+      'Die Leitung reicht vom Absperrventil am Einlass bis zum modellierten Ende des Kühlkreises.',
     ),
   },
   ac: {

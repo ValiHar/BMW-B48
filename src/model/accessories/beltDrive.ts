@@ -60,6 +60,15 @@ export function beltDrive({
     else ring(g, m.steel, xB, y, z, rad + 0.32, rad - 1, 23, 'x', 56);
     for (let j of [-1, 1]) ring(g, m.dark, xB + 12 * j, y, z, rad + 2, rad - 4, 2, 'x', 56);
     if (i === 0) {
+      // Recessed front cheek and the raised shoulder of the inertia ring.
+      ring(g, m.dark, xB - 13, 0, 0, rad - 2, rad - 7, 4, 'x', 64);
+      ring(g, m.light, xB - 15.3, 0, 0, rad - 4, rad - 5, 1, 'x', 64);
+      ring(g, m.steel, xB - 8, 0, 0, rad - 20, rad - 23, 5, 'x', 56);
+      circ(4, (a) => {
+        const angle = a + Math.PI / 4;
+        ring(g, m.iron, xB - 6, 43 * c(a), 43 * s(a), 10, 5.3, 10, 'x', 20);
+        cyl(g, m.void, xB - 5.3, 46 * c(angle), 46 * s(angle), 3, 1, 'x', 16);
+      });
       ring(g, m.black, xB - 2, 0, 0, rad - 5, rad - 13, 30, 'x', 60);
       ring(g, m.steel, xB - 3, 0, 0, rad - 12, rad - 16, 32, 'x', 60);
       ring(g, m.iron, xB, 0, 0, rad - 16, 27, 10, 'x', 56);
@@ -99,11 +108,42 @@ export function beltDrive({
     2,
   );
   cyl(pivot, m.dark, -207, 246, 93, 26, 17, 'x');
-  for (let [y, z] of [
-    [292, 122],
-    [206, 105],
-  ])
-    bolt(pivot, -223, y, z, 'x', 6, -1);
+  for (const [y, z, id, length] of [
+    [292, 122, 'longTensionBolt', 75],
+    [206, 105, 'shortTensionBolt', 35],
+  ] as const) {
+    ring(pivot, m.al, -212, y, z, 10, 5.25, 22, 'x', 22);
+    screw(part(id), [-223, y, z], [-1, 0, 0], 10, length, 1.5);
+  }
+  for (const [a, b] of [
+    [
+      [292, 122],
+      [260, 67],
+    ],
+    [
+      [278, 101],
+      [282, 73],
+    ],
+    [
+      [270, 84],
+      [252, 110],
+    ],
+    [
+      [206, 105],
+      [246, 82],
+    ],
+    [
+      [211, 111],
+      [240, 102],
+    ],
+    [
+      [245, 87],
+      [270, 64],
+    ],
+  ] as const)
+    rib(pivot, m.cast, -220, [...a], [...b], 4, 3);
+  ring(pivot, m.dark, -220, 246, 93, 26, 22, 6, 'x', 36);
+  ring(pivot, m.steel, -223, 246, 93, 19, 12, 4, 'x', 36);
   ring(pivot, m.al, -207, 246, 93, 30, 26, 21, 'x');
   bolt(pivot, -219, 246, 93, 'x', 8, -1);
   rib(pivot, m.light, -222, [206, 105], [246, 93], 4, 6);

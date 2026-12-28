@@ -40,7 +40,10 @@ function verify(route: Route, expected: Iterable<MeshId>) {
   }
   views++;
 }
-verify(overview, meshIds);
+const vehicle = new Set(families.Fahrzeugkühlung.flatMap((id) => members[id]));
+const engineMeshes = meshIds.filter((id) => !vehicle.has(id));
+verify(overview, engineMeshes);
+assert.equal(engineMeshes.length + vehicle.size, meshIds.length);
 verify({ kind: 'gehaeuse' }, casingParts);
 verify({ kind: 'kurbeltrieb' }, movingParts);
 for (const name of familyNames)
@@ -52,7 +55,7 @@ for (const id of assemblyIds.filter(hasBreakdown)) verify({ kind: 'assembly', id
 
 const nav = new Navigation();
 const engine = nav.groups;
-assert.equal(engine.units.length, assemblyIds.length);
+assert.equal(engine.units.length, assemblyIds.length - families.Fahrzeugkühlung.length);
 engine.colored = true;
 engine.toggle(['endCovers']);
 engine.reveal('block');

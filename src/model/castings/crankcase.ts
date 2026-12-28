@@ -3,6 +3,7 @@ import type { Point2 } from '../types.ts';
 import type { ModelTools } from '../model.ts';
 import { oilFlange, filterHoles, valveSeat } from './oilPorts.ts';
 import { timingSeats, timingDowels } from '../dimensions.ts';
+import { intakeGalleries, beltFace, lowerRail, exhaustWebs } from './blockDetails.ts';
 // 11_9078 and 11_9500. Positive Z faces the intake. The balance-shaft
 // tunnels follow the axes in crank/balancers.ts. The two sides differ
 // in profile, with a large Y on the intake and a long exhaust rib.
@@ -94,6 +95,9 @@ export function crankcase(api: ModelTools) {
   }
   intakeSide(api, body);
   exhaustSide(api, body);
+  intakeGalleries(api, body);
+  exhaustWebs(api, body);
+  lowerRail(api, body);
   timingEnd(api, body);
   // End walls around the main bearing and the two hollow shaft bosses.
   for (const sign of [-1, 1]) {
@@ -120,9 +124,10 @@ export function crankcase(api: ModelTools) {
       for (const y of [94, 168, 204]) ring(body, m.milled, sign * 196, y, z, 8, 4, 10, 'x', 22);
     }
   }
-  ring(body, m.cast, -192, 0, 0, 54, 27.5, 8, 'x', 56);
-  ring(body, m.rubber, -196, 0, 0, 34, 27.5, 8, 'x', 56);
-  ring(body, m.milled, -196, 0, 0, 42, 34, 4, 'x', 56);
+  // The removable radial seal is already part of the belt drive.
+  ring(body, m.cast, -192, 0, 0, 54, 34, 8, 'x', 56);
+  ring(body, m.milled, -196, 0, 0, 42, 34, 2, 'x', 56);
+  beltFace(api, body);
   for (const [y, z] of [
     [109, 7],
     [176, -19],
@@ -208,7 +213,7 @@ function intakeSide(api: ModelTools, body: Group) {
   across(body, m.cast, saddle, -6, 37, 3);
   // Machined oil-module face with two tapered windows and two rectangular ones.
   const pad = oilFlange(api);
-  face(body, m.iron, pad, 77, 32);
+  face(body, m.cast, pad, 77, 32);
   face(body, m.milled, pad, 109, 2, 0.65);
   for (const [x, y] of filterHoles) boss(x, y, 111, 7, 3.5);
   boss(24, 131, 101, 7, 3);
@@ -255,10 +260,19 @@ function intakeSide(api: ModelTools, body: Group) {
     [28, 209, 94],
     [59, 190, 88],
     [97, 202, 91],
-    [167, 119, 90],
   ]) {
     boss(x, y, z);
   }
+  boss(167, 119, 90, 11.5, 7.5);
+  // 11_9078 / 04. Small side port below the oil pressure sensor.
+  const plug = new api.T.Group();
+  api.part('blockPlug').add(plug);
+  plug.position.set(167, 119, 90.5);
+  api.cyl(plug, m.black, 0, 0, -6, 7, 12, 'z', 24, 6.6);
+  ring(plug, m.rubber, 0, 0, -8, 7.5, 6.3, 1.8, 'z', 24);
+  api.cyl(plug, m.black, 0, 0, 2, 10.5, 4, 'z', 28);
+  ring(plug, m.dark, 0, 0, 4.4, 8.5, 6.8, 1, 'z', 24);
+  api.box(plug, m.black, 0, 0, 7, 3.8, 12, 6, 1);
   rib(-163, 62, -117, 144, 65, 21);
   rib(-118, 148, -83, 67, 65, 25);
   rib(-178, 62, -21, 68, 64, 33, 6);

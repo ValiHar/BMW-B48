@@ -3,6 +3,7 @@ import type { AccessoryTools } from './index.ts';
 export function timing({
   T,
   part,
+  unit,
   m,
   box,
   cyl,
@@ -32,7 +33,7 @@ export function timing({
     ring(van, m.iron, 222, 350, z, 35.8, 30.7, 6, 'x');
     ring(van, m.steel, 228, 350, z, 15.2, 10, 3, 'x');
     circ(6, (a) => bolt(van, 229, 350 + 21 * c(a), z + 21 * s(a), 'x', 3.3));
-    const valve = part('centralValves');
+    const valve = unit('centralValves');
     cyl(valve, m.iron, 215, 350, z, 9.9, 35, 'x');
     cyl(valve, m.steel, 231, 350, z, 12, 4, 'x', 12);
     for (let i = 0; i < 3; i++) ring(valve, m.dark, 236 + 3 * i, 350, z, 9, 7.9, 1.6, 'x', 24);
@@ -40,7 +41,7 @@ export function timing({
     for (let i = 0; i < 7; i++) ring(valve, m.dark, 203 + 2 * i, 350, z, 10.15, 9.5, 0.9, 'x', 20);
     cyl(valve, m.chrome, 246, 350, z, 3.8, 5, 'x', 16);
     // External central-valve actuator with stepped socket and two mounting lugs
-    const actuator = part('vanosMotors');
+    const actuator = unit('vanosMotors');
     ring(part('vanosSeals'), m.rubber, 244, 350, z, 23, 10, 3.8, 'x');
     cyl(actuator, m.dark, 251, 350, z, 20, 10, 'x');
     cyl(actuator, m.black, 258, 350, z, 17.5, 7, 'x');
@@ -112,6 +113,7 @@ export function timing({
     ].map(([y, z]) => [y, z * sign]);
     const p: Point2[] = pts.map(([y, z]) => [y, z + sign * (sign < 0 ? 22 : 14)]);
     let body = shape(pts.concat(p.slice().reverse()));
+    for (const i of sign === 1 ? [1] : [1, 4]) bore(body, pts[i][0], (pts[i][1] + p[i][1]) / 2, 5.1);
     if (sign < 0) {
       bore(body, 136, -36.5, 9);
       ring(rail, m.al, 222, 136, -36.5, 11, 9, 16, 'x', 22);
@@ -121,14 +123,33 @@ export function timing({
       rib(rail, m.chain, 222, pts[i - 1], pts[i], 16, 3);
       rib(rail, m.al, 229, pts[i - 1], pts[i], 2, 2);
       rib(rail, m.steel, 229, p[i - 1], p[i], 2, 2);
-      if (sign < 0 && i !== 2 && i !== 3)
-        rib(rail, m.steel, 229, i % 2 ? p[i - 1] : pts[i - 1], i % 2 ? pts[i] : p[i], 2, 3);
+      if (sign < 0 && i !== 2 && i !== 3) {
+        const a = pts[i - 1],
+          b = pts[i],
+          d = p[i - 1],
+          e = p[i];
+        const mid: Point2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        for (const x of [214.8, 229.2]) {
+          rib(rail, m.dark, x, d, mid, 3, 3);
+          rib(rail, m.dark, x, mid, e, 3, 3);
+          rib(rail, m.dark, x, a, b, 3, 2);
+          rib(rail, m.dark, x, d, e, 3, 2);
+        }
+      } else if (sign > 0) rib(rail, m.trimEdge, 216, pts[i - 1], pts[i], 3, 3);
     }
     for (let i of sign === 1 ? [1] : [1, 4]) {
       let y = pts[i][0],
         z = 0.5 * (pts[i][1] + p[i][1]);
-      cyl(rail, m.al, 218, y, z, 8.8, 28, 'x');
-      bolt(rail, 232, y, z, 'x', 5);
+      ring(rail, m.al, 218, y, z, 8.8, 5.1, 28, 'x', 26);
+      ring(rail, m.black, 232, y, z, 9.8, 5.1, 1.3, 'x', 22);
+      const pin = new T.Group();
+      part(i === 4 ? 'railHeadPin' : 'railPins').add(pin);
+      cyl(pin, m.chrome, 220, y, z, 4.9, 27, 'x', 24);
+      cyl(pin, m.steel, 199, y, z, 3.8, 16, 'x', 20);
+      for (let j = 0; j < 10; j++) ring(pin, m.light, 192 + 1.4 * j, y, z, 4.1, 3.6, 0.68, 'x', 14);
+      ring(pin, m.steel, 235, y, z, 6.6, 3.4, 4, 'x', 24);
+      cyl(pin, m.void, 236, y, z, 3.4, 2, 'x', 6);
+      if (i === 4) ring(pin, m.light, 233, y, z, 8, 4.9, 1.4, 'x', 18);
     }
   }
   const slide = part('slide'),
@@ -152,7 +173,11 @@ export function timing({
   box(slide, m.black, 222, 383, 0, 14, 4, 72, 1.5);
   bolt(slide, 227, 329, 0, 'x', 5);
   cyl(plunger, m.steel, 222, 245, 65, 6, 32, 'z');
-  ring(plunger, m.rubber, 222, 245, 62, 9, 6.2, 11, 'z');
+  const sleeve = part('tensionSeal');
+  ring(sleeve, m.rubber, 222, 245, 62, 9, 6.2, 11, 'z');
+  for (const z of [57, 60, 65]) ring(sleeve, m.black, 222, 245, z, 9.5, 6.1, 1, 'z', 22);
+  ring(plunger, m.light, 222, 245, 102, 12.5, 8, 1.5, 'z', 26);
+  ring(plunger, m.steel, 222, 245, 75, 9.8, 8, 5, 'z', 24);
   cyl(plunger, m.al, 222, 245, 88, 9, 35, 'z');
   cyl(plunger, m.dark, 222, 245, 106, 11, 6, 'z', 6);
   for (let i = 0; i < 7; i++) ring(plunger, m.steel, 222, 245, 88 + i * 2, 9.8, 8.5, 1.1, 'z', 18);

@@ -2,6 +2,7 @@ import type { Point2 } from '../types.ts';
 import type { AccessoryTools } from './index.ts';
 export function cooling({
   part,
+  unit,
   bore,
   m,
   box,
@@ -47,8 +48,8 @@ export function cooling({
     ring(ac, m.dark, x, 34, 200, 11, 7, 15);
     ring(ac, m.steel, x, 40, 200, 12, 8, 4);
   }
-  const screws = part('compressorBolts');
   for (const y of [-60, 3]) {
+    const screws = unit('compressorBolts');
     cyl(screws, m.steel, -142, y, 114, 5, 125, 'x', 16);
     bolt(screws, -77, y, 114, 'x', 8);
   }

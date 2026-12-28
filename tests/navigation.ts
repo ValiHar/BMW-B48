@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { breakdowns, type BreakdownId } from '../src/catalog/index.ts';
+import { meshIds, breakdowns, type BreakdownId } from '../src/catalog/index.ts';
 import {
   type Route,
   angles,
@@ -9,6 +9,7 @@ import {
   Navigation,
   overview,
   parseRoute,
+  linkedPart,
   tab,
   title,
 } from '../src/viewer/navigation.ts';
@@ -29,6 +30,14 @@ for (const route of routes) {
   assert.deepEqual(parseRoute(fragment(route)), route);
   assert(title(route));
 }
+for (const mesh of meshIds) {
+  const hash = '#teil-' + mesh;
+  assert.equal(linkedPart(hash), mesh);
+  const nav = new Navigation();
+  nav.visit(parseRoute(hash), initialPose(overview));
+  assert(nav.groups.visible.has(mesh), mesh);
+}
+assert.equal(linkedPart('#teil-__proto__'), undefined);
 for (const bad of ['#constructor', '#unknown', '#toString', '#__proto__', '#gruppe-', '#%FF'])
   assert.deepEqual(parseRoute(bad), overview);
 assert.deepEqual(

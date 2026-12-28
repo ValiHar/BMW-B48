@@ -1,3 +1,6 @@
+import { lowTemp } from './components/lowTemp.ts';
+import { reservoir } from './components/reservoir.ts';
+import { radiator } from './components/radiator.ts';
 import type { Component } from './types.ts';
 import type { AssemblyId } from './assemblies.ts';
 import { head } from './components/head.ts';
@@ -16,4 +19,7 @@ export const breakdowns = {
   ...lubrication,
   ...accessories,
   ...electrical,
+  ...lowTemp,
+  ...reservoir,
+  ...radiator,
 } satisfies Partial<Record<AssemblyId, Record<string, Component>>>;

@@ -1,8 +1,8 @@
 # BMW B48 · Interaktive Explosionsansicht
 
-[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat)
+[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat) · [Fahrzeugkühlung](https://valihar.github.io/BMW-B48/#gruppe-radiator) · [Teileliste](docs/parts.csv)
 
-Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Übersicht zeigt 41 Baugruppen. Für 37 davon gibt es eine eigene Explosionsansicht. Insgesamt lassen sich 192 Teile oder Teilesätze einzeln auswählen.
+Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Motorübersicht zeigt 41 Baugruppen. Vier weitere Baugruppen gehören zur Fahrzeugkühlung. Insgesamt lassen sich 316 Teile oder Teilesätze in 41 Detailansichten und der Übersicht auswählen.
 
 [![BMW B48 in der Explosionsansicht mit Beschriftungen und Katalogpositionen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
 
@@ -14,7 +14,7 @@ Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 6
 - **Automatisch** wechselt ab 1,45-facher Vergrößerung von Baugruppen zu sichtbaren Einzelteilen. Die Punkte liegen auf der jeweils sichtbaren Oberfläche. Drehe den Motor oder fahre mit der Maus über ein Teil, um seinen Namen zu lesen. Die Auswahl erscheint auch vor verdeckenden Bauteilen.
 - Der Pfeil am Etikett öffnet die Beschriftungseinstellungen. **Einzelteile** zeigt die detaillierten Namen schon aus der Entfernung. **Kompakt** reduziert die Zahl der Linien. **Katalogdaten** ergänzt die BMW-Teilenummer, sofern der Eintrag eindeutig ist, sonst Tafel und Position. Mit **L** schaltest du die Beschriftung ein und aus.
 
-Im [Kabelbaum](https://valihar.github.io/BMW-B48/#harness) kannst du **Leitungen**, **Steuergerät** und **Strom** getrennt betrachten. Klicke auf das Schichtensymbol, um die Leitungen in Einbaulage am Gehäuse zu verfolgen. Die ausgeblendeten Teile bleiben für jede Ansicht und jeden Filter getrennt gespeichert, solange die Seite geöffnet ist.
+Im [Kabelbaum](https://valihar.github.io/BMW-B48/#harness) kannst du **Leitungen**, **Steuergerät**, **Strom** und **Verteilung** getrennt betrachten. Klicke auf das Schichtensymbol, um die Leitungen in Einbaulage am Gehäuse zu verfolgen. Die ausgeblendeten Teile bleiben für jede Ansicht und jeden Filter getrennt gespeichert, solange die Seite geöffnet ist.
 
 [![Die Kabelstränge und das Steuergerät vor dem abgedunkelten Motorgehäuse](docs/wiring.jpg)](https://valihar.github.io/BMW-B48/#harness)
 
@@ -27,6 +27,12 @@ Unter **Gehäuse** siehst du den Motor ohne Ansaugung, Abgasstrang und Kabelbaum
 - Am [Motorblock](https://valihar.github.io/BMW-B48/#block) erkennst du auf der Einlassseite die Y-förmige Stütze und die vier Öffnungen zum Ölfiltergehäuse. Drehe den Block um die senkrechte Achse, um die breite Querrippe der Abgasseite zu sehen.
 - Das [Steuergehäuse](https://valihar.github.io/BMW-B48/#timingcase) zeigt den Rippenfächer am Wellendichtring. Oben liegen die beiden Öffnungen für die VANOS-Aktuatoren.
 - In der [Ölwanne](https://valihar.github.io/BMW-B48/#pan) trennt eine Stufe die Sensoraufnahme von der tieferen Mulde für den Saugkorb. Bei der [Motorabdeckung](https://valihar.github.io/BMW-B48/#shroud) lohnt sich der Blick auf die Dämmung und die vier Aufnahmen von unten.
+
+## Kühlkreise im Fahrzeug
+
+Unter **Baugruppen → Fahrzeugkühlung** lassen sich [Kühlmodul und Lüfter](https://valihar.github.io/BMW-B48/#radiator), [Ausgleichsbehälter und Zusatzkühler](https://valihar.github.io/BMW-B48/#reservoir), [Niedertemperaturkreis](https://valihar.github.io/BMW-B48/#lowTemp) und [Batterieleitungen](https://valihar.github.io/BMW-B48/#batteryLines) öffnen. Sie haben eine eigene Ansicht, damit der Kühler in Einbaulage den Motor frei sichtbar lässt.
+
+[![Kühlmodul in der Explosionsansicht mit Lüfter, Zarge und Haltern](docs/radiator.jpg)](https://valihar.github.io/BMW-B48/#radiator)
 
 ## Bedienung
 
@@ -42,7 +48,22 @@ Unter **Gehäuse** siehst du den Motor ohne Ansaugung, Abgasstrang und Kabelbaum
 
 Block, Kopfdichtung und Zylinderkopf verwenden dieselbe Kontur für die Kühlmittelschlitze und Schraubdurchgänge. Auch das Ölfiltergehäuse und seine vier Dichtungen sowie der Abgasflansch und die Turbinendichtung teilen sich die jeweiligen Anschlusskonturen. So passen die modellierten Teile zusammen. Die Fotos erlauben keine millimetergenaue Bestimmung der Kanaltiefen, Wandstärken oder Befestigungspunkte.
 
-Der Katalog im Modell verknüpft 311 ausgewählte Positionen auf 47 Tafeln mit 328 verschiedenen BMW-Teilenummern. Eine Position kann mehrere Ausführungen enthalten, zum Beispiel je nach Bauzeit oder Lagerklasse. Umgekehrt umfasst ein Satz mit einer Nummer oft mehrere sichtbare Teile. Eine Bestellung erfordert die Prüfung am konkreten Fahrzeug.
+## Abgleich der Teileliste
+
+Die [Teileliste mit Direktlinks](docs/parts.csv) führt jede Zeile der europäischen 61EE-Liste für 2025 einzeln auf. Die erste Spalte kennzeichnet die Quelle. Bei **61EE** entspricht die Zeilennummer dem Eingabeblatt. Unter **BMW Sklep** folgen zusätzliche Katalogeinträge. BMW-Nummern und Positionen beim Import als Text lesen, damit führende Nullen erhalten bleiben.
+
+| Umfang | Ergebnis |
+| --- | --- |
+| 490 Zeilen auf 47 Tafeln der 61EE-Liste | 480 Zuordnungen zu Motor, Teilen und Teilesätzen sowie 10 Einträge für Dichtmittel, Schraubensicherung und Additiv |
+| 46 Ergänzungen aus dem Händlerkatalog | 43 weitere Zuordnungen und drei Hinweise ohne eigenes Bauteil |
+| 54 Tafeln in beiden Quellen zusammen | 444 unterschiedliche, im Viewer durchsuchbare BMW-Nummern |
+| 316 anwählbare Modellteile und Teilesätze | 97 Gruppen mit automatischer Prüfung der dargestellten Stückzahl |
+
+**Darstellung** unterscheidet einzelne Positionen, gruppierte Bauteile, Mehrfachteile, Varianten, Beistellteile und Verbrauchsmittel. Der Link öffnet die zugehörige Ansicht, etwa die [sieben Sechsfachhalter](https://valihar.github.io/BMW-B48/#teil-btSixClips). Bei Verbrauchsmitteln führt er zum zugehörigen Bauteil. **Katalogwert** gibt die Menge der Tafel an. Bei **Gruppe geprüft** zählt der Test zusätzlich die modellierten Exemplare. Ein Schraubensatz zählt als Satz. Auf Tafel 13_2528 nennt der Beistellhinweis eine Schraube, Position 04 nennt zwei.
+
+Die [Referenztabelle](assets/catalog.tsv) enthält die Katalogdaten getrennt von der Modellzuordnung. [Das Prüfskript](scripts/inventory.ts) vergleicht Tafel, Position, Nummer und Menge, kontrolliert die Suche und prüft die Zuordnung aller Modellteile. Gleiche Teile auf unterschiedlichen Tafeln, Bauzeitvarianten und Beistellpositionen dürfen nicht einfach addiert werden. Für eine Bestellung müssen Fahrzeug-Identifizierungsnummer, Produktionsmonat, Ausstattung und gegebenenfalls Lagerklasse geprüft werden.
+
+## Bewegung
 
 Im [Kurbeltrieb](https://valihar.github.io/BMW-B48/#kurbeltrieb) berechnet der Viewer aus 94,6 mm Hub und [148,2 mm Pleuellänge](https://www.realoem.com/bmw/enUS/showparts?diagId=11_9055&id=61EE-EUR---U11-BMW-X1+23iX) die Lage der Kolbenbolzen und den Pleuelwinkel. Zylinder 1 und 4 laufen zusammen, 2 und 3 sind um 180° versetzt. Der Regler zeigt eine mechanische Umdrehung. Verbrennung und Ventilsteuerzeiten sind dabei ausgeblendet.
 
@@ -63,6 +84,7 @@ npm run build:fast
 | `npm run build:fast` | Bedienung, Beschriftungen, Farben oder Animation ändern | `dist/index.html` aus gespeicherter Geometrie |
 | `npm run build:preview` | Neue Formen schnell ohne C++ und vorberechnete Verschattung prüfen | `.cache/preview/index.html` |
 | `npm run build` | Geometrie, Materialreihenfolge oder Teileliste aktualisieren | `assets/geometry.gz`, `assets/layout.txt` und `dist/index.html` |
+| `npm run inventory` | Zuordnung mit der Referenztabelle abgleichen | `docs/parts.csv` |
 | `npm test` | Modell, Animation, Navigation, Gruppen und Beschriftungen prüfen | Prüfbericht im Terminal |
 | `npm run check` | Typen, Lint-Regeln, Formatierung und Tests prüfen | Ändert keine Quelldateien |
 | `npm run format` | Quellcode, Skripte und Tests mit Prettier formatieren | Aktualisierte Dateien |
@@ -109,9 +131,9 @@ Die Ölstandsonde sitzt in [sump.ts](src/model/castings/sump.ts). Dort legt `soc
 
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
-[Die Modelltests](tests/model.ts) prüfen mit 334 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 44 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+[Die Modelltests](tests/model.ts) prüfen mit 342 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 45 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
-Die [Navigationstests](tests/navigation.ts) prüfen 47 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
+Die [Navigationstests](tests/navigation.ts) prüfen 52 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
 
 ## Quellen und Grenzen
 
@@ -120,6 +142,8 @@ Die Maße und Formen basieren auf [BMW-Daten](https://www.press.bmwgroup.com/deu
 Für die Gussformen dienen Fotos der [Einlassseite mit Zylinderlaufbahnen](https://a.allegroimg.com/original/113ddd/a98847ae4931829bdf5368e831f4/BMW-2-U06-X1-U11-SILNIK-BLOK-DOL-TLOK-KORBOWOD-WAL-KORBOWY-B48N-B48A20P) und der [Abgasseite mit Zylinderkopf](https://a.allegroimg.com/original/114de0/5440e98b49909231e93883be6fdb/SILNIK-B48A20P-218-204-KM-BMW-X1-U11-2-U06-MINI-F65-F66-F67-2-0-COOPER-S) des B48A20P als Vergleich. Für die Unterseite und die Haube wurden Fotos der [Ölwanne 11 13 5 A6F 189](https://camp-parts.com/article/DYKQ/Original-BMW-Oelwanne-5A6F189-11135A6F189-NEU) und der [Motorabdeckung 11 14 7 935 407](https://prussianmotors.com/2023-2025-bmw-x1-u11-x2-u10-28i-228-engine-acoustic-plastic-trim-cover-oem/) mit den Katalogtafeln abgeglichen. Die Fotos bleiben bei den jeweiligen Anbietern.
 
 Die sechs Farben des Kabelbaums entsprechen den Positionen 01–06 der [Tafel 12_2916](https://www.realoem.com/bmw/enUS/showparts?diagId=12_2916&id=61EE-EUR---U11-BMW-X1+23iX). Sie helfen beim Zuordnen der Stränge. Die tatsächlichen Kabelfarben, Leitungswege, Steckerbelegungen und Einbauorte lassen sich daraus nicht ableiten. Die freien Enden am Getriebestrang zeigen die Grenze des Modells. Der 48-V-Elektromotor sitzt im Doppelkupplungsgetriebe und ist hier nicht dargestellt.
+
+Als weitere Vorlagen dienten Detailansichten von [Zylinderkopfhaube](https://camp-parts.com/article/ZEXA/Original-BMW-Zylinderkopfhaube-7952875-11127952875-NEU), [Saugrohr](https://hgmotors.de/Ansaugbruecke-Sauganlage-Orig-BMW-MINI-B48-1er-2er-X1-X2-1161-8487589-NEU), [Turbolader](https://hgmotors.de/Turbolader-Abgasturbolader-Original-BMW-B48-20i-23i-25i-1165-5A32F50-8489622-NEU), [Versorgungsmodul](https://www.bmspares.com.au/product/0000165501/) und [Ausgleichsbehälter](https://globalparts.co.uk/expansion-overflow-tanks/5A14990/expansion-tank-bmw-u06-x1-u11-x2-u10-coolant-reservoir-bottle-5a14990). Die Fahrzeugleitungen folgen den Tafeln zur [Kühlung](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/chlodnica). Die Lage der Hochdruckpumpe an der Haube, die Kabelwege und die Anschlüsse außerhalb des Motors bleiben angenähert. Varianten teilen sich teilweise eine Form.
 
 Die Zeichnungen enthalten keine vollständigen Fertigungsmaße. Außenformen, Innenkonturen, Lochabstände und Leitungswege sind rekonstruiert. Die Explosionsbahnen dienen der Veranschaulichung. Das Modell ist keine Montageanleitung.
 

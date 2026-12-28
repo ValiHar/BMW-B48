@@ -65,6 +65,13 @@ export const crank = {
       [-45, -220, 165],
       'Der Fühler erfasst die Bauteiltemperatur. Seine Einbautiefe ist angenähert.',
     ),
+    blockPlug: placed(
+      'Verschlussstopfen',
+      '11_9078',
+      '04',
+      [372, 76, 0],
+      'Der Stopfen schließt eine seitliche Öffnung im Kurbelgehäuse.',
+    ),
   },
   pistons: {
     crowns: piece(
@@ -160,16 +167,30 @@ export const crank = {
     balanceGears: piece(
       'Antriebsräder',
       '11_9084',
-      '02, 03, 05',
+      '02, 03',
       [120, 0, 0],
       'Die beiden verschraubten Zahnräder sitzen auf den Wellenenden.',
     ),
     idler: piece(
       'Zwischenrad',
       '11_9084',
-      '04, 06',
+      '04',
       [136, -86, 0],
       'Das zusätzliche Rad kehrt den Drehsinn einer Welle um.',
+    ),
+    balanceBolts: placed(
+      'Zahnradschrauben',
+      '11_9084',
+      '05',
+      [445, 117, 0],
+      'Zwei Schrauben mit Scheibe sichern die Antriebsräder der Ausgleichswellen.',
+    ),
+    idlerNut: placed(
+      'Zwischenradmutter',
+      '11_9084',
+      '06',
+      [456, -149, 0],
+      'Die Sechskantmutter M12 × 1,5 sitzt auf der Achse des Zwischenrads.',
     ),
   },
   flywheel: {

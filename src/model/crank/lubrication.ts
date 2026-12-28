@@ -3,10 +3,10 @@ import { valveSeat } from '../castings/oilPorts.ts';
 import { cylinderCenters, mainBearings } from '../dimensions.ts';
 
 // 11_9078. Oil spray nozzles, crankcase solenoid and slotted windage tray.
-export function lubrication({ part, m, box, cyl, ring, pipe, socket, screw, bolt }: ModelTools) {
-  const jets = part('oilJets'),
-    baffle = part('oilBaffle');
+export function lubrication({ unit, part, m, box, cyl, ring, pipe, socket, screw, bolt }: ModelTools) {
+  const baffle = part('oilBaffle');
   for (const x of cylinderCenters) {
+    const jets = unit('oilJets');
     cyl(jets, m.brass, x - 23, 75, -41, 6, 12, 'y', 16);
     cyl(jets, m.steel, x - 23, 71, -41, 7, 5, 'y', 6);
     pipe(
@@ -58,8 +58,8 @@ export function lubrication({ part, m, box, cyl, ring, pipe, socket, screw, bolt
   cyl(valve, m.black, 0, 0, 12, 10.5, 16, 'z');
   box(valve, m.dark, 0, 0, 24, 17, 13, 12, 3);
   socket('oilValve', valve, 0, 0, 30);
-  const covers = part('endCovers');
   for (const z of [-88, 93]) {
+    const covers = unit('endCovers');
     ring(covers, m.rubber, -193, 31, z, 18, 14, 2, 'x', 24);
     cyl(covers, m.steel, -196, 31, z, 21, 5, 'x');
     ring(covers, m.light, -199, 31, z, 17, 13, 3, 'x');

@@ -1,3 +1,4 @@
+import { extraSeats, accessBore } from '../src/model/castings/sumpHardware.ts';
 import { outletX, flangeStuds } from '../src/model/head/exhaustFlange.ts';
 import { timingSeats } from '../src/model/dimensions.ts';
 import { oilCenters, filterHoles, valveSeat } from '../src/model/castings/oilPorts.ts';
@@ -95,6 +96,11 @@ for (const radius of [0, 12, 24, 31]) {
     );
   }
 }
+for (const [x, z] of extraSeats)
+  test([x, -104, z], [0, 1, 0], 42, ['sump', 'crankcase', 'caseBase'], 'additional pan seat');
+test([214, accessBore[1], accessBore[0]], [1, 0, 0], 24, ['sump'], 'sump plug');
+test([111, -135, -103], [1, 0, 0], 30, ['sump', 'sumpBracket'], 'cable bracket');
+test([-106, -146, 3], [0, 1, 0], 16, ['sump', 'sumpClip'], 'double clip');
 for (const [x, z] of panSeats)
   test([x, -89, z], [0, 1, 0], 25, ['sump', 'crankcase', 'caseBase'], 'pan seat');
 for (const [u, v] of senderMounts)
@@ -174,6 +180,7 @@ for (const x of [-136.5, -45.5, 45.5, 136.5]) {
   for (const prefix of ['di', 'coil', 'port']) assert(plugs.has(prefix + x));
 }
 for (const id of [
+  'heaterPump',
   'level',
   'pressure',
   'knockLeft',

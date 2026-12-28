@@ -1,3 +1,4 @@
+import { coverWindows } from './coverSurface.ts';
 import type { HeadTools } from './index.ts';
 export function coverAndSensors({
   T,
@@ -25,6 +26,7 @@ export function coverAndSensors({
   band,
   poly,
   hole,
+  slot,
   shelf,
   face,
   across,
@@ -100,7 +102,7 @@ export function coverAndSensors({
     for (const x of webs) {
       const u = x === 0 && s > 0 ? 13 : x;
       box(cover, m.black, u, 353, 83 * s, 5, 55, 8, 1);
-      cyl(cover, m.black, u, 340, 85 * s, 7.5, 35, 'y', 16);
+      ring(cover, m.black, u, 340, 85 * s, 7.5, 3.8, 35, 'y', 16);
       screw(part('lidBolts'), [u, 357.5, 85 * s], [0, 1, 0], 6, 29);
     }
     for (const x of X) {
@@ -130,11 +132,14 @@ export function coverAndSensors({
     );
     for (const x of X) hole(q, x, 0, 17);
     hole(q, capX, capZ, 20);
+    for (const [x, w] of coverWindows) slot(q, x, 28.5, w, 13, 3);
+    for (const s of sides) hole(q, -161, s * 41, 9.3);
+    for (const x of [-176, -91, 0, 91, 176]) hole(q, x, 0, 3.8, 3.8, 14);
     shelf(cover, i ? m.black : m.dark, q, i ? 390 : 385, i ? 4 : 5, 1);
   }
   for (const x of [-176, -91, 0, 91, 176]) {
-    box(cover, m.black, x, 396, -34, 5, 6, 82, 1);
-    cyl(cover, m.black, x, 396, 0, 9, 10, 'y', 18);
+    box(cover, m.black, x, 396, -39, 3.2, 6, 66, 0.7);
+    ring(cover, m.black, x, 396, 0, 9, 3.8, 10, 'y', 18);
     screw(part('lidBolts'), [x, 401, 0], [0, 1, 0], 6, x === 0 ? 59 : 29);
   }
   for (const s of sides) {
@@ -224,9 +229,5 @@ export function coverAndSensors({
   for (let i = 0; i < 14; i++) {
     const a = (tau * i) / 14;
     box(vent, m.black, 31 * Math.sin(a), 3, 31 * Math.cos(a), 3.4, 8, 11, 1).rotation.y = a;
-  }
-  for (const x of [-30, 35, 90]) {
-    box(cover, m.black, x, 396, 52, 49, 9, 48, 3);
-    for (let i = -2; i <= 2; i++) box(cover, m.black, x + i * 9, 401, 52, 3, 4, 41, 1);
   }
 }

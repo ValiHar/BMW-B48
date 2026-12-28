@@ -59,6 +59,14 @@ export function position(out: Vector3, id: PartId, t: number, end: Vector3) {
   switch (id) {
     case 'block':
       return out.set(0, 0, 0);
+    case 'radiator':
+      return through(0, 0.28, 0.95, 0, 0, 130);
+    case 'lowTemp':
+      return through(0, 0.2, 0.92, 0, 0, 295);
+    case 'reservoir':
+      return to(0.13, 0.92);
+    case 'batteryLines':
+      return to(0.25, 1);
     case 'intercooler':
       return through(0, 0.27, 0.612, 0, 0, 494);
     case 'hotpipe':

@@ -1,5 +1,5 @@
 import type { CrankTools } from './index.ts';
-export function balancers({ part, m, box, cyl, ring, bolt, pi, shaft, group, half, gear }: CrankTools) {
+export function balancers({ part, m, box, cyl, ring, screw, pi, shaft, group, half, gear }: CrankTools) {
   // Crank gear, opposite-rotating balance shafts, idler and roller bearings.
   const balance = part('balanceShafts');
   gear(group(shaft, 199, 0, 0), 62, 96, 7.8, 13.1);
@@ -27,12 +27,20 @@ export function balancers({ part, m, box, cyl, ring, bolt, pi, shaft, group, hal
     const drive = group(part('balanceGears'), 0, 31, z);
     gear(group(drive, 199, 0, 0), 31, 48, 8, 8.5, 6);
     cyl(drive, m.steel, 197, 0, 0, 13, 24, 'x');
-    bolt(drive, 211, 0, 0, 'x', 6.5);
+    ring(drive, m.light, 204, 0, 0, 28.5, 26.6, 2, 'x', 48);
+    ring(drive, m.dark, 205, 0, 0, 14.4, 12.9, 6, 'x', 26);
+    screw(part('balanceBolts'), [210, 31, z], [1, 0, 0], 9, 34);
+    for (const x of [-165, -114, -82, 82, 114, 165]) {
+      ring(b, m.chrome, x, 0, 0, 9.4, 8.3, 3, 'x', 24);
+    }
   }
   const idler = group(part('idler'), 199, -31, 88);
   gear(idler, 31, 48, 8, 11);
   ring(idler, m.dark, 4.2, 0, 0, 27, 19, 1, 'x', 24);
   ring(idler, m.chrome, 4.4, 0, 0, 18, 10, 2, 'x', 24);
   cyl(idler, m.steel, -2, 0, 0, 11, 23, 'x');
-  bolt(idler, 12, 0, 0, 'x', 7);
+  cyl(idler, m.steel, 16, 0, 0, 5.85, 17, 'x', 24);
+  for (let i = 0; i < 7; i++) ring(idler, m.light, 15 + 1.5 * i, 0, 0, 6.2, 5.7, 0.6, 'x', 20);
+  ring(part('idlerNut'), m.steel, 215, -31, 88, 10.6, 6.15, 10, 'x', 6);
+  ring(part('idlerNut'), m.light, 210, -31, 88, 12.2, 6.15, 1.8, 'x', 24);
 }

@@ -1,3 +1,4 @@
+import { exhaustMounts, shieldMounts } from './exhaustMounts.ts';
 import type { Point3 } from '../types.ts';
 import type { InductionTools } from './index.ts';
 import { outletX } from '../head/exhaustFlange.ts';
@@ -51,29 +52,49 @@ export function exhaust(api: InductionTools) {
             [58, 14],
           ]
         : [];
-    const edges = [-82, ...holes.flatMap(([x, r]) => [x - r, x + r]), 82];
+    // Both ends neck down onto the short pipe collars. Leave clearance
+    // around the pair of threaded mounting bosses on the inboard side.
+    const edges = [-94, -82, ...(sign > 0 ? holes.flatMap(([x, r]) => [x - r, x + r]) : [5, 68]), 82, 99];
     for (let i = 0; i + 1 < edges.length; i++) {
       const left = edges[i],
         right = edges[i + 1];
-      const opening = i % 2 ? holes[(i - 1) / 2][1] / 60 : 0;
+      const opening =
+        sign > 0 && i > 0 && i % 2 === 0 && i <= 2 * holes.length ? holes[i / 2 - 1][1] / 60 : 0;
       for (const side of [-1, 1]) {
         const sheet = new T.Shape();
-        const [start, end] = side > 0 ? [opening, 1.27] : [-1.27, -opening];
+        const sweep = sign < 0 && side < 0 && left === 5 ? 0.79 : 1.27;
+        const [start, end] = side > 0 ? [opening, sweep] : [-sweep, -opening];
         sheet.absarc(0, 0, 61, start, end, false);
         sheet.absarc(0, 0, 58, end, start, true);
         sheet.closePath();
         const panel = extrude(body, m.al, sheet, right - left);
+        if (left < -82 || right > 82) {
+          const vertices = panel.geometry.attributes.position;
+          for (let j = 0; j < vertices.count; j++) {
+            const x = left + vertices.getZ(j);
+            const scale = x < -82 ? 51 / 61 : x > 82 ? 39 / 61 : 1;
+            vertices.setXY(j, vertices.getX(j) * scale, vertices.getY(j) * scale);
+          }
+          panel.geometry.computeVertexNormals();
+        }
         panel.rotation.set(0, Math.PI / 2, Math.PI / 2);
         panel.position.x = left;
       }
     }
-    for (let z of [-55, 55]) box(body, m.light, 0, 18, z, 166, 10, 3, 1.3);
-    for (const x of [-70, -61, -23, 14, 76]) {
+    for (const [x, r] of [
+      [-94, 51],
+      [-70, 61],
+      [-61, 61],
+      [-23, 61],
+      [14, 61],
+      [76, 61],
+      [99, 39],
+    ]) {
       const rib: Point3[] = [];
-      for (let i = -6; i <= 6; i++) rib.push([x, 61 * cos(i * 0.18), 61 * sin(i * 0.18)]);
+      const first = sign < 0 && x === 14 ? -4 : -7;
+      for (let i = first; i <= 7; i++) rib.push([x, r * cos(i * 0.18), r * sin(i * 0.18)]);
       pipe(body, m.light, rib, 1.5);
     }
-    for (const x of [-65, 13]) bolt(body, x, 63, 0, 'y', 5);
     if (sign > 0) ring(body, m.steel, -44, 61, 0, 13, 10, 18, 'y', 20);
     else box(body, m.steel, -13, 62, 0, 133, 4, 16, 2);
   }
@@ -81,6 +102,8 @@ export function exhaust(api: InductionTools) {
   manifoldShield(api);
   part('manifoldShield').position.x = outletX;
   exhaustSensors(api);
+  exhaustMounts(api);
+  shieldMounts(api);
 }
 
 // Folded strip above the turbine inlet and two mounting lugs at the head.

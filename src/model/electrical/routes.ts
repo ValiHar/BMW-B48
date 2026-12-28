@@ -125,10 +125,22 @@ export function sensorCables({ m, part, mate, run, outlets, box, cyl, socket }: 
   green([mate(lower, 'ac'), [-32, -11, 230], [-47, 25, 253], [-65, 115, 254], intake], 3.2, [0.48]);
   green([mate(lower, 'thermostat', 18), [-60, 97, 237], [-72, 132, 240], intake], 3.1, [0.42]);
   green([mate(lower, 'auxPump'), [74, 105, 291], [42, 147, 270], [22, 161, 245]], 3.5, [0.46]);
+  green(
+    [
+      mate(lower, 'heaterPump'),
+      [258, 132, 390],
+      [227, 146, 375],
+      [182, 132, 335],
+      [165, 135, 291],
+      [152, 158, 229],
+    ],
+    3.4,
+    [0.26, 0.69],
+  );
   green([mate(lower, 'coolantValve'), [154, 130, 291], [157, 146, 265], [152, 158, 229]], 3.1);
 }
 
-export function injectionCables({ m, part, mate, run, outlets, box, socket }: WiringTools) {
+export function injectionCables({ m, ring, cyl, bolt, part, mate, run, outlets, box, socket }: WiringTools) {
   const servo = part('servoLead'),
     direct = part('injectionLead'),
     adapter = part('portAdapter');
@@ -149,6 +161,15 @@ export function injectionCables({ m, part, mate, run, outlets, box, socket }: Wi
     5.2,
     [0.23, 0.51, 0.75],
   );
+  // The unnumbered fasteners on 12_2916 stay with their respective harnesses.
+  box(servo, m.black, 70, 382, 137, 12, 4, 17, 1);
+  ring(servo, m.black, 70, 382, 126, 8, 2.8, 4, 'y');
+  cyl(servo, m.steel, 70, 384, 126, 2.5, 12, 'y');
+  ring(servo, m.steel, 70, 386, 126, 4.65, 2.6, 4, 'y', 6);
+  box(direct, m.dark, 69, 340, 96, 12, 4, 12, 1);
+  ring(direct, m.black, 69, 340, 87, 8, 3.2, 4, 'y');
+  cyl(direct, m.steel, 69, 332, 87, 3, 20, 'y');
+  bolt(direct, 69, 342, 87, 'y', 5.5);
   const junction: Point3 = [-181, 342, 112];
   box(adapter, m.black, -148, 324, 187, 19, 15, 25, 2);
   box(adapter, m.dark, -148, 324, 199, 21, 17, 4, 2);
@@ -226,13 +247,14 @@ export function gearboxCable({ m, part, run, outlets, box }: WiringTools) {
   }
 }
 
-export function powerCables({ part, m, ring, cyl, box, bolt, run }: WiringTools) {
+export function powerCables({ T, part, m, ring, box, bolt, run }: WiringTools) {
   const positive = part('positive'),
     ground = part('ground');
   ring(positive, m.copper, 65, 5, -199, 10, 4, 3, 'x');
-  bolt(positive, 60, 5, -199, 'x', 7, -1);
-  cyl(positive, m.rubber, 56, 5, -199, 13, 13, 'x');
-  run(
+  const boot = part('positiveBoot');
+  ring(boot, m.rubber, 57, 5, -199, 13, 9, 14, 'x');
+  for (const x of [48, 51, 54]) ring(boot, m.trim, x, 5, -199, 11, 7.3, 2, 'x', 24);
+  const line = run(
     positive,
     m.black,
     [
@@ -247,12 +269,44 @@ export function powerCables({ part, m, ring, cyl, box, bolt, run }: WiringTools)
       [346, 158, -163],
     ],
     7.3,
-    [0.19, 0.44, 0.74],
   );
-  box(positive, m.dark, 143, -111, -103, 24, 25, 33, 3);
-  bolt(positive, 143, -110, -85, 'z', 5);
-  cyl(positive, m.copper, 346, 161, -163, 8, 17, 'y', 14);
-  ring(positive, m.copper, 346, 174, -163, 13, 5, 5, 'z', 22);
+  // Fit each clip to the actual curve tangent. The opposite end is a
+  // shortened vehicle-side connection, without the battery or chassis.
+  for (const t of [0.18, 0.47, 0.77, 0.91]) {
+    const clip = new T.Group();
+    clip.position.copy(line.getPointAt(t));
+    clip.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), line.getTangentAt(t));
+    part(t === 0.18 ? 'positiveClip' : 'positiveClips').add(clip);
+    ring(clip, m.black, 0, 0, 0, 10, 7.55, 11, 'y', 22);
+    box(clip, m.trim, 12, 0, 0, 7, 11, 5, 1);
+    box(clip, m.dark, 16, 0, 0, 3, 15, 14, 1);
+    for (const y of [-5, 5]) ring(clip, m.dark, 0, y, 0, 10.65, 8.2, 1.3, 'y', 20);
+  }
+  // The holder and its bolt are shared with the oil pan.
+  ring(positive, m.copper, 346, 168, -163, 13, 4.2, 5, 'z', 22);
+  ring(part('positiveNuts'), m.steel, 60, 5, -199, 7.4, 4, 6.4, 'x', 6);
+  ring(part('positiveNuts'), m.steel, 346, 168, -158, 7.4, 4, 6.4, 'z', 6);
+  run(
+    positive,
+    m.black,
+    [
+      [346, 168, -163],
+      [360, 182, -181],
+      [388, 246, -189],
+      [414, 255, -176],
+      [429, 254, -150],
+    ],
+    6.8,
+  );
+  box(positive, m.steel, 433, 251, -148, 22, 4, 32, 2);
+  ring(positive, m.brass, 433, 251, -123, 15, 9, 11, 'y');
+  ring(part('positiveNut'), m.steel, 433, 257, -148, 7.4, 4, 7, 'y', 6);
+  const lid = part('positiveLid');
+  box(lid, m.black, 433, 265, -137, 36, 4, 67, 2);
+  for (const d of [-1, 1]) box(lid, m.trim, 433 + d * 17, 254, -137, 3, 22, 64, 1);
+  for (let z = -157; z < -107; z += 10) box(lid, m.dark, 433, 267, z, 28, 2, 3, 0.7);
+  box(lid, m.servoRed, 433, 268, -122, 12, 1.4, 3);
+  box(lid, m.servoRed, 433, 268, -122, 3, 1.4, 12);
   run(
     ground,
     m.rubber,

@@ -1,5 +1,12 @@
 import { Groups } from './groups.ts';
-import { assemblies, type BreakdownId, families, hasBreakdown } from '../catalog/index.ts';
+import {
+  parentOf,
+  type MeshId,
+  assemblies,
+  type BreakdownId,
+  families,
+  hasBreakdown,
+} from '../catalog/index.ts';
 import { casingView } from './casings.ts';
 import { initPitch, initYaw } from './motion.ts';
 
@@ -29,7 +36,17 @@ export function fragment(route: Route): string {
   }
 }
 
+export function linkedPart(hash: string) {
+  const id = hash.slice('#teil-'.length);
+  return hash.startsWith('#teil-') && Object.hasOwn(parentOf, id) ? (id as MeshId) : undefined;
+}
+
 export function parseRoute(hash: string): Route {
+  const mesh = linkedPart(hash);
+  if (mesh) {
+    const parent = parentOf[mesh];
+    return hasBreakdown(parent) ? { kind: 'assembly', id: parent } : overview;
+  }
   const id = hash.slice(1);
   if (id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben') return { kind: id };
   if (hasBreakdown(id)) return { kind: 'assembly', id };
