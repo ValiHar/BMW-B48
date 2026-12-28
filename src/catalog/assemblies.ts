@@ -241,7 +241,7 @@ export const assemblies = {
     title: 'Luftfilterkasten',
     target: [-1010, 1035, -406],
     description:
-      'Die Ansaugluft durchströmt den Filtereinsatz und gelangt über das Reinluftrohr zum Verdichter. Die Einbaulage neben dem Motor ist angenähert.',
+      'Die Ansaugluft durchströmt den Filtereinsatz und gelangt über das Reinluftrohr zum Verdichter. Von vorn gesehen sitzt der Luftfilterkasten rechts neben der Motorabdeckung über dem Getriebe. Der breite Ansaugkanal reicht bis zum vorderen Querträger.',
     fact: 'Luftfilter, Resonator und Luftführung',
     plates: ['13_2530', '13_2529'],
     callout: '01–08',

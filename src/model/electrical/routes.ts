@@ -49,9 +49,9 @@ export function sensorCables({ m, part, mate, run, outlets, box, cyl, socket }: 
   blue([mate(upper, 'cam-1'), [-168, 408, -82], [-180, 411, -84]]);
   blue([mate(upper, 'cam1'), [-177, 408, 83], [-199, 400, 73], [-220, 383, 42]]);
   blue([mate(upper, 'vanos-1'), vanos]);
-  blue([mate(upper, 'vanos1'), [254, 411, 48], [254, 416, -12], vanos], 3.7, [0.53]);
-  blue([mate(upper, 'iat'), [-290, 342, -76], [-266, 375, -93], rear], 3.6, [0.37]);
-  blue([rear, [-187, 395, -130], [-148, 383, -208], turbo], 4, [0.4, 0.74]);
+  blue([mate(upper, 'vanos1'), [254, 400, 48], [254, 408, -12], vanos], 3.7, [0.53]);
+  blue([mate(upper, 'iat'), [217, 452, -36], [225, 451, -53], [236, 429, -61], vanos], 3.6, [0.37]);
+  blue([rear, [-194, 395, -130], [-202, 369, -201], [-174, 345, -249], turbo], 4, [0.4, 0.74]);
   blue([mate(upper, 'headTemp'), [120, 312, -148], [107, 374, -129], [60, 411, -89]], 3.3, [0.36]);
   blue([mate(upper, 'wastegate'), [-91, 300, -277], turbo]);
   for (const [id, x] of [
@@ -63,7 +63,7 @@ export function sensorCables({ m, part, mate, run, outlets, box, cyl, socket }: 
   blue([mate(upper, 'filterPressure'), [252, 335, -208], [265, 373, -162], vanos], 3.4, [0.38, 0.75]);
   blue([mate(upper, 'bypass'), [-107, 219, -293], [-123, 274, -287], turbo], 3, [0.5]);
   blue([mate(upper, 'pump', 16, 8), [-165, 364, 151], [-201, 351, 133], front, [-220, 383, 42]], 3.3, [0.52]);
-  blue([mate(upper, 'rail'), [222, 328, 143], [242, 352, 113], [255, 396, 76], [254, 411, 48]], 3, [0.53]);
+  blue([mate(upper, 'rail'), [222, 328, 143], [242, 352, 113], [255, 396, 76], [254, 400, 48]], 3, [0.53]);
   // The blind plug on the end of module 2 is item 09, not a sensor.
   blue(
     [
@@ -152,7 +152,7 @@ export function injectionCables({ m, ring, cyl, bolt, part, mate, run, outlets, 
       outlets.servoLead,
       [344, 383, -48],
       [309, 404, 21],
-      [268, 405, 102],
+      [268, 400, 102],
       [193, 393, 123],
       [70, 382, 146],
       [2, 376, 149],
@@ -222,7 +222,7 @@ export function gearboxCable({ T, m, part, run, outlets, box, cyl }: WiringTools
   run(
     g,
     m.gearboxTeal,
-    [outlets.gearboxLead, [350, 380, 48], [311, 414, 77], [295, 350, 29], fork],
+    [outlets.gearboxLead, [350, 380, 48], [310, 388, 52], [295, 350, 29], fork],
     5.6,
     [0.29, 0.68],
   );

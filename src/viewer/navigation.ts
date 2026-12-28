@@ -1,3 +1,4 @@
+import { systems, isSystem, systemOf, type SystemId } from './systems.ts';
 import { Groups } from './groups.ts';
 import {
   parentOf,
@@ -11,10 +12,10 @@ import { casingView } from './casings.ts';
 import { initPitch, initYaw } from './motion.ts';
 
 export type Family = keyof typeof families;
-export type Panel = '' | 'tree' | 'detail' | 'about' | 'list';
+export type Panel = '' | 'detail' | 'about' | 'list';
 export type Route =
-  | { kind: 'overview' }
-  | { kind: 'fahrzeug' }
+  | { kind: 'overview'; bay?: true }
+  | { kind: 'system'; id: SystemId }
   | { kind: 'innenleben' }
   | { kind: 'gehaeuse' }
   | { kind: 'kurbeltrieb' }
@@ -22,12 +23,23 @@ export type Route =
   | { kind: 'assembly'; id: BreakdownId };
 
 export const overview: Route = { kind: 'overview' };
+export const engineBay: Route = { kind: 'overview', bay: true };
+export const bayAngle = { yaw: 0.095, pitch: 0.67 };
+export const motor: Route = { kind: 'system', id: 'motor' };
+export const engineViews: Route[] = [
+  motor,
+  { kind: 'innenleben' },
+  { kind: 'gehaeuse' },
+  { kind: 'kurbeltrieb' },
+  { kind: 'assembly', id: 'harness' },
+];
 export const familyNames = Object.keys(families) as Family[];
 
 export function fragment(route: Route): string {
   switch (route.kind) {
     case 'overview':
-      return '';
+      return route.bay ? '#motorraum' : '';
+    case 'system':
     case 'assembly':
       return '#' + route.id;
     case 'group':
@@ -46,11 +58,13 @@ export function parseRoute(hash: string): Route {
   const mesh = linkedPart(hash);
   if (mesh) {
     const parent = parentOf[mesh];
-    return hasBreakdown(parent) ? { kind: 'assembly', id: parent } : overview;
+    return hasBreakdown(parent) ? { kind: 'assembly', id: parent } : { kind: 'system', id: systemOf(mesh) };
   }
   const id = hash.slice(1);
-  if (id === 'fahrzeug' || id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben')
-    return { kind: id };
+  if (id === 'fahrzeug') return overview;
+  if (id === 'motorraum') return engineBay;
+  if (isSystem(id)) return { kind: 'system', id };
+  if (id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben') return { kind: id };
   if (hasBreakdown(id)) return { kind: 'assembly', id };
   const name = familyNames.find((name) => id === 'gruppe-' + families[name][0]);
   return name ? { kind: 'group', name } : overview;
@@ -59,9 +73,9 @@ export function parseRoute(hash: string): Route {
 export function title(route: Route) {
   switch (route.kind) {
     case 'overview':
-      return 'Übersicht';
-    case 'fahrzeug':
-      return 'Fahrzeug';
+      return route.bay ? 'Motorraum' : 'Fahrzeug';
+    case 'system':
+      return systems[route.id].title;
     case 'innenleben':
       return 'Innenleben';
     case 'assembly':
@@ -75,17 +89,27 @@ export function title(route: Route) {
   }
 }
 
-export function tab(route: Route) {
+export function tab(route: Route): SystemId | 'overview' {
   switch (route.kind) {
-    case 'kurbeltrieb':
-      return 'drive';
-    case 'gehaeuse':
-      return 'housing';
-    case 'assembly':
-      return route.id === 'harness' ? 'wiring' : 'overview';
-    default:
+    case 'overview':
       return 'overview';
+    case 'system':
+      return route.id;
+    case 'assembly':
+      return systemOf(route.id);
+    case 'group':
+      return systemOf(families[route.name][0]);
+    default:
+      return 'motor';
   }
+}
+
+function parentRoute(route: Route): Route {
+  if (route.kind === 'system' || route.kind === 'overview') return overview;
+  // The legacy transmission family spans both Getriebe and xDrive.
+  if (route.kind === 'group' && route.name === 'Kraftübertragung') return overview;
+  const id = tab(route);
+  return id === 'overview' ? overview : { kind: 'system', id };
 }
 
 export type LabelMode = 'auto' | 'parts' | 'compact';
@@ -94,7 +118,10 @@ export function individualLabels(pose: Pose) {
 }
 
 export function initialPose(route: Route, portrait = false) {
-  const vehicle = route.kind === 'fahrzeug';
+  const vehicle = route.kind === 'overview';
+  const bay = vehicle && route.bay;
+  const long =
+    route.kind === 'system' && ['xdrive', 'kuehlung', 'bordnetz', 'tank-abgas', 'klima'].includes(route.id);
   const running = route.kind === 'kurbeltrieb';
   // The trim and the defrost controls face the occupants. Start on
   // the cabin side so the driver sees the adjustable vanes and keys.
@@ -102,16 +129,16 @@ export function initialPose(route: Route, portrait = false) {
   return {
     progress: running
       ? 45 / 360
-      : vehicle || route.kind === 'gehaeuse' || route.kind === 'innenleben'
+      : vehicle || route.kind === 'system' || route.kind === 'gehaeuse' || route.kind === 'innenleben'
         ? 0
         : 1,
-    yaw: running ? 0.38 : vehicle ? (portrait ? 0.26 : 1.05) : detailYaw,
-    pitch: running ? 0.2 : vehicle ? (portrait ? 0.99 : 0.55) : initPitch,
+    yaw: bay ? bayAngle.yaw : running ? 0.38 : vehicle || long ? (portrait ? 0.26 : 1.05) : detailYaw,
+    pitch: bay ? bayAngle.pitch : running ? 0.2 : vehicle || long ? (portrait ? 0.99 : 0.55) : initPitch,
     zoom: 1,
     panX: 0,
     panY: 0,
     labels: true,
-    labelMode: 'auto' as LabelMode,
+    labelMode: (bay && !portrait ? 'compact' : 'auto') as LabelMode,
   };
 }
 export type Pose = ReturnType<typeof initialPose>;
@@ -121,7 +148,7 @@ export type Pose = ReturnType<typeof initialPose>;
 export class Navigation {
   current: Route = overview;
   private saved = new Map<string, Pose>();
-  private origin: Route = overview;
+  private parents = new Map<string, Route>();
   private views = new Map<string, Groups>();
   get groups() {
     const key = fragment(this.current);
@@ -133,23 +160,38 @@ export class Navigation {
   }
 
   get parent(): Route {
-    return this.current.kind === 'assembly' || this.current.kind === 'kurbeltrieb' ? this.origin : overview;
+    return this.parents.get(fragment(this.current)) ?? parentRoute(this.current);
   }
 
   visit(next: Route, pose: Pose, from?: Route, portrait = false): Pose {
     const previous = this.current;
     this.saved.set(fragment(previous), pose);
     this.current = next;
-    if (from) this.origin = from;
-    else if (previous.kind !== 'assembly' && previous.kind !== 'kurbeltrieb') this.origin = previous;
+    if (next.kind === 'system') {
+      const source = from ?? previous;
+      if (source.kind === 'overview' && source.bay) this.parents.set(fragment(next), engineBay);
+      else if (tab(source) !== next.id) this.parents.delete(fragment(next));
+    }
+    if (next.kind === 'assembly' || next.kind === 'kurbeltrieb') {
+      const source = from ?? previous;
+      // Preserve the exact inspection that led to a detail. Unrelated
+      // global search hits and direct links go up to their own system.
+      const nested = source.kind === 'group' || source.kind === 'gehaeuse' || source.kind === 'innenleben';
+      const compatible =
+        source.kind === 'group' && source.name === 'Kraftübertragung'
+          ? ['getriebe', 'xdrive'].includes(tab(next))
+          : tab(source) === tab(next);
+      if (nested && compatible) this.parents.set(fragment(next), source);
+      else if (fragment(previous) !== fragment(next)) this.parents.delete(fragment(next));
+    }
     return this.saved.get(fragment(next)) ?? initialPose(next, portrait);
   }
-  reset() {
+  reset(portrait = false) {
     this.saved.clear();
     this.views.clear();
     this.current = overview;
-    this.origin = overview;
-    return initialPose(overview);
+    this.parents.clear();
+    return initialPose(overview, portrait);
   }
 }
 

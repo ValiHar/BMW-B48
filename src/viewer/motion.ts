@@ -83,7 +83,8 @@ export function position(out: Vector3, id: PartId, t: number, end: Vector3) {
       return out.set(71 * k + 795 * r, 116 * k, 467 * k + 119 * r).lerp(end, ease(0.462, 0.926));
     }
     case 'airbox':
-      return through(0, 0.21, 0.87, -610, 0, 0);
+      // Lift the duct over the harness before it swings clear of the head.
+      return through(0, 0.23, 0.87, 130, 474, 110);
     case 'aftertreatment':
       return through(0, 0.28, 0.8, 235, 0, -445);
     case 'turbo':

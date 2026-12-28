@@ -1,11 +1,60 @@
 import { parentOf, type PartId } from '../catalog/index.ts';
-import type { Mark } from './surface.ts';
+import type { LabelId, Mark } from './surface.ts';
+import type { SystemId } from './systems.ts';
 
-export interface Box extends Mark {
+export interface Box extends Mark<LabelId> {
   left: number;
   top: number;
   width: number;
   height: number;
+}
+
+// Keep a place for each system, even when most anchors cluster on the
+// engine side of the car. Move the anchors nearest the centre across
+// first if their column (or row on phones) is already full.
+export function distributeSystems(
+  marks: Mark<SystemId>[],
+  W: number,
+  midY: number,
+  limit: number,
+  stacked: boolean,
+) {
+  const axis = (p: Mark<SystemId>) => (stacked ? p.y - midY : p.x - W / 2);
+  const priority = (p: Mark<SystemId>) => Number(p.id === 'motor' || p.id === 'getriebe');
+  const ordered = [...marks]
+    .sort((a, b) => priority(b) - priority(a))
+    .slice(0, limit * 2)
+    .sort((a, b) => axis(a) - axis(b));
+  const count = ordered.filter((p) => axis(p) < 0).length;
+  const split = Math.max(ordered.length - limit, Math.min(count, limit));
+  return [ordered.slice(0, split), ordered.slice(split)];
+}
+
+// On phones several anchors can share the same X coordinate while
+// sitting at different heights. A crossing can always be shortened
+// by exchanging the two slots. Each row has at most five labels.
+export function placeSystemRow(row: Box[], W: number, edgeY: number, lower: boolean) {
+  const slot = (i: number) => ((i + 0.5) * W) / row.length;
+  const length = (p: Box, i: number) => Math.hypot(p.x - slot(i), p.y - edgeY);
+  row.sort((a, b) => a.x - b.x);
+  let changed;
+  do {
+    changed = false;
+    for (let i = 0; i < row.length; i++)
+      for (let j = i + 1; j < row.length; j++) {
+        const a = row[i],
+          b = row[j];
+        if (length(a, i) + length(b, j) > length(a, j) + length(b, i) + 0.01) {
+          row[i] = b;
+          row[j] = a;
+          changed = true;
+        }
+      }
+  } while (changed);
+  row.forEach((box, i) => {
+    box.left = slot(i) - box.width / 2;
+    box.top = lower ? edgeY : edgeY - box.height;
+  });
 }
 
 // Select at most one part of each assembly first, then fill the remaining
@@ -21,6 +70,7 @@ const landmarks: PartId[] = [
   'head',
   'intercooler',
   'airbox',
+  'reservoir',
   'block',
   'chain',
   'aftertreatment',

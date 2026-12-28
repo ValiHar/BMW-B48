@@ -12,9 +12,8 @@ interface Elements {
 }
 type Control =
   | 'overview'
-  | 'housing'
-  | 'wiring'
-  | 'drive'
+  | 'navPrevious'
+  | 'navNext'
   | 'family'
   | 'tag'
   | 'pieces'
@@ -52,6 +51,7 @@ type Block =
   | 'labels'
   | 'labelTools'
   | 'labelOptions'
+  | 'systems'
   | 'scopeBar'
   | 'pieceCount'
   | 'filters'

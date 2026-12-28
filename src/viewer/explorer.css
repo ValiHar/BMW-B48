@@ -419,7 +419,7 @@
     display: none;
   }
   #filters button {
-    padding: 0 clamp(5px, 1.9vw, 8px);
+    padding: 0 clamp(3px, calc(10vw - 33px), 8px);
   }
 }
 @media (max-width: 359px) {

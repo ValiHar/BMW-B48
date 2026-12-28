@@ -44,6 +44,7 @@ const bundle = (
     legalComments: 'none',
   })
 ).outputFiles[0].text;
+const projectLicense = read('LICENSE', 'utf8').trim();
 const licenses = [three, montserrat]
   .map((d) => read(join(d, 'LICENSE'), 'utf8'))
   .join('\n')
@@ -61,7 +62,15 @@ const page = read('src/viewer/page.html', 'utf8')
   )
   .replace('GEOMETRY_DATA', () => geometry.toString('base64'))
   .replace('SCRIPT_DATA', () => bundle.replaceAll('</script', '<\\/script'))
-  .replace('</head>', () => '<!--\n' + licenses + '\n-->\n</head>');
+  .replace(
+    '</head>',
+    () =>
+      '<!--\nOriginal project code and assets only. Third-party rights remain unaffected.\n' +
+      projectLicense +
+      '\n\n' +
+      licenses +
+      '\n-->\n</head>',
+  );
 
 const dest = preview ? '.cache/preview' : 'dist';
 mkdirSync(dest, { recursive: true });

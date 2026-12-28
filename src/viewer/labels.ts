@@ -1,8 +1,9 @@
 import { catalog, parentOf, hasBreakdown, isAssemblyId, type PartId } from '../catalog/index.ts';
 import { partRows } from '../catalog/lookup.ts';
 import { $, clamp } from './ui.ts';
-import { distribute, placeColumn, type Box } from './placement.ts';
-import { markerPositions, type Surface } from './surface.ts';
+import { distribute, distributeSystems, placeColumn, placeSystemRow, type Box } from './placement.ts';
+import { markerPositions, systemMarkers, type Surface, type LabelId } from './surface.ts';
+import { isSystem, systems } from './systems.ts';
 import type { Pose } from './navigation.ts';
 import type { frameModel } from './frame.ts';
 
@@ -82,13 +83,26 @@ function reference(id: PartId) {
   return part.plates[0] + ' · Pos. ' + part.callout;
 }
 
-export function hint(id: PartId, x: number, y: number) {
+function labelText(id: LabelId) {
+  if (isSystem(id)) {
+    const { title, roots } = systems[id];
+    return { title, subtitle: roots.length + ' Baugruppen' };
+  }
+  return { title: catalog[id].title, subtitle: reference(id) };
+}
+
+export function hint(id: LabelId, x: number, y: number) {
   const box = $('hint');
   if (box.dataset.id !== id) {
     box.dataset.id = id;
-    $('hintGroup').textContent = isAssemblyId(id) ? 'Baugruppe' : catalog[parentOf[id]].title;
-    $('hintName').textContent = catalog[id].title;
-    $('hintRef').textContent = reference(id);
+    const { title, subtitle } = labelText(id);
+    $('hintGroup').textContent = isSystem(id)
+      ? 'Fahrzeugsystem'
+      : isAssemblyId(id)
+        ? 'Baugruppe'
+        : catalog[parentOf[id]].title;
+    $('hintName').textContent = title;
+    $('hintRef').textContent = subtitle;
   }
   $('hintRef').hidden = !$('showReference').checked || $('showReference').disabled;
   box.hidden = false;
@@ -100,7 +114,7 @@ export function hint(id: PartId, x: number, y: number) {
     'translate(' + clamp(left, 8, innerWidth - w - 8) + 'px,' + clamp(top, 8, innerHeight - h - 8) + 'px)';
 }
 
-function makeTag(id: PartId, select: (id: PartId) => void, hover: (id: PartId | '') => void) {
+function makeTag(id: LabelId, select: (id: LabelId) => void, hover: (id: LabelId | '') => void) {
   const ns = 'http://www.w3.org/2000/svg';
   const line = document.createElementNS(ns, 'path'),
     dot = document.createElementNS(ns, 'circle');
@@ -109,10 +123,11 @@ function makeTag(id: PartId, select: (id: PartId) => void, hover: (id: PartId | 
     sub = document.createElement('small');
   b.className = 'callout';
   b.dataset.id = dot.dataset.id = id;
-  name.textContent = catalog[id].title;
-  sub.textContent = reference(id);
+  const { title, subtitle } = labelText(id);
+  name.textContent = title;
+  sub.textContent = subtitle;
   b.append(name, sub);
-  b.setAttribute('aria-label', name.textContent + ' · ' + sub.textContent);
+  b.setAttribute('aria-label', title + (isSystem(id) ? ' öffnen' : '') + ' · ' + subtitle);
   b.onclick = () => select(id);
   b.onfocus = b.onpointerenter = () => hover(id);
   b.onblur = b.onpointerleave = () => hover('');
@@ -121,9 +136,9 @@ function makeTag(id: PartId, select: (id: PartId) => void, hover: (id: PartId | 
   $('labels').append(b);
   return { b, dot, line };
 }
-export function labels(select: (id: PartId) => void, hover: (id: PartId | '') => void) {
-  const tags = new Map<PartId, ReturnType<typeof makeTag>>();
-  let active: PartId[] = [];
+export function labels(select: (id: LabelId) => void, hover: (id: LabelId | '') => void) {
+  const tags = new Map<LabelId, ReturnType<typeof makeTag>>();
+  let active: LabelId[] = [];
   function highlight(hot: string) {
     for (const id of active) {
       const on = hot === id || (hasBreakdown(id) && parentOf[hot] === id);
@@ -153,27 +168,34 @@ export function labels(select: (id: PartId) => void, hover: (id: PartId | '') =>
     const stacked = viewport.compact;
     const narrow = W < 930 || H <= 520;
     const room = bottom - top;
-    const secondary = $('showReference').checked && !compact;
-    const limit = stacked
-      ? compact
-        ? 1
-        : W < 450
-          ? 2
-          : 3
-      : Math.max(
-          1,
-          Math.min(
-            compact ? 4 : vehicle ? 5 : overview ? 8 : 12,
-            Math.floor((room / (secondary ? 58 : narrow ? 45 : 49)) * (compact ? 0.58 : 1)),
-          ),
-        );
+    const secondary = $('showReference').checked && !compact && (!vehicle || !narrow);
+    let limit: number;
+    if (vehicle) {
+      const slots = stacked ? Math.floor(W / 72) : Math.floor(room / (secondary ? 52 : 39));
+      limit = clamp(slots, 1, compact ? 3 : 5);
+    } else if (stacked) limit = compact ? 1 : W < 450 ? 2 : 3;
+    else {
+      const slots = Math.floor((room / (secondary ? 58 : narrow ? 45 : 49)) * (compact ? 0.58 : 1));
+      limit = clamp(slots, 1, compact ? 4 : overview ? 8 : 12);
+    }
     const inset = stacked ? Math.min(room * 0.25, secondary ? 60 : 42) : 0;
-    const marks = markerPositions(surface, individual, W, H, top + inset, bottom - inset);
-    const sides = distribute(marks, W, (top + bottom) / 2, limit, stacked, overview);
+    const marks = markerPositions(
+      surface,
+      individual && !vehicle,
+      W,
+      H,
+      top + inset,
+      bottom - inset,
+      vehicle ? 1 : 3,
+    );
+    const midY = (top + bottom) / 2;
+    const sides = vehicle
+      ? distributeSystems(systemMarkers(marks), W, midY, limit, stacked)
+      : distribute(marks, W, midY, limit, stacked, overview);
     const gutter = narrow ? 6 : Math.min(44, W * 0.026);
     const right = H <= 520 || stacked ? W - gutter : $('tools').getBoundingClientRect().left - 12;
     const w = stacked
-      ? Math.floor(W / limit - 10)
+      ? Math.floor(W / limit - (vehicle ? 5 : 10))
       : Math.min(265, Math.floor(W * (narrow ? 0.255 : vehicle ? 0.147 : 0.208)));
     const half = Math.min(bw / 2 + (narrow ? 14 : 46), Math.max(32, (right - gutter) / 2 - w));
     $('labels').classList.toggle('references', secondary);
@@ -196,7 +218,7 @@ export function labels(select: (id: PartId) => void, hover: (id: PartId | '') =>
         return { ...item, width, height, left, top: 0 };
       }),
     );
-    const visible = new Set<PartId>();
+    const visible = new Set<LabelId>();
     function paint(box: Box, second: boolean) {
       const { id, width, height, left, top: y0, x, y } = box;
       const { line, dot, b } = tags.get(id)!;
@@ -220,7 +242,10 @@ export function labels(select: (id: PartId) => void, hover: (id: PartId | '') =>
       }
     }
     columns.forEach((items, i) => {
-      if (stacked) {
+      if (stacked && vehicle && items.length) {
+        const height = Math.max(...items.map((box) => box.height));
+        placeSystemRow(items, W, i ? bottom - height : top + height, !!i);
+      } else if (stacked) {
         items.sort((a, b) => a.x - b.x);
         items.forEach((box, k) => {
           box.left = ((k + 0.5) * W) / items.length - box.width / 2;

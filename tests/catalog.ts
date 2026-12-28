@@ -26,7 +26,15 @@ export function checkCatalog(groups: Record<string, Group>) {
   }
   for (const plate of Object.keys(drawings) as Plate[]) {
     const items = drawings[plate];
-    assert(references([plate])[0].drawing, plate);
+    const [{ drawing, realOEM }] = references([plate]);
+    const url = new URL(drawing);
+    assert.equal(new URL(realOEM).searchParams.get('diagId'), plate);
+    assert.equal(new URL(realOEM).pathname, '/bmw/de/showparts');
+    if (drawing !== realOEM) {
+      assert.equal(url.host, 'www.bmw-etk.info');
+      assert(url.pathname.startsWith('/teile-katalog/prd/BMW/VT/P/U11/'));
+      assert(url.pathname.endsWith('/62969/' + plate.slice(0, 2) + '/' + plate + '/'));
+    }
     for (const n of Object.keys(items)) assert(mapped.has(plate + '/' + n), plate + '/' + n);
   }
   assert.equal(searchParts('11 22 8 507 622')[0], 'flywheelScrews');

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { Groups } from '../src/viewer/groups.ts';
+import { engineBay, initialPose } from '../src/viewer/navigation.ts';
 import { Raycaster, Vector3, Quaternion, type Group, type Vector3Tuple } from 'three';
 
 export function checkBodywork(groups: Record<string, Group>) {
+  checkEngineBay(groups);
   const y = new Vector3(0, 1, 0);
   function ray(id: string, origin: Vector3, direction: Vector3, length: number) {
     return new Raycaster(origin, direction, 0, length).intersectObject(groups[id], true).length;
@@ -60,4 +63,32 @@ export function checkBodywork(groups: Record<string, Group>) {
   ]) {
     passage(['bayFirewall', 'bayFirewallBrace'], [x, y0, -580], [0, 0, 1], 90, r);
   }
+}
+
+// A single photograph constrains visible ordering, not hidden dimensions.
+// Cast through landmarks from the same direction as the Motorraum camera
+// to detect a mirrored installation or a panel covering a service point.
+function checkEngineBay(groups: Record<string, Group>) {
+  const { yaw, pitch } = initialPose(engineBay);
+  const eye = new Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const parts = [...new Groups(engineBay).visible].map((id) => groups[id]);
+  function visible(id: string, target: Vector3Tuple) {
+    const start = new Vector3(...target).addScaledVector(eye, 2000);
+    const [hit] = new Raycaster(start, eye.clone().negate(), 0, 2100).intersectObjects(parts, true);
+    assert(hit, id + ' is missing');
+    let node = hit.object;
+    while (node.parent) node = node.parent;
+    assert.equal(node === groups[id], true, id + ' is obscured by ' + node.name);
+    return hit.point;
+  }
+  const washer = visible('panelLights', [-461, 458, 30]);
+  const cover = visible('trimPanel', [-52, 443, 109]);
+  const filter = visible('airLid', [355, 472, 120]);
+  const inner = visible('reservoirCaps', [525, 447, -2]);
+  const outer = visible('reservoirCaps', [627, 447, 147]);
+  const scoop = visible('snorkel', [24, 464, 448]);
+  const positive = visible('batteryBox', [354, 520, -184]);
+  visible('filler', [-86, 447, 39]);
+  assert(washer.x < cover.x && cover.x < filter.x && filter.x < inner.x && inner.x < outer.x);
+  assert(positive.z < filter.z && inner.z < outer.z && outer.z < scoop.z);
 }

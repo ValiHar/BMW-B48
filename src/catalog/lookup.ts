@@ -111,7 +111,7 @@ export function partRows(id: SearchId) {
 }
 
 // Ignore BMW number grouping, drawing separators and accents.
-const normalize = (s: string) =>
+export const normalize = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')

@@ -1,21 +1,27 @@
 # BMW B48 · Interaktive Explosionsansicht
 
-[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Fahrzeug ansehen](https://valihar.github.io/BMW-B48/#fahrzeug) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat) · [Fahrzeugkühlung](https://valihar.github.io/BMW-B48/#gruppe-radiator) · [Teileliste](docs/parts.csv)
+[Fahrzeug ansehen](https://valihar.github.io/BMW-B48/) · [Motorraum](https://valihar.github.io/BMW-B48/#motorraum) · [Motor ansehen](https://valihar.github.io/BMW-B48/#motor) · [Getriebe](https://valihar.github.io/BMW-B48/#getriebe) · [xDrive](https://valihar.github.io/BMW-B48/#xdrive) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat) · [Fahrzeugkühlung](https://valihar.github.io/BMW-B48/#gruppe-radiator) · [Teileliste](docs/parts.csv)
 
 Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Motorübersicht zeigt 41 Baugruppen. Zusammen mit der Fahrzeugkühlung und den angrenzenden Systemen umfasst das Modell 72 Baugruppen, 68 Detailansichten und 712 auswählbare Teile oder Teilesätze. Die Suche findet 959 BMW-Nummern auf 126 Tafeln.
 
-[![BMW B48 in der Explosionsansicht mit Beschriftungen und Katalogpositionen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
+[![BMW B48 in der Explosionsansicht mit Beschriftungen und Katalogpositionen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/#motor)
 
 ## Vom Motor zur Hinterachse
 
-Öffne **[Fahrzeug](https://valihar.github.io/BMW-B48/#fahrzeug)**. Bei 0 % siehst du die Baugruppen in ihrer Einbaulage. Mit dem Regler hebst du die Karosserie ab und trennst die Schichten am Unterboden. Der Motor bleibt dabei zusammengebaut.
+Die [Startansicht](https://valihar.github.io/BMW-B48/) zeigt das Fahrzeug mit neun beschrifteten Systemen. Wähle im Modell oder in der Kopfzeile etwa **Motor**, **Getriebe** oder **xDrive**. Die übrigen Teile blenden aus. Mit dem Schichtensymbol kannst du das Fahrzeug zur Orientierung halbtransparent einblenden. **Fahrzeug** öffnet wieder die Übersicht.
+
+Bei 0 % siehst du die Baugruppen in ihrer Einbaulage. Mit dem Regler hebst du die Karosserie ab und trennst die Schichten am Unterboden. Der Motor bleibt dabei zusammengebaut.
 
 [![Vorderwagen mit geöffneter Motorhaube, Antriebsstrang, Tank und Hinterachsantrieb](docs/vehicle.jpg)](https://valihar.github.io/BMW-B48/#fahrzeug)
 
-- **Motorraum** zeigt unter der geöffneten [Haube](https://valihar.github.io/BMW-B48/#hood) auch Getriebe, Federbeine und Kühlpaket.
+- **[Motorraum](https://valihar.github.io/BMW-B48/#motorraum)** zeigt den Blick von vorne unter die geöffnete [Haube](https://valihar.github.io/BMW-B48/#hood). Rechts neben der Motorabdeckung sitzt der [Luftfilterkasten](https://valihar.github.io/BMW-B48/#airbox) über dem Getriebe. Weiter außen stehen die beiden [Ausgleichsbehälter](https://valihar.github.io/BMW-B48/#reservoir).
 - **Antrieb** legt den Weg vom [Doppelkupplungsgetriebe](https://valihar.github.io/BMW-B48/#transmission) über das [Winkelgetriebe](https://valihar.github.io/BMW-B48/#transfer) und die [Gelenkwelle](https://valihar.github.io/BMW-B48/#propShaft) zur [Hinterachse](https://valihar.github.io/BMW-B48/#rearAxle) frei. Im [Getriebekabelbaum](https://valihar.github.io/BMW-B48/#gearboxWiring) lassen sich Geber und Leitungen einzeln untersuchen.
 - **Versorgung** zeigt die [48-V-Batterie](https://valihar.github.io/BMW-B48/#energy), das [12-V-Netz](https://valihar.github.io/BMW-B48/#lowVoltage), die [Kraftstoffförderung](https://valihar.github.io/BMW-B48/#delivery) und den [Abgasweg](https://valihar.github.io/BMW-B48/#tailpipe).
 - **Aufbau** trennt die [Karosserie](https://valihar.github.io/BMW-B48/#gruppe-engineBay) und die [Klimaanlage](https://valihar.github.io/BMW-B48/#gruppe-refrigerant) vom Antriebsstrang.
+
+[![Blick in den Motorraum mit Motorabdeckung, Luftfilterkasten und Kühlmittelbehältern](docs/engine-bay.jpg)](https://valihar.github.io/BMW-B48/#motorraum)
+
+Die Anordnung im Motorraum orientiert sich an einem Foto eines X1 mit geöffneter Haube. Von links nach rechts siehst du den blauen Einfüllstutzen für Waschwasser, die Motorabdeckung mit Öldeckel, den Luftfilterkasten und zwei Kühlmittelverschlüsse. Der breite Ansaugkanal verläuft über dem vorderen Querträger. Unter der Abdeckung am Scheibenfuß liegt die 12-V-Batterie. Der blaue Stutzen ist eine Orientierungshilfe am Träger ohne eigene Katalogzuordnung. Tiefen, verdeckte Anschlüsse und Leitungswege bleiben geschätzt.
 
 Den [Heizungskreislauf](https://valihar.github.io/BMW-B48/#heaterCircuit) kannst du von den Kühlmittelschläuchen durch die Stirnwand bis zum Wärmetauscher verfolgen. Im [Klimagerät](https://valihar.github.io/BMW-B48/#climate) sitzen außerdem der Verdampfer und der elektrische Zuheizer. Die [Luftkanäle](https://valihar.github.io/BMW-B48/#airDucts) führen zu den [Ausströmern](https://valihar.github.io/BMW-B48/#ventilation) vorn und im Fond.
 
@@ -27,7 +33,7 @@ Die Einbaulagen orientieren sich an den Katalogtafeln und [BMWs Beschreibung des
 
 Öffne das [Innenleben](https://valihar.github.io/BMW-B48/#innenleben). Die 13 Baugruppen von Ventiltrieb, Kurbeltrieb, Steuertrieb und Ölversorgung liegen in Einbaulage vor dem abgedunkelten Gehäuse. Mit dem Schichtensymbol blendest du das Gehäuse aus. Beim Zerlegen verschwindet es allmählich. Mit **Gesamt** kehrst du zu deiner vorherigen Motoransicht zurück.
 
-- **Gruppen und Sichtbarkeit** öffnest du über die Teilezahl links oben. Klappe eine Gruppe auf, etwa **Kurbeltrieb und Block** und darin **Kolben und Pleuel**. Ein Auge blendet die zugehörigen Teile aus oder wieder ein. Der Würfel öffnet eine eigene Ansicht. Die Farbpalette hilft beim Zuordnen.
+- **Gruppen & Teile** öffnest du über **Suche**, die Teilezahl links oben oder **/**. Klappe eine Gruppe auf, etwa **Kurbeltrieb und Block** und darin **Kolben und Pleuel**. Ein Auge blendet die zugehörigen Teile aus oder wieder ein. Der Würfel öffnet eine eigene Ansicht. Die Farbpalette hilft beim Zuordnen.
 - **Automatisch** wechselt ab 1,45-facher Vergrößerung von Baugruppen zu sichtbaren Einzelteilen. Die Punkte liegen auf der jeweils sichtbaren Oberfläche. Drehe den Motor oder fahre mit der Maus über ein Teil, um seinen Namen zu lesen. Die Auswahl erscheint auch vor verdeckenden Bauteilen.
 - Der Pfeil am Etikett öffnet die Beschriftungseinstellungen. **Einzelteile** zeigt die detaillierten Namen schon aus der Entfernung. **Kompakt** reduziert die Zahl der Linien. **Katalogdaten** ergänzt die BMW-Teilenummer, sofern der Eintrag eindeutig ist, sonst Tafel und Position. Mit **L** schaltest du die Beschriftung ein und aus.
 
@@ -47,18 +53,18 @@ Unter **Gehäuse** siehst du den Motor ohne Ansaugung, Abgasstrang und Kabelbaum
 
 ## Kühlkreise im Fahrzeug
 
-Unter **Baugruppen → Fahrzeugkühlung** lassen sich [Kühlmodul und Lüfter](https://valihar.github.io/BMW-B48/#radiator), [Ausgleichsbehälter und Zusatzkühler](https://valihar.github.io/BMW-B48/#reservoir), [Niedertemperaturkreis](https://valihar.github.io/BMW-B48/#lowTemp) und [Batterieleitungen](https://valihar.github.io/BMW-B48/#batteryLines) öffnen. Sie haben eine eigene Ansicht, damit der Kühler in Einbaulage den Motor frei sichtbar lässt.
+Unter **Kühlung → Gruppen & Teile** lassen sich [Kühlmodul und Lüfter](https://valihar.github.io/BMW-B48/#radiator), [Ausgleichsbehälter und Zusatzkühler](https://valihar.github.io/BMW-B48/#reservoir), [Niedertemperaturkreis](https://valihar.github.io/BMW-B48/#lowTemp) und [Batterieleitungen](https://valihar.github.io/BMW-B48/#batteryLines) öffnen. Sie haben eine eigene Ansicht, damit der Kühler in Einbaulage den Motor frei sichtbar lässt.
 
 [![Kühlmodul in der Explosionsansicht mit Lüfter, Zarge und Haltern](docs/radiator.jpg)](https://valihar.github.io/BMW-B48/#radiator)
 
 ## Bedienung
 
-- Oben wechselst du zwischen **Übersicht**, **Gehäuse**, **Kurbeltrieb** und **Kabelbaum**. Jede Ansicht merkt sich Kameraposition, Beschriftungen und Reglerstand. Im Browser funktionieren auch **Zurück** und **Vorwärts**. Mit **R** setzt du alle Ansichten zurück.
+- Unter **Motor** wechselst du zwischen **Gesamt**, **Innenleben**, **Gehäuse**, **Kurbeltrieb** und **Kabelbaum**. Jede Ansicht merkt sich Kameraposition, Beschriftungen und Reglerstand. Im Browser funktionieren auch **Zurück** und **Vorwärts**. Mit **R** setzt du alle Ansichten zurück.
 - Ziehen oder die Pfeiltasten drehen den Motor. Mit gedrückter Umschalttaste verschiebst du ihn. Das Mausrad oder zwei Finger ändern die Vergrößerung.
 - Das Kameramenü mit dem Würfelsymbol bietet sieben Blickwinkel. Mit den Tasten **1** bis **7** wählst du Perspektive, Einlassseite, Abgasseite, Riementrieb, Getriebeseite, Oberseite oder Unterseite.
 - Die Tasten an den Enden des Schiebereglers springen zur Einbaulage oder zur vollständigen Explosionsansicht. Im **Kurbeltrieb** stellst du stattdessen den Kurbelwinkel von 0 bis 360° ein. Die Wiedergabe zeigt die Bewegung in Zeitlupe. Unter dem Regler steht der Weg der beiden Kolbenpaare ab dem oberen Totpunkt.
-- Unter **Baugruppen** kannst du eine Gruppe aufklappen oder mit **Ansehen** gemeinsam betrachten. Ein Klick auf ein Teil zeigt Funktion, Tafel und Position. **Zeichnung** öffnet den Katalog bei BMW Sklep. Die Tafelnummer führt zu RealOEM.
-- **/** öffnet die Suche nach Namen, Tafeln und Teilenummern. Gib zum Beispiel `11 22 8 507 622` ein und drücke die Eingabetaste. Im [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) leuchten die acht Schrauben M12 × 1,5 × 26 auf. **Einzeln ansehen** blendet die übrigen Teile aus. Der Pfeil im Detailfenster führt zurück zur Trefferliste.
+- In **Gruppen & Teile** kannst du ein System aufklappen und eine Baugruppe über den Würfel öffnen. Ein Klick auf ein Teil zeigt Funktion, Tafel und Position. **Zeichnung** öffnet die deutschsprachige Katalogtafel.
+- **/** durchsucht das ganze Fahrzeug nach Systemen, Gruppen, Teilen, Tafeln und BMW-Nummern. Gib zum Beispiel `11 22 8 507 622` ein und drücke die Eingabetaste. Im [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) leuchten die acht Schrauben M12 × 1,5 × 26 auf. **Einzeln ansehen** blendet die übrigen Teile aus. Der Pfeil im Detailfenster führt zurück zur Trefferliste.
 - **Esc** schließt das offene Menü oder führt eine Ebene zurück. Der Download speichert die komplette Anwendung als einzelne HTML-Datei.
 
 ## Wie genau ist das Modell?
@@ -106,7 +112,7 @@ Die [Referenztabelle](assets/catalog.tsv) enthält die Katalogdaten getrennt von
 
 ## Bewegung
 
-Im [Kurbeltrieb](https://valihar.github.io/BMW-B48/#kurbeltrieb) berechnet der Viewer aus 94,6 mm Hub und [148,2 mm Pleuellänge](https://www.realoem.com/bmw/enUS/showparts?diagId=11_9055&id=61EE-EUR---U11-BMW-X1+23iX) die Lage der Kolbenbolzen und den Pleuelwinkel. Zylinder 1 und 4 laufen zusammen, 2 und 3 sind um 180° versetzt. Der Regler zeigt eine mechanische Umdrehung. Verbrennung und Ventilsteuerzeiten sind dabei ausgeblendet.
+Im [Kurbeltrieb](https://valihar.github.io/BMW-B48/#kurbeltrieb) berechnet der Viewer aus 94,6 mm Hub und [148,2 mm Pleuellänge](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/11/11_9055/) die Lage der Kolbenbolzen und den Pleuelwinkel. Zylinder 1 und 4 laufen zusammen, 2 und 3 sind um 180° versetzt. Der Regler zeigt eine mechanische Umdrehung. Verbrennung und Ventilsteuerzeiten sind dabei ausgeblendet.
 
 ## Lokal starten
 
@@ -145,23 +151,23 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Baugruppen, Texte und Zielpositionen | [assemblies.ts](src/catalog/assemblies.ts) |
 | Einzelteile, Tafeln und Abstände in Detailansichten | [components/](src/catalog/components/), nach Teilsystem gegliedert |
 | Teilenummern, Mengen, Varianten und Suche | [oem.ts](src/catalog/oem.ts), [lookup.ts](src/catalog/lookup.ts) |
-| Links zu den Zeichnungen | [references.ts](src/catalog/references.ts) |
+| Links zu den Zeichnungen und ursprüngliche Katalogquellen | [references.ts](src/catalog/references.ts), [catalogueSources.ts](src/catalog/catalogueSources.ts) |
 | Gemeinsame Maße, Grundformen und Schrauben | [dimensions.ts](src/model/dimensions.ts), [primitives.ts](src/model/primitives.ts), [fasteners.ts](src/model/fasteners.ts) |
 | Block, Dichtflächen, Ölkanäle und Ölwanne | [castings/](src/model/castings/), [profiles.ts](src/model/profiles.ts) |
 | Bauteilauswahl und Abstände der Gehäuseansicht | [casings.ts](src/viewer/casings.ts) |
 | Kurbeltrieb, Ausgleichswellen und Ölpumpe | [crank](src/model/crank/) |
 | Zylinderkopf, Zündung und Ventiltrieb | [head](src/model/head/) |
 | Luft, Einspritzung, Tankentlüftung, Turbo und Abgas | [induction](src/model/induction/) |
-| Fahrzeugsysteme, Einbaulage und Sichtbarkeit | [vehicle/](src/model/vehicle/), [vehicleAssemblies.ts](src/catalog/vehicleAssemblies.ts), [vehicleSections.ts](src/viewer/vehicleSections.ts), [vehicleMotion.ts](src/viewer/vehicleMotion.ts) |
+| Fahrzeugsysteme, Einbaulage und Sichtbarkeit | [vehicle/](src/model/vehicle/), [vehicleAssemblies.ts](src/catalog/vehicleAssemblies.ts), [systems.ts](src/viewer/systems.ts), [vehicleSections.ts](src/viewer/vehicleSections.ts), [vehicleMotion.ts](src/viewer/vehicleMotion.ts) |
 | Steuertrieb, Kühlung, Filter und Anlasser | [accessories](src/model/accessories/) |
 | Steuergerät, Sensoren, Stecker und Kabelwege | [electrical](src/model/electrical/) |
 | Bewegung von Kurbelwelle, Pleueln und Kolben | [crankMotion.ts](src/viewer/crankMotion.ts) |
-| Ansichten, Links, gespeicherte Kamerapositionen und Tastenkürzel | [navigation.ts](src/viewer/navigation.ts), [camera.ts](src/viewer/camera.ts), [app.ts](src/viewer/app.ts) |
+| Ansichten, Links, gespeicherte Kamerapositionen und Tastenkürzel | [navigation.ts](src/viewer/navigation.ts), [systemNav.ts](src/viewer/systemNav.ts), [camera.ts](src/viewer/camera.ts), [app.ts](src/viewer/app.ts) |
 | Bedienoberfläche, Teileliste und Suchtreffer | [page.html](src/viewer/page.html), [panels.ts](src/viewer/panels.ts), [catalogPanel.ts](src/viewer/catalogPanel.ts) |
 | Logo und vereinfachtes Symbol für den Browser-Tab | [logo.svg](src/viewer/logo.svg), [favicon.svg](src/viewer/favicon.svg) · Der Build bettet beide in die HTML-Datei ein. |
 | Farben, Bedienelemente, Seitenleiste und mobile Ansicht | [style.css](src/viewer/style.css), [catalog.css](src/viewer/catalog.css), [responsive.css](src/viewer/responsive.css) |
-| Gruppen, Filter und Teilebaum | [groups.ts](src/viewer/groups.ts), [groupPanel.ts](src/viewer/groupPanel.ts), [explorer.css](src/viewer/explorer.css) |
-| Bildausschnitt, Gehäuse und Darstellung | [frame.ts](src/viewer/frame.ts), [renderer.ts](src/viewer/renderer.ts), [raster.ts](src/viewer/raster.ts) |
+| Gruppen, Filter und Teilebaum | [groups.ts](src/viewer/groups.ts), [groupPanel.ts](src/viewer/groupPanel.ts), [explorer.ts](src/viewer/explorer.ts), [explorer.css](src/viewer/explorer.css) |
+| Bildausschnitt, Gehäuse und Darstellung | [frame.ts](src/viewer/frame.ts), [focus.ts](src/viewer/focus.ts), [renderer.ts](src/viewer/renderer.ts), [raster.ts](src/viewer/raster.ts) |
 | Sichtbare Oberflächen, Beschriftungen und Platzierung | [surface.ts](src/viewer/surface.ts), [labels.ts](src/viewer/labels.ts), [placement.ts](src/viewer/placement.ts) |
 | Geometrie komprimieren und HTML erzeugen | [geometry.ts](scripts/geometry.ts), [build.ts](scripts/build.ts) |
 | Verschattung vorberechnen | [bake.ts](scripts/bake.ts), [bake.cpp](scripts/bake.cpp) |
@@ -174,21 +180,21 @@ Die Ölstandsonde sitzt in [sump.ts](src/model/castings/sump.ts). Dort legt `soc
 
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
-[Die Modelltests](tests/model.ts) prüfen mit 482 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen am Saugkorb, an den vorderen Radnaben und im Tunnel unter dem Tank. Die [Prüfung der Leitungen](tests/thermal.ts) erfasst 15 Schlauchverbindungen und 18 Anschlüsse. Weitere Tests prüfen [Achsen und Lenkung](tests/axles.ts), [Karosserie](tests/bodywork.ts) und [Getriebe](tests/gearbox.ts). Die Tests kontrollieren außerdem die Ausrichtung von 53 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+[Die Modelltests](tests/model.ts) prüfen mit 482 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen am Saugkorb, an den vorderen Radnaben und im Tunnel unter dem Tank. Die [Prüfung der Leitungen](tests/thermal.ts) erfasst 15 Schlauchverbindungen und 21 Anschlüsse. Weitere Tests prüfen [Achsen und Lenkung](tests/axles.ts), [Karosserie](tests/bodywork.ts) und [Getriebe](tests/gearbox.ts). Die [Prüfung des Motorraums](tests/bodywork.ts) kontrolliert die Sicht auf acht markante Stellen aus der vorderen Kameraposition. Die Tests kontrollieren außerdem die Ausrichtung von 53 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
-Die [Navigationstests](tests/navigation.ts) prüfen 86 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
+Die [Navigationstests](tests/navigation.ts) prüfen 95 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
 
 ## Quellen und Grenzen
 
-Die Maße und Formen basieren auf [BMW-Daten](https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3) und Teilezeichnungen der Variante [U11 23iX, 61EE](https://www.realoem.com/bmw/enUS/partgrp?id=61EE-EUR---U11-BMW-X1+23iX). Die Vergleichszeichnungen stammen aus den Bereichen [Motor](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/silnik), [Motorelektrik](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/silnik-elektryka) und [Kraftstoff und Luft](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/mieszanka-paliwowa). Die Zeichnungen sind extern verlinkt. Die Geometrie entsteht im Projekt aus eigenen 3D-Formen.
+Die Maße und Formen basieren auf [BMW-Daten](https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3) und Teilezeichnungen der Variante [U11 23iX, 61EE](https://www.realoem.com/bmw/de/partgrp?id=61EE-EUR---U11-BMW-X1+23iX). Die Anwendung verlinkt auf 115 Zeichnungen im deutschsprachigen BMW ETK, etwa [Motor](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/11/11_9077/) und [Motorkabelbaum](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/12/12_2916/). März 2025 ist die Vorauswahl im Katalog. Für elf dort leere Tafeln verweist die Anwendung über die Tafelnummer auf die deutsche Ausgabe von RealOEM. Die Geometrie entsteht im Projekt aus eigenen 3D-Formen.
 
-Für die Haube dienten die [Innenansicht einer U11-Motorhaube](https://www.ebay.com/itm/267206319723) und der [Umriss des Ersatzteils 41 00 9 629 102](https://aletoparts.com/detail/the-bare-hood-of-the-bmw-x1-u11-24-25-2023-25/) als Vergleich. Die Heizungsrohre orientieren sich an [Tafel 64_2842](https://www.realoem.com/bmw/enUS/showparts?diagId=64_2842&id=61EE-EUR---U11-BMW-X1+23iX), der verzweigte Rücklauf an [64_2797](https://www.realoem.com/bmw/enUS/showparts?diagId=64_2797&id=61EE-EUR---U11-BMW-X1+23iX) und die Ausströmer an [64_2799](https://www.realoem.com/bmw/enUS/showparts?diagId=64_2799&id=61EE-EUR---U11-BMW-X1+23iX).
+Für die Haube dienten die [Innenansicht einer U11-Motorhaube](https://www.ebay.com/itm/267206319723) und der [Umriss des Ersatzteils 41 00 9 629 102](https://aletoparts.com/detail/the-bare-hood-of-the-bmw-x1-u11-24-25-2023-25/) als Vergleich. Die Heizungsrohre orientieren sich an [Tafel 64_2842](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/64/64_2842/), der verzweigte Rücklauf an [64_2797](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/64/64_2797/) und die Ausströmer an [64_2799](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/64/64_2799/).
 
 Für die Gussformen dienen Fotos der [Einlassseite mit Zylinderlaufbahnen](https://a.allegroimg.com/original/113ddd/a98847ae4931829bdf5368e831f4/BMW-2-U06-X1-U11-SILNIK-BLOK-DOL-TLOK-KORBOWOD-WAL-KORBOWY-B48N-B48A20P) und der [Abgasseite mit Zylinderkopf](https://a.allegroimg.com/original/114de0/5440e98b49909231e93883be6fdb/SILNIK-B48A20P-218-204-KM-BMW-X1-U11-2-U06-MINI-F65-F66-F67-2-0-COOPER-S) des B48A20P als Vergleich. Für die Unterseite und die Haube wurden Fotos der [Ölwanne 11 13 5 A6F 189](https://camp-parts.com/article/DYKQ/Original-BMW-Oelwanne-5A6F189-11135A6F189-NEU) und der [Motorabdeckung 11 14 7 935 407](https://prussianmotors.com/2023-2025-bmw-x1-u11-x2-u10-28i-228-engine-acoustic-plastic-trim-cover-oem/) mit den Katalogtafeln abgeglichen. Die Fotos bleiben bei den jeweiligen Anbietern.
 
-Die sechs Farben des Kabelbaums entsprechen den Positionen 01–06 der [Tafel 12_2916](https://www.realoem.com/bmw/enUS/showparts?diagId=12_2916&id=61EE-EUR---U11-BMW-X1+23iX). Sie helfen beim Zuordnen der Stränge. Die tatsächlichen Kabelfarben, Leitungswege, Steckerbelegungen und Einbauorte lassen sich daraus nicht ableiten. Die freien Enden am Getriebestrang zeigen die Grenze des Modells. Der 48-V-Elektromotor sitzt im Doppelkupplungsgetriebe und ist hier nicht dargestellt.
+Die sechs Farben des Kabelbaums entsprechen den Positionen 01–06 der [Tafel 12_2916](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/12/12_2916/). Sie helfen beim Zuordnen der Stränge. Die tatsächlichen Kabelfarben, Leitungswege, Steckerbelegungen und Einbauorte lassen sich daraus nicht ableiten. Die freien Enden am Getriebestrang zeigen die Grenze des Modells. Der 48-V-Elektromotor sitzt im Doppelkupplungsgetriebe und ist hier nicht dargestellt.
 
-Als weitere Vorlagen dienten Detailansichten von [Zylinderkopfhaube](https://camp-parts.com/article/ZEXA/Original-BMW-Zylinderkopfhaube-7952875-11127952875-NEU), [Saugrohr](https://hgmotors.de/Ansaugbruecke-Sauganlage-Orig-BMW-MINI-B48-1er-2er-X1-X2-1161-8487589-NEU), [Turbolader](https://hgmotors.de/Turbolader-Abgasturbolader-Original-BMW-B48-20i-23i-25i-1165-5A32F50-8489622-NEU), [Versorgungsmodul](https://www.bmspares.com.au/product/0000165501/) und [Ausgleichsbehälter](https://globalparts.co.uk/expansion-overflow-tanks/5A14990/expansion-tank-bmw-u06-x1-u11-x2-u10-coolant-reservoir-bottle-5a14990). Die Fahrzeugleitungen folgen den Tafeln zur [Kühlung](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/chlodnica). Die Lage der Hochdruckpumpe an der Haube, die Kabelwege und die Anschlüsse außerhalb des Motors bleiben angenähert. Varianten teilen sich teilweise eine Form.
+Als weitere Vorlagen dienten Detailansichten von [Zylinderkopfhaube](https://camp-parts.com/article/ZEXA/Original-BMW-Zylinderkopfhaube-7952875-11127952875-NEU), [Saugrohr](https://hgmotors.de/Ansaugbruecke-Sauganlage-Orig-BMW-MINI-B48-1er-2er-X1-X2-1161-8487589-NEU), [Turbolader](https://hgmotors.de/Turbolader-Abgasturbolader-Original-BMW-B48-20i-23i-25i-1165-5A32F50-8489622-NEU), [Versorgungsmodul](https://www.bmspares.com.au/product/0000165501/) und [Ausgleichsbehälter](https://globalparts.co.uk/expansion-overflow-tanks/5A14990/expansion-tank-bmw-u06-x1-u11-x2-u10-coolant-reservoir-bottle-5a14990). Die Fahrzeugleitungen folgen den Tafeln zur [Kühlung](https://www.bmw-etk.info/teile-katalog/prd/BMW/VT/P/U11/SAV/X1%2023iX/ECE/L/N/2025/03/62969/17/17_1817/). Die Lage der Hochdruckpumpe an der Haube, die Kabelwege und die Anschlüsse außerhalb des Motors bleiben angenähert. Varianten teilen sich teilweise eine Form.
 
 Die Zeichnungen enthalten keine vollständigen Fertigungsmaße. Außenformen, Innenkonturen, Lochabstände und Leitungswege sind rekonstruiert. Die Explosionsbahnen dienen der Veranschaulichung. Das Modell ist keine Montageanleitung.
 
@@ -200,4 +206,8 @@ Der Quellcode liegt auf `main`. GitHub Pages liefert die Wurzel von `gh-pages` a
 git subtree push --prefix dist origin gh-pages
 ```
 
-Die Lizenzhinweise für Three.js, Montserrat und esbuild stehen in [Lizenzen](Lizenzen/).
+## Lizenz und Unabhängigkeit
+
+Unabhängiges, inoffizielles Bildungsprojekt ohne Verbindung zur BMW AG. Alle Marken gehören ihren jeweiligen Inhabern. Das Modell ist eine Annäherung und für Reparatur oder Fertigung ungeeignet.
+
+Die [MIT-Lizenz](LICENSE) gilt nur für den eigenen Code und die selbst erstellten Projektinhalte. Rechte Dritter bleiben unberührt. Für Three.js, Montserrat, Inter und esbuild gelten die [beigefügten Lizenzhinweise](Lizenzen/). Die Weitergaberechte an den übernommenen [Katalogdaten](docs/catalogue-provenance.md) sind ungeklärt.

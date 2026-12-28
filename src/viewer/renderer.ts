@@ -51,10 +51,21 @@ export async function makeView(canvas: HTMLCanvasElement) {
    `,
       fragmentShader: `
     varying vec3 vN, vLocal;varying float vF,vA; uniform sampler2D atlas;uniform float emph,code,layer,opacity;uniform bool picking;uniform vec3 tint;
+    // Ordered coverage changes once per pixel, regardless of how many
+    // overlapping skins or small components are fading past that pixel.
+    float bayer(vec2 p){
+      vec2 b=mod(floor(p),2.);
+      return 2.*abs(b.x-b.y)+b.y;
+    }
     void main(){
       if(picking) {
-        gl_FragColor=layer<0.?vec4(0.):vec4(mod(code,256.0)/255.0,floor(code/256.0)/255.0,0.,1.);
+        if(layer<0. || opacity<1.) discard;
+        gl_FragColor=vec4(mod(code,256.0)/255.0,floor(code/256.0)/255.0,0.,1.);
         return;
+      }
+      if(layer>=0. && opacity<1.){
+        vec2 p=gl_FragCoord.xy;
+        if(opacity*64.<16.*bayer(p)+4.*bayer(p*.5)+bayer(p*.25)+.5) discard;
       }
       vec2 uv=normalize(vN).xy*.496+.5;uv.y=(uv.y+vF)/${nmat}.;
       vec3 c=texture2D(atlas,uv).rgb*(vA*.91+.09);
@@ -150,7 +161,9 @@ export async function makeView(canvas: HTMLCanvasElement) {
     ray.setFromCamera(pointer.set(x * 2 - 1, 1 - y * 2), camera);
     const layer = (name: string) => parts[name].material.uniforms.layer.value as number;
     const hits = ray.intersectObjects(
-      scene.children.filter((o) => o.visible && layer(o.name) >= 0),
+      scene.children.filter(
+        (o) => o.visible && layer(o.name) >= 0 && parts[o.name].material.uniforms.opacity.value === 1,
+      ),
       false,
     );
     return (hits.find((hit) => layer(hit.object.name) > 0) ?? hits[0])?.object.name;

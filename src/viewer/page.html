@@ -30,23 +30,24 @@
             <span class="brand">BMW B48<small>X1 xDrive23i · U11</small></span>
           </button>
         </h1>
-        <nav aria-label="Modellansichten">
-          <button id="overview" aria-pressed="true" aria-current="page">Übersicht</button>
-          <button id="housing" aria-pressed="false">Gehäuse</button>
-          <button id="drive" aria-pressed="false">Kurbeltrieb</button>
-          <button id="wiring" aria-pressed="false">Kabelbaum</button>
+        <nav aria-label="Fahrzeugsysteme">
+          <button id="navPrevious" data-i="down" aria-label="Vorherige Systeme" hidden></button>
+          <div id="systems">
+            <button id="overview" data-i="cube" aria-current="page">Fahrzeug</button>
+          </div>
+          <button id="navNext" data-i="down" aria-label="Weitere Systeme" hidden></button>
         </nav>
         <div class="utilities">
           <button
             id="list"
-            aria-label="Baugruppen durchsuchen"
+            aria-label="Gruppen und Teile durchsuchen"
             aria-controls="panel"
             aria-expanded="false"
             aria-keyshortcuts="/"
-            title="Baugruppen durchsuchen (/)"
+            title="Gruppen und Teile durchsuchen (/)"
             data-i="search"
           >
-            <span>Baugruppen</span><kbd>/</kbd>
+            <span>Suche</span><kbd>/</kbd>
           </button>
           <button
             id="save"
@@ -62,7 +63,12 @@
           <button hidden id="family" data-i="arrow">
             <span id="backLabel"></span><span id="familyName"></span>
           </button>
-          <button id="pieces" data-i="list" aria-controls="panel" title="Gruppen und Sichtbarkeit">
+          <button
+            id="pieces"
+            data-i="list"
+            aria-controls="panel"
+            title="Gruppen und Teile durchsuchen und einblenden"
+          >
             <span id="pieceCount"></span>
           </button>
           <button
@@ -110,7 +116,7 @@
           <div id="labelOptions" class="glass" role="group" aria-label="Beschriftungen anpassen" hidden>
             <h3>Beschriftungen<kbd>L</kbd></h3>
             <button data-level="auto" data-i="check">
-              Automatisch<small>Beim Zoomen zu Einzelteilen wechseln</small>
+              Automatisch<small>Fahrzeugsysteme, danach Baugruppen und beim Zoomen Einzelteile</small>
             </button>
             <button data-level="parts" data-i="check">
               Einzelteile<small>Auch in der Gesamtansicht</small>
@@ -136,7 +142,7 @@
         <button id="play" data-i="play" title="Animation abspielen" aria-label="Animation abspielen"></button>
         <div class="level">
           <label for="slider"
-            ><span id="quantity">Explosionsgrad</span><output id="pct" for="slider">100 %</output></label
+            ><span id="quantity">Explosionsgrad</span><output id="pct" for="slider">0 %</output></label
           >
           <div class="scrub">
             <button
@@ -145,7 +151,7 @@
               title="Montiert anzeigen"
               aria-label="Montiert anzeigen"
             ></button>
-            <input id="slider" type="range" min="0" max="100" step="1" value="100" style="--pct:100%" />
+            <input id="slider" type="range" min="0" max="100" step="1" value="0" style="--pct:0%" />
             <button
               id="end"
               data-i="next"

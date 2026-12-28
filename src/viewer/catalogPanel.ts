@@ -1,11 +1,4 @@
-import {
-  consumables,
-  searchable,
-  partRows,
-  searchParts,
-  groupFor,
-  type SearchId,
-} from '../catalog/lookup.ts';
+import { consumables, searchable, partRows, groupFor, type SearchId } from '../catalog/lookup.ts';
 
 function variantRow(v: import('../catalog/oem.ts').Variant) {
   const notes = [v.spec, v.from && 'ab ' + v.from, v.until && 'bis ' + v.until, v.ended && 'ausgelaufen']
@@ -36,29 +29,16 @@ export function partsList(id: SearchId) {
     <p class="small">Menge je Katalogposition. Sätze können mehrere Modellteile umfassen. ${rows.some((r) => r.variants.length > 1) ? 'Mehrere Nummern können Varianten oder linke und rechte Teile bezeichnen. ' : ''}Zuordnung abhängig von Bauzeit und Ausstattung.</p></div>`;
 }
 
-export function resultRows(query: string) {
-  const hits = searchParts(query);
-  if (!hits.length)
-    return '<p class="small">Kein Treffer im Modell. Suche nach Bezeichnung, Tafel oder Teilenummer.</p>';
-  return hits
-    .map((id) => {
-      const parent = groupFor(id);
-      const part = searchable[id];
-      const rows = partRows(id);
-      const plate =
-        rows.find(
-          (row) =>
-            row.plate.replace('_', '') === query.replace(/\D/g, '') ||
-            row.variants.some((v) => v.number === query.replace(/\s/g, '').toUpperCase()),
-        )?.plate ?? part.plates[0];
-      const position =
-        plate === part.plates[0]
-          ? part.callout
-          : rows
-              .filter((row) => row.plate === plate)
-              .map((row) => row.position)
-              .join(', ');
-      return `<button data-result="${id}"><b>${part.title}</b><small>${parent ? searchable[parent].title + ' · ' : ''}${plate} · Pos. ${position}</small></button>`;
-    })
-    .join('');
+export function resultReference(id: SearchId, query: string) {
+  const parent = groupFor(id);
+  const part = searchable[id];
+  const rows = partRows(id);
+  const key = query.replace(/[\s_-]/g, '').toUpperCase();
+  const match = rows.find(
+    (row) => row.plate.replace('_', '') === key || row.variants.some((v) => v.number === key),
+  );
+  const reference = match
+    ? match.plate + ' · Pos. ' + match.position
+    : part.plates[0] + ' · Pos. ' + part.callout;
+  return (parent ? searchable[parent].title + ' · ' : '') + reference;
 }

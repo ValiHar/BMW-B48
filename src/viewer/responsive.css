@@ -14,15 +14,26 @@
     display: none;
   }
 }
+@media (min-width: 721px) and (max-width: 1230px) {
+  #list span,
+  #list kbd {
+    display: none;
+  }
+  #list {
+    width: var(--size);
+    padding: 0;
+    margin: 0;
+  }
+}
 @media (max-width: 1090px) {
   #list kbd {
     display: none;
   }
-  nav {
-    gap: 20px;
+  #systems {
+    gap: 16px;
   }
-  nav button {
-    font-size: 13px;
+  #overview svg {
+    display: none;
   }
 }
 @media (max-width: 935px) {
@@ -49,9 +60,6 @@
   }
   .logo {
     width: 32px;
-  }
-  nav {
-    gap: 16px;
   }
   #panel {
     --pad: 17px;
@@ -181,11 +189,12 @@
   nav {
     grid-row: 2;
     grid-column: 1/-1;
-    justify-content: space-between;
-    gap: 0;
   }
-  nav button {
-    font-size: clamp(11px, 3.3vw, 14px);
+  #systems {
+    gap: 20px;
+  }
+  #systems button {
+    font-size: clamp(12px, 3.3vw, 14px);
   }
   #home {
     gap: 6px;
@@ -251,11 +260,10 @@
     gap: 12px;
     padding-inline: max(12px, env(safe-area-inset-left));
   }
-  nav {
-    justify-self: center;
-    gap: clamp(10px, 2vw, 24px);
+  #systems {
+    gap: 16px;
   }
-  nav button {
+  #systems button {
     font-size: 12px;
   }
   .brand {
@@ -327,10 +335,7 @@
   header {
     gap: 4px;
   }
-  nav {
-    gap: 10px;
-  }
-  nav button {
+  #systems button {
     font-size: 11px;
   }
   #dock {
@@ -355,9 +360,6 @@
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 500px) {
   .brand {
     display: none;
-  }
-  nav {
-    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

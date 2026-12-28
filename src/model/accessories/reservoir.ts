@@ -118,89 +118,99 @@ function sideCoolers(api: ModelTools) {
   box(clamp, m.trim, -316, 195, 416, 12, 5, 9);
 }
 
+// Split faces shared with the three hoses. Positions are estimates from
+// the installed view, in the same frame as the airbox and longitudinal rail.
+export const tankPorts = {
+  main: [616, 364, 214],
+  bottom: [532, 309, 90],
+  bleed: [529, 366, 91],
+} satisfies Record<string, Point3>;
+
+function pressureCap(api: ModelTools, tank: Group, x: number, y: number, z: number) {
+  const { part, box, m, ring, cyl } = api;
+  ring(tank, m.black, x, y - 32, z, 25, 20, 24);
+  for (const d of [29, 33, 37]) ring(tank, m.trimEdge, x, y - d, z, 26, 24, 1.6);
+  const cap = item(api, part('reservoirCaps'));
+  cap.position.set(x, y, z);
+  cyl(cap, m.black, 0, -13, 0, 29, 22, 'y', 36, 31);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    box(cap, m.trim, 30 * Math.sin(a), -12, 30 * Math.cos(a), 16, 21, 10, 4).rotation.y = a;
+  }
+  cyl(cap, m.trim, 0, -1.5, 0, 26, 3);
+  ring(cap, m.black, 0, 0, 0, 24, 22.5, 1.5);
+  // Raised warning, prohibition, steam and handbook marks on the flat insert.
+  cyl(cap, m.paper, -9, 0.5, -8, 8, 1, 'y', 3).rotation.y = Math.PI;
+  box(cap, m.black, -9, 1.1, -9, 1.6, 0.4, 4);
+  cyl(cap, m.black, -9, 1.1, -5.5, 0.9, 0.4);
+  ring(cap, m.white, -9, 0.5, 9, 6.6, 5.2, 1);
+  box(cap, m.white, -9, 0.5, 9, 13, 1, 1.4).rotation.y = 0.76;
+  for (const dx of [5, 9, 13]) box(cap, m.white, dx, 0.5, -9, 1.5, 1, 6).rotation.y = -0.25;
+  box(cap, m.white, 9, 0.5, -4, 13, 1, 1.5);
+  for (const dx of [6, 12]) box(cap, m.white, dx, 0.5, 9, 5, 1, 9).rotation.y = (dx - 9) * 0.04;
+}
+
 function vessels(api: ModelTools) {
   const { part, box, m, ring, cyl, bolt } = api;
   const main = item(api, part('mainTank')),
     small = item(api, part('secondaryTank'));
-  // 17_1818. Moulded lobes share a horizontal seam beneath the filler.
-  // The dark resin, low end pockets and side clip follow photos of 17135A14990.
-  for (const [x, y, w, h, d] of [
-    [370, 284, 39, 100, 69],
-    [398, 288, 40, 124, 83],
-    [432, 294, 45, 128, 86],
-    [470, 295, 49, 125, 81],
-  ]) {
-    box(main, m.trim, x, y, 275, w, h, d, 16);
-  }
-  box(main, m.trim, 455, 351, 275, 67, 61, 65, 17);
-
-  for (const z of [255, 295]) {
-    box(main, m.trim, 359, 273, z, 45, 43, 45, 18);
-    box(main, m.black, 359, 273, z, 48, 4, 48, 2);
-  }
-  for (const [x, w, d] of [
-    [370, 42, 74],
-    [398, 43, 88],
-    [432, 48, 91],
-    [470, 52, 86],
-  ]) {
-    box(main, m.black, x, 273, 275, w, 5, d, 2);
-    box(main, m.trimEdge, x, 273, 275, w + 1, 1.5, d + 1);
-  }
-  ring(main, m.trimEdge, 343, 333, 275, 9, 7, 5, 'y', 14);
-  box(main, m.trim, 351, 306, 275, 4, 58, 14, 1);
-
-  for (const z of [258, 266, 283, 291]) {
-    box(main, m.trim, 350, 302, z, 6, 51, 3, 1);
-  }
-  for (const x of [414, 450]) box(main, m.black, x, 274, 318, 3, 32, 5);
-  ring(main, m.black, 346, 287, 290, 8, 5, 19, 'x', 16);
-  cyl(main, m.dark, 341, 287, 290, 9, 5, 'x', 16);
-  ring(main, m.black, 386, 231, 275, 10, 7, 33, 'y', 16);
-  ring(item(api, part('tankGrommet')), m.rubber, 398, 220, 311, 10, 4, 9, 'y', 16);
-  box(main, m.black, 398, 228, 311, 16, 12, 14, 2);
-
-  for (const x of [393, 427]) {
-    box(small, m.trim, x, 280, 122, 46, 116, 76, 14);
-  }
-  box(small, m.black, 410, 291, 122, 86, 5, 81, 2);
-  for (let y = 249; y <= 285; y += 6) box(small, m.black, 410, y, 122, 83, 2, 79, 1);
-  for (const x of [395, 425]) box(small, m.trim, x, 270, 162, 3, 46, 3);
-  ring(small, m.black, 358, 311, 133, 9, 6, 26, 'x', 16);
-  ring(small, m.black, 410, 215, 122, 10, 7, 22, 'y', 16);
-  for (const [tank, x, y, z] of [
-    [main, 455, 380, 275],
-    [small, 399, 337, 122],
+  // 17_1818. The broad tank wraps around the front of the smaller rear
+  // vessel. Each moulded lobe carries the same horizontal weld flange.
+  for (const [tank, x, z, w, d, top] of [
+    [main, 576, 142, 54, 93, 388],
+    [main, 615, 137, 62, 114, 410],
+    [main, 652, 124, 56, 126, 410],
+    [main, 677, 99, 47, 105, 395],
+    [small, 527, 1, 57, 104, 406],
+    [small, 548, 11, 57, 114, 404],
   ] as const) {
-    ring(tank, m.black, x, y + 7, z, 18, 14, 18, 'y', 20);
-    for (const level of [4, 7, 10]) ring(tank, m.trimEdge, x, y + level, z, 19, 17.8, 1.5, 'y', 18);
-    const cap = item(api, part('reservoirCaps'));
-    cyl(cap, m.black, x, y + 19, z, 22, 17, 'y', 24, 23);
-    for (let n = 0; n < 6; n++) {
-      const a = (n * Math.PI) / 3;
-      box(cap, m.trim, x + 22 * Math.sin(a), y + 18, z + 22 * Math.cos(a), 8, 14, 4, 1.5).rotation.y = a;
-    }
-    cyl(cap, m.trim, x, y + 28, z, 17, 1.5, 'y', 20);
-    cyl(cap, m.paper, x - 6, y + 29, z, 6, 1, 'y', 3);
-    cyl(cap, m.trim, x - 6, y + 29.55, z, 3.8, 0.3, 'y', 3);
-    for (const d of [4, 9]) box(cap, m.paper, x + d, y + 29, z, 4, 1, 7);
+    const base = tank === small ? 303 : 277;
+    box(tank, m.trim, x, (top + base) / 2, z, w, top - base, d, 19);
+    box(tank, m.black, x, 322, z, w + 5, 5, d + 5, 2);
+    box(tank, m.trimEdge, x, 322, z, w + 6, 1.5, d + 6);
+    for (const dx of [-8, 8]) box(tank, m.black, x + dx, 327, z + d / 2, 3, 44, 4, 1);
   }
-  for (const [tank, x, y, z, dx] of [
-    [main, 510, 308, 275, -12],
-    [small, 354, 293, 97, 11],
-    [small, 465, 293, 97, -11],
+  box(small, m.trim, 550, 309, 41, 52, 54, 54, 14);
+  box(small, m.trim, 527, 315, 47, 38, 42, 38, 12);
+  for (const y of [291, 297, 303, 309, 315]) box(small, m.black, 550, y, 41, 54, 2, 56, 1);
+  cyl(main, m.trim, 627, 406, 145, 36, 13);
+  cyl(small, m.trim, 525, 402, 0, 33, 12);
+  ring(main, m.black, 667, 409, 83, 12, 9, 3);
+  pressureCap(api, main, 627, 451, 145);
+  pressureCap(api, small, 525, 447, 0);
+
+  const {
+    main: [x, y, z],
+    bleed,
+    bottom,
+  } = tankPorts;
+  ring(main, m.black, x, y, z - 15, 12, 8, 30, 'z');
+  ring(main, m.trimEdge, x, y, z - 4, 13, 10, 3, 'z');
+  ring(small, m.black, bleed[0], bleed[1], bleed[2] - 22, 9, 6, 44, 'z');
+  ring(small, m.black, bottom[0], bottom[1], bottom[2] - 16, 11, 7, 32, 'z');
+  ring(item(api, part('tankGrommet')), m.rubber, 614, 257, 158, 10, 4, 12);
+  box(main, m.black, 614, 274, 158, 17, 22, 16, 2);
+
+  // The two rear stand-offs bear on the raised bridge rib, the front
+  // fixing sits on the rail return, and the rubber foot sits on its shelf.
+  for (const [tank, x, z, dx, seat] of [
+    [main, 622, 69, -15, 261],
+    [small, 611, -7, -20, 246.5],
+    [small, 611, 39, -20, 246.5],
   ] as const) {
-    box(tank, m.black, x + dx, y, z, 30, 7, 13, 2);
-    ring(tank, m.black, x, y, z, 9, 3.2, 8, 'y', 16);
+    box(tank, m.black, x + dx, 288, z, 2 * Math.abs(dx), 7, 13, 2);
+    box(tank, m.black, x + dx * 2, 305, z, 10, 40, 13, 2);
+    ring(tank, m.black, x, 288, z, 9, 3.2, 8);
+    ring(tank, m.black, x, (285 + seat) / 2, z, 7, 3.2, 285 - seat);
     const fixing = item(api, part('tankBolts'));
-    cyl(fixing, m.steel, x, y - 6, z, 3, 20, 'y', 12);
-    bolt(fixing, x, y + 6.4, z, 'y', 5.8);
+    cyl(fixing, m.steel, x, 276, z, 3, 32, 'y', 12);
+    bolt(fixing, x, 294.4, z, 'y', 5.8);
   }
-  box(small, m.black, 451, 280, 149, 30, 6, 13, 2);
-  ring(small, m.black, 466, 280, 149, 9, 4, 7, 'y', 16);
+  box(small, m.black, 557, 321, 76, 15, 6, 26, 2);
+  ring(small, m.black, 557, 321, 89, 9, 4, 7);
   const latch = item(api, part('tankLatch'));
-  cyl(latch, m.rubber, 466, 275, 149, 8, 4, 'y', 14);
-  cyl(latch, m.black, 466, 282, 149, 4, 12, 'y', 14, 5.5);
+  cyl(latch, m.rubber, 557, 316, 89, 8, 4, 'y', 14);
+  cyl(latch, m.black, 557, 323, 89, 4, 12, 'y', 14, 5.5);
 }
 
 function auxiliaryPump(api: ModelTools) {

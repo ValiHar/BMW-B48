@@ -1,5 +1,5 @@
 import { vehicleSections } from './vehicleSections.ts';
-import { isVehicle } from '../catalog/vehicleAssemblies.ts';
+import { systems, systemIds, type SystemId } from './systems.ts';
 import {
   assemblyIds,
   families,
@@ -17,7 +17,7 @@ import type { Route, Family } from './navigation.ts';
 // A family is a list of assemblies. A filter within an assembly contains only
 // physical meshes. Neither changes the mounting points or explosion paths.
 type Sections<Id> = Record<string, Id[]>;
-const systems: Record<Family, Sections<AssemblyId>> = {
+const familySections: Record<Family, Sections<AssemblyId>> = {
   'Zylinderkopf und Ventiltrieb': {
     Aufbau: ['shroud', 'cover', 'head', 'headbolts', 'gasket'],
     Ventiltrieb: ['valvetronic', 'cams', 'valves', 'inlet', 'exhaust'],
@@ -245,42 +245,79 @@ export const palette = [
   '#e19bac',
   '#b2d588',
   '#bca4fe',
+  '#94c8ed',
 ];
 
 export interface Section {
   title: string;
   ids: MeshId[];
   family?: Family;
+  system?: SystemId;
 }
+// The overview filters span several systems, while the visibility tree
+// always uses the same primary hierarchy as the header.
+const transmissionSections: Sections<AssemblyId> = {
+  Getriebe: ['transmission'],
+  Steuerung: ['shiftControl'],
+  Kabelbaum: ['gearboxWiring'],
+};
+const overviewFilters = {
+  Motorraum: assemblyIds.filter((id) => !remoteParts.has(id)),
+  Antrieb: [...families.Kraftübertragung, ...families.Fahrwerk],
+  Versorgung: [...families.Bordnetz, ...families['Tank und Abgas'], 'batteryLines'],
+  Aufbau: [...families.Karosserie, ...families.Klimaanlage],
+} satisfies Sections<AssemblyId>;
+const combinedViews = Object.values(overviewFilters).map(expand);
+
+function engineSections(internal: boolean) {
+  return (Object.keys(families) as Family[])
+    .filter((family) => systems.motor.roots.includes(families[family][0]))
+    .map((family) => ({
+      family,
+      title: family,
+      ids: expand(families[family].filter((id) => !internal || inner.includes(id))),
+    }))
+    .filter((section) => section.ids.length);
+}
+
 function sections(route: Route): Section[] {
   switch (route.kind) {
-    case 'fahrzeug':
-      return Object.entries({
-        Motorraum: assemblyIds.filter((id) => !isVehicle(id) && id !== 'batteryLines'),
-        Antrieb: [...families.Kraftübertragung, ...families.Fahrwerk],
-        Versorgung: [...families.Bordnetz, ...families['Tank und Abgas'], 'batteryLines'],
-        Aufbau: [...families.Karosserie, ...families.Klimaanlage],
-      } satisfies Sections<AssemblyId>).map(([title, roots]) => ({ title, ids: expand(roots) }));
-    case 'innenleben':
     case 'overview':
-      return (
-        (Object.keys(families) as Family[])
-          // Vehicle hardware sits in front of the engine and has its own view.
-          .filter((family) => family !== 'Fahrzeugkühlung' && !isVehicle(families[family][0]))
-          .map((family) => ({
-            family,
-            title: family,
-            ids: expand(families[family].filter((id) => route.kind === 'overview' || inner.includes(id))),
-          }))
-          .filter((section) => section.ids.length)
-      );
+      return systemIds
+        .map((system) => ({
+          system,
+          title: systems[system].title,
+          ids: expand(systems[system].roots.filter((id) => !route.bay || !remoteParts.has(id))),
+        }))
+        .filter((section) => section.ids.length);
+    case 'innenleben':
+      return engineSections(true);
+    case 'system': {
+      if (route.id === 'motor') return engineSections(false);
+      const roots: AssemblyId[] = systems[route.id].roots;
+      // Most systems correspond to one existing family. The gearbox
+      // and xDrive have separate filters within Kraftübertragung.
+      const family = (Object.keys(families) as Family[]).find((name) =>
+        families[name].some((root) => root === roots[0]),
+      )!;
+      const entries = route.id === 'getriebe' ? transmissionSections : familySections[family];
+      return Object.entries(entries)
+        .map(([title, ids]) => ({
+          title,
+          ids: expand(ids.filter((id) => roots.includes(id))),
+        }))
+        .filter((section) => section.ids.length);
+    }
     case 'gehaeuse':
       return Object.entries(housing).map(([title, roots]) => ({
         title,
         ids: expand(roots).filter((id) => casingParts.has(id)),
       }));
     case 'group':
-      return Object.entries(systems[route.name]).map(([title, roots]) => ({ title, ids: expand(roots) }));
+      return Object.entries(familySections[route.name]).map(([title, roots]) => ({
+        title,
+        ids: expand(roots),
+      }));
     case 'assembly':
       return Object.entries(circuits[route.id] ?? { Einzelteile: members[route.id] }).map(([title, ids]) => ({
         title,
@@ -302,6 +339,10 @@ export class Groups {
   filter = -1;
   colored = false;
   showCasing = false;
+  showContext = false;
+  contextOpacity(progress: number) {
+    return this.route.kind === 'system' && this.showContext ? 0.2 * Math.max(0, 1 - progress / 0.4) : 0;
+  }
   get canShowCasing() {
     return (
       (this.route.kind === 'assembly' && this.route.id === 'harness') || this.route.kind === 'innenleben'
@@ -317,33 +358,35 @@ export class Groups {
     this.sections = sections(route);
     this.all = this.sections.flatMap((section) => section.ids);
     this.choices = this.all;
-    this.sections.forEach(({ ids, family }) => {
+    if (route.kind === 'overview' && route.bay) this.choose(0);
+    this.sections.forEach(({ ids, family }, i) => {
       for (const id of ids) {
-        const index = family
-          ? Object.keys(families).indexOf(family)
-          : route.kind === 'assembly'
-            ? this.all.indexOf(id)
-            : assemblyIds.indexOf(parentOf[id]);
+        const index =
+          route.kind === 'overview'
+            ? i
+            : family
+              ? Object.keys(families).indexOf(family)
+              : route.kind === 'assembly'
+                ? this.all.indexOf(id)
+                : assemblyIds.indexOf(parentOf[id]);
         this.colors.set(id, palette[index % palette.length]);
       }
     });
   }
   get isEngine() {
-    return this.route.kind === 'overview' || this.route.kind === 'innenleben';
+    return (this.route.kind === 'system' && this.route.id === 'motor') || this.route.kind === 'innenleben';
   }
   get filters() {
+    if (this.route.kind === 'overview') return ['Alle', ...Object.keys(overviewFilters)];
     if (this.isEngine) return [];
     return this.sections.length > 1 ? ['Alle', ...this.sections.map((s) => s.title)] : [];
   }
   choose(index: number) {
+    if (this.route.kind === 'overview' && this.route.bay && index !== 0) return;
     if (!Number.isInteger(index) || index < -1 || (index >= 0 && index + 1 >= this.filters.length)) return;
     this.filter = index;
-    this.choices = index < 0 ? this.all : this.sections[index].ids;
-    // Show the installation context of the powertrain without duplicating
-    // parts in the visibility tree or pulling the rear axle into the bay.
-    if (this.route.kind === 'fahrzeug' && index === 0) {
-      this.choices = this.all.filter((mesh) => !remoteParts.has(parentOf[mesh]));
-    }
+    if (index < 0) this.choices = this.all;
+    else this.choices = this.route.kind === 'overview' ? combinedViews[index] : this.sections[index].ids;
   }
   get removed() {
     let ids = this.hidden.get(this.filter);

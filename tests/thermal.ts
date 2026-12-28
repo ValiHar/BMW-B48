@@ -1,3 +1,4 @@
+import { tankPorts } from '../src/model/accessories/reservoir.ts';
 import assert from 'node:assert/strict';
 import { Box3, Mesh, TubeGeometry, Vector3, type Group } from 'three';
 import type { MeshId } from '../src/catalog/index.ts';
@@ -65,6 +66,9 @@ export function checkThermal(groups: Record<string, Group>) {
     ['plus48', rearPorts.positive],
     ['minus48', rearPorts.negative],
     ['earth48', rearPorts.ground],
+    ['ltDctTank', tankPorts.bleed],
+    ['ltTankHose', tankPorts.bottom],
+    ['heatReturn', tankPorts.main],
     ['ltDctHose', gearboxPorts.cold],
     ['ltCowlReturn', gearboxPorts.coolant],
     ['gearboxCoolant', gearboxPorts.back],

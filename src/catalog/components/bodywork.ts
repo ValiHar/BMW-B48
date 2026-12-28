@@ -183,7 +183,7 @@ export const bodywork = {
       '51_B642',
       '02',
       [-1570, 1356, 0],
-      'Die beiden offenen Tragrahmen stützen die äußeren Enden der Frontmaske.',
+      'Die beiden Tragrahmen stützen die äußeren Enden der Frontmaske. Der blaue Waschwasserstutzen ist zur Orientierung mit dargestellt. Die Katalogposition gilt nur für die Träger.',
     ),
     panelLockCover: placed(
       'Schlossabdeckung',

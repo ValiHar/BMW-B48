@@ -1,3 +1,4 @@
+import { tankPorts } from '../accessories/reservoir.ts';
 import type { ClimateTools } from './climate.ts';
 import type { Point3 } from '../types.ts';
 
@@ -190,11 +191,17 @@ function waterHoses({ m, item, box, ring, cyl, pipe, bolt }: ClimateTools) {
       [206, 186, -448],
       [190, 246, -394],
       [183, 316, -297],
-      [235, 413, -180],
-      [260, 429, -56],
-      [269, 432, 122],
-      [278, 400, 236],
-      [287, 325, 282],
+      [195, 340, -210],
+      [204, 362, -157],
+      [214, 425, -109],
+      [214, 430, -71],
+      [214, 430, 122],
+      [214, 422, 198],
+      [214, 395, 234],
+      [214, 343, 257],
+      [235, 308, 274],
+      [280, 290, 289],
+      [293, 267, 289],
       [293, 218, 289],
       branch,
       [267, 169, 261],
@@ -206,7 +213,19 @@ function waterHoses({ m, item, box, ring, cyl, pipe, bolt }: ClimateTools) {
   pipe(
     back,
     m.rubber,
-    [branch, [322, 183, 289], [341, 187, 309], [376, 187, 309], [386, 193, 288], [386, 215, 275]],
+    [
+      branch,
+      [322, 183, 289],
+      [341, 187, 309],
+      [376, 187, 309],
+      [397, 216, 303],
+      [425, 277, 292],
+      [496, 294, 276],
+      [578, 307, 264],
+      [615, 342, 250],
+      [616, 364, 237],
+      tankPorts.main,
+    ],
     10,
   );
   for (const [x, y, z] of [feed, outlet]) {
@@ -221,7 +240,8 @@ function waterHoses({ m, item, box, ring, cyl, pipe, bolt }: ClimateTools) {
     box(g, m.black, x, y + 15, z + 12, 12, 7, 10, 1);
   }
   cyl(back, m.black, 227, 145, 247, 14, 29, 'x', 16);
-  ring(back, m.steel, 386, 208, 275, 14, 9, 9);
+  const [tx, ty, tz] = tankPorts.main;
+  ring(back, m.steel, tx, ty, tz + 7, 14, 9, 9, 'z');
   ring(back, m.dark, 293, 183, 289, 15, 10, 9, 'y', 16);
   const bracket = item('heatStay', 354, 187, 312);
   ring(bracket, m.dark, 0, 0, 0, 14, 10, 17, 'x');
@@ -233,13 +253,11 @@ function waterHoses({ m, item, box, ring, cyl, pipe, bolt }: ClimateTools) {
   box(retainer, m.dark, 16, 0, 0, 11, 62, 18, 2);
   box(retainer, m.black, 26, -27, 0, 21, 10, 18, 3);
   bolt(retainer, 34, -27, 0, 'x', 4);
-  const end = item('heatEnd', 246, 422, -119);
-  end.rotation.y = 0.21;
-  end.rotation.x = -0.14;
-  box(end, m.trim, 15, -16, 0, 59, 7, 62, 5);
+  const end = item('heatEnd', 214, 430, -54);
+  box(end, m.trim, 0, -15, 0, 24, 7, 62, 3);
   for (const z of [-19, 19]) {
-    ring(end, m.black, 4, 3, z, 16, 12, 7, 'z');
-    ring(end, m.steel, 34, -10, z, 9, 4, 8);
+    ring(end, m.black, 0, 0, z, 13.5, 11.5, 7, 'z');
+    ring(end, m.steel, 0, -23, z, 8, 4, 24, 'x');
   }
   const plug = item('heatPlug', -465, 131, 113);
   cyl(plug, m.black, 0, 12, 0, 3.175, 9);

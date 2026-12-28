@@ -1,3 +1,4 @@
+import { tankPorts } from './reservoir.ts';
 import { rearPorts, gearboxPorts } from '../vehicle/interfaces.ts';
 import type { ModelTools } from '../model.ts';
 import type { Point3 } from '../types.ts';
@@ -118,9 +119,11 @@ function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings)
   for (const z of [339, 381]) clip('ltHoseClips', [396, 75, z], [-14, 14], 10);
   // Upper and lower branches share the expansion tank on 17_1818.
   const tank = line('ltTankHose', [
-    [410, 204, 122],
-    [410, 189, 122],
-    [429, 188, 171],
+    tankPorts.bottom,
+    [532, 309, 115],
+    [519, 294, 143],
+    [500, 247, 164],
+    [450, 203, 185],
     [435, 165, 208],
     [420, 115, 221],
     [410, 75, 227],
@@ -139,10 +142,13 @@ function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings)
       [268, 199, 111],
       [268, 222, 111],
       [268, 270, 111],
-      [271, 306, 105],
-      [288, 322, 118],
-      [314, 311, 133],
-      [345, 311, 133],
+      [271, 302, 132],
+      [310, 308, 164],
+      [408, 308, 167],
+      [489, 320, 165],
+      [529, 352, 144],
+      [529, 366, 116],
+      tankPorts.bleed,
     ],
     7.5,
   );

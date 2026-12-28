@@ -20,7 +20,7 @@ export const lowTemp = {
       'Schlauch zum Doppelkupplungsgetriebe',
       '17_1822',
       '03',
-      [255, 339, 0],
+      [255, 436, 0],
       'Der Schlauch verbindet den unteren Kühleranschluss mit dem Getriebewärmetauscher.',
     ),
     ltDctClip: placed(
@@ -34,7 +34,7 @@ export const lowTemp = {
       'Kühlerschlauch',
       '17_1822',
       '05',
-      [259, -49, 0],
+      [442, -88, 0],
       'Vom zweiten Anschluss des Kühlers führt der Schlauch zum Abzweig am Ausgleichsbehälter.',
     ),
     ltHoseClips: placed(
@@ -55,7 +55,7 @@ export const lowTemp = {
       'Entlüftung am Getriebe',
       '17_1822',
       '08',
-      [-530, -140, 0],
+      [-637, -135, 0],
       'Die dünnere Leitung führt vom Getriebe zum oberen Anschluss des Ausgleichsbehälters.',
     ),
     ltTankClip: placed(

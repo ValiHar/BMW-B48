@@ -1,3 +1,5 @@
+import { systems, systemIds } from '../src/viewer/systems.ts';
+import { explorer, searchViews } from '../src/viewer/explorer.ts';
 import { isVehicle } from '../src/catalog/vehicleAssemblies.ts';
 import assert from 'node:assert/strict';
 import { assemblyIds, families, hasBreakdown, members, meshIds, type MeshId } from '../src/catalog/index.ts';
@@ -27,6 +29,14 @@ function verify(route: Route, expected: Iterable<MeshId>) {
     groups.choose(i);
     const visible = groups.visible;
     assert(visible.size > 0);
+    const tree = explorer(
+      groups,
+      () => {},
+      () => {},
+      () => {},
+    ).html;
+    const listed = [...tree.matchAll(/data-mesh="([^"]+)"/g)].map((hit) => hit[1]);
+    assert.deepEqual(listed.sort(), [...visible].sort(), 'Explorers must list every item exactly once');
     assert.deepEqual(new Set(groups.rows.flatMap((row) => row.ids)), visible);
     for (const id of visible) assert(scope.has(id));
     groups.toggle([...visible]);
@@ -41,18 +51,36 @@ function verify(route: Route, expected: Iterable<MeshId>) {
   }
   views++;
 }
-verify({ kind: 'fahrzeug' }, meshIds);
-const installed = new Groups({ kind: 'fahrzeug' });
+verify(overview, meshIds);
+const installed = new Groups(overview);
 installed.choose(0);
 assert(installed.visible.has('gearboxBody') && installed.visible.has('hoodSkin'));
 assert(!installed.visible.has('propTube') && !installed.visible.has('saddleTank'));
 installed.choose(1);
 assert(installed.visible.has('propTube') && !installed.visible.has('hoodSkin'));
-assert.equal(initialPose({ kind: 'fahrzeug' }).progress, 0);
+assert.equal(initialPose(overview).progress, 0);
 const added = assemblyIds.filter(isVehicle);
 const vehicle = new Set([...added, ...families.Fahrzeugkühlung].flatMap((id) => members[id]));
 const engineMeshes = meshIds.filter((id) => !vehicle.has(id));
-verify(overview, engineMeshes);
+const motor: Route = { kind: 'system', id: 'motor' };
+assert.deepEqual(new Set(new Groups(motor).all), new Set(engineMeshes));
+assert.deepEqual(systemIds.flatMap((id) => systems[id].roots).sort(), [...assemblyIds].sort());
+for (const id of systemIds) {
+  const route: Route = { kind: 'system', id };
+  verify(
+    route,
+    systems[id].roots.flatMap((root) => members[root]),
+  );
+  assert.deepEqual(searchViews(systems[id].title)[0].route, route);
+}
+const panel = explorer(
+  installed,
+  () => {},
+  () => {},
+  () => {},
+).html;
+assert(panel.includes('id="partSearch"'));
+
 assert.equal(engineMeshes.length + vehicle.size, meshIds.length);
 verify({ kind: 'gehaeuse' }, casingParts);
 verify({ kind: 'kurbeltrieb' }, movingParts);
@@ -64,6 +92,7 @@ for (const name of familyNames)
 for (const id of assemblyIds.filter(hasBreakdown)) verify({ kind: 'assembly', id }, members[id]);
 
 const nav = new Navigation();
+nav.visit(motor, initialPose(overview));
 const engine = nav.groups;
 assert.equal(engine.units.length, assemblyIds.length - families.Fahrzeugkühlung.length - added.length);
 engine.colored = true;
@@ -88,7 +117,7 @@ verify(
   internal.units.flatMap((id) => members[id]),
 );
 internal.toggle(['crank']);
-nav.visit(overview, mounted);
+nav.visit(motor, mounted);
 assert(engine.visible.has('crank'));
 assert(!internal.visible.has('crank'));
 assert(!individualLabels(pose));

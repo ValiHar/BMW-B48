@@ -1,4 +1,5 @@
-import { meshIds, parentOf, type PartId } from '../catalog/index.ts';
+import { meshIds, parentOf, type PartId, type AssemblyId } from '../catalog/index.ts';
+import { systemOf, type SystemId } from './systems.ts';
 
 export interface Surface {
   width: number;
@@ -7,8 +8,9 @@ export interface Surface {
   owner: Uint16Array;
 }
 
-export interface Mark {
-  id: PartId;
+export type LabelId = PartId | SystemId;
+export interface Mark<Id extends LabelId = PartId> {
+  id: Id;
   x: number;
   y: number;
   area: number;
@@ -21,6 +23,7 @@ export function markerPositions(
   H: number,
   top: number,
   bottom: number,
+  minPixels = 3,
 ) {
   const { width: w, height: h, owner } = surface;
   const keys = new Map<PartId, number>();
@@ -59,14 +62,59 @@ export function markerPositions(
         image[i + 1] === key && image[i + w] === key
           ? Math.min(margin[i], 1 + Math.min(margin[i + 1], margin[i + w]))
           : 0;
-      const score = Math.min(margin[i], 10) - 0.055 * Math.hypot(x - s.sumX / s.area, y - s.sumY / s.area);
+      // Prefer the actual filter lid and tank caps over the intake scoop
+      // or a remote radiator. Keep a safe margin inside the visible patch.
+      const mesh = meshIds[owner[i] - 1];
+      const landmark = !individual && margin[i] >= 3 && (mesh === 'airLid' || mesh === 'reservoirCaps');
+      const score =
+        (landmark ? 12 : 0) +
+        Math.min(margin[i], 10) -
+        0.055 * Math.hypot(x - s.sumX / s.area, y - s.sumY / s.area);
       if (score > s.score) {
         s.score = score;
         s.x = ((x + 0.5) * W) / w;
         s.y = ((y + 0.5) * H) / h;
       }
     }
-  return patches.filter((p) => p.area >= 3).sort((a, b) => b.area - a.area);
+  return patches.filter((p) => p.area >= minPixels).sort((a, b) => b.area - a.area);
+}
+
+// A long hose may cover more pixels than its radiator. Prefer the
+// recognizable hardware when visible, and use another exposed assembly
+// of the same system when rotating the car hides it.
+const landmarks: Record<SystemId, AssemblyId> = {
+  motor: 'shroud',
+  getriebe: 'transmission',
+  xdrive: 'rearAxle',
+  fahrwerk: 'struts',
+  kuehlung: 'radiator',
+  bordnetz: 'energy',
+  'tank-abgas': 'fuelTank',
+  karosserie: 'hood',
+  klima: 'airDucts',
+};
+
+export function systemMarkers(marks: Mark[]) {
+  const candidates = marks
+    .map((mark) => {
+      const id = systemOf(mark.id);
+      return { mark, id, score: mark.area * (landmarks[id] === mark.id ? 4 : 1) };
+    })
+    .sort((a, b) => b.score - a.score);
+  const chosen = new Map<SystemId, Mark<SystemId>>();
+  // Give adjacent systems another chance to pick separated dots before
+  // accepting a tight grouping, especially in the engine compartment.
+  for (const distance of [18, 8]) {
+    for (const {
+      mark: { x, y, area },
+      id,
+    } of candidates) {
+      if (chosen.has(id)) continue;
+      if ([...chosen.values()].some((p) => Math.hypot(p.x - x, p.y - y) < distance)) continue;
+      chosen.set(id, { id, x, y, area });
+    }
+  }
+  return [...chosen.values()];
 }
 
 // Resolve thin leads on touch screens using only pixels in front of the depth buffer.

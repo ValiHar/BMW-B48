@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parentOf, meshIds, type MeshId } from '../src/catalog/index.ts';
 import { consumables, partRows, searchParts } from '../src/catalog/lookup.ts';
-import { references, type Plate } from '../src/catalog/references.ts';
+import { sourceUrlFor, type Plate } from '../src/catalog/catalogueSources.ts';
 import { drawings } from '../src/catalog/oem.ts';
 import { counted, paired, bothValveTrains } from './quantities.ts';
 
@@ -51,14 +51,13 @@ for (const line of input) {
   const [source, index, code, pos, num, qty] = fields;
   assert(Object.hasOwn(drawings, code), line);
   const plate = code as Plate;
-  const [ref] = references([plate]);
   sources.add(code);
   const book = source === '61EE';
   if (book) {
     assert.equal(Number(index), 9 + primary++, line);
     workPlates.add(code);
   } else assert.equal(source, 'BMW Sklep');
-  const sourceUrl = book ? ref.realOEM : ref.drawing;
+  const sourceUrl = sourceUrlFor(plate, book);
   if (!qty) {
     assert(
       !book &&

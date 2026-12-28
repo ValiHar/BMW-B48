@@ -10,7 +10,7 @@ export function bonnetInner(
   hood: Group,
   skin: (u: number, t: number) => Point3,
 ) {
-  function stamp(q: Shape, drop: number, depth: number, finish = m.steel) {
+  function stamp(q: Shape, drop: number, depth: number, finish = m.trimEdge) {
     const panel = extrude(hood, finish, q, depth);
     const input = panel.geometry.attributes.position;
     const points: number[] = [],
@@ -126,7 +126,7 @@ export function bonnetInner(
     39,
   );
   roll.holes.push(poly(window, 38, true));
-  stamp(roll, 23, 13, m.al);
+  stamp(roll, 23, 13, m.black);
   const rim = poly(
     [
       [-673, 119],
@@ -150,7 +150,7 @@ export function bonnetInner(
     ],
     24,
   );
-  stamp(rim, 11, 15, m.al);
+  stamp(rim, 11, 15, m.black);
   for (const s of [-1, 1]) {
     const anchor = poly(
       [
@@ -168,7 +168,7 @@ export function bonnetInner(
       [534, 112, 7],
     ])
       hole(anchor, s * x, y, r, r, 12);
-    stamp(anchor, 22, 10, m.al);
+    stamp(anchor, 22, 10, m.black);
     // Stiffening stampings visible through the central opening.
     const rib = poly(
       [
@@ -185,7 +185,7 @@ export function bonnetInner(
       ].map(([x, y]) => [s * x, y]),
       20,
     );
-    stamp(rib, 8, 7, m.milled);
+    stamp(rib, 8, 7, m.trim);
     const tab = poly(
       [
         [229, 425],

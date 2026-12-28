@@ -1,3 +1,5 @@
+import { carrierTrim, sideFinisher } from './bayFinishing.ts';
+import { cowlTrim } from './bodyCowl.ts';
 import { bonnetInner } from './bodyBonnet.ts';
 import { tower, rail } from './bodyStructure.ts';
 import type { MeshId } from '../../catalog/index.ts';
@@ -10,6 +12,7 @@ import { hardware } from './rearHardware.ts';
 export function bodywork(api: ModelTools) {
   const tools = { ...api, ...hardware(api) };
   frontStructure(tools);
+  cowlTrim(tools);
   undertray(tools);
   upperPanel(tools);
   bumper(tools);
@@ -302,16 +305,19 @@ function undertray({ m, item, poly, shelf, hole, slot, box, ring, cyl, fastener 
 
 // 51_B642. The folded upper tie panel carries both lamp brackets and
 // the two diagonal members in front of the condenser.
-function upperPanel({ item, m, box, poly, hole, shelf, face, slot, fastener, ring }: Tools) {
+function upperPanel(api: Tools) {
+  const { item, m, box, poly, hole, shelf, face, slot, fastener, ring } = api;
   const upper = item('panelBeam', [100, 407, 0]);
   const plan = poly(
     [
       [-594, 517],
-      [-376, 655],
-      [-182, 663],
-      [0, 652],
-      [182, 663],
-      [376, 655],
+      [-430, 548],
+      [-313, 481],
+      [-193, 528],
+      [0, 555],
+      [193, 528],
+      [313, 481],
+      [430, 548],
       [594, 517],
       [617, 616],
       [494, 718],
@@ -325,15 +331,24 @@ function upperPanel({ item, m, box, poly, hole, shelf, face, slot, fastener, rin
   for (const s of sides) {
     for (const [x, z, r] of [
       [455, 650, 32],
+      [291, 597, 19],
+      [229, 645, 12],
       [532, 615, 18],
       [353, 694, 17],
       [201, 707, 9],
     ])
       hole(plan, s * x, z, r, r, 16);
   }
-  shelf(upper, m.steel, plan, -11, 11);
-  box(upper, m.al, 0, -18, 738, 592, 24, 7, 3);
-  box(upper, m.light, 0, 1, 669, 676, 11, 13, 3);
+  for (const [x, z] of [
+    [-230, 565],
+    [122, 578],
+    [243, 541],
+  ])
+    hole(plan, x, z, 5);
+  shelf(upper, m.black, plan, -11, 11, 1.8);
+  carrierTrim(api, upper);
+  box(upper, m.trimEdge, 0, -18, 738, 592, 24, 7, 3);
+  box(upper, m.trimEdge, 0, -6, 571, 379, 17, 15, 3);
   const centre = item('panelLockCover', [100, 420, 727]);
   box(centre, m.trim, 0, 0, 0, 168, 21, 53, 7);
   box(centre, m.black, 0, 16, 19, 155, 27, 9, 3);
@@ -359,7 +374,8 @@ function upperPanel({ item, m, box, poly, hole, shelf, face, slot, fastener, rin
     );
     slot(plate, s * 578, 534, 32, 89, 13);
     hole(plate, 686 * s, 213, 15);
-    shelf(lamp, m.al, plate, 382, 18);
+    shelf(lamp, m.black, plate, 382, 18);
+    sideFinisher(api, lamp, s);
     ring(lamp, m.steel, 686 * s, 399, 213, 21, 6, 9, 'y', 14);
     const carrier = poly(
       [
@@ -556,7 +572,7 @@ function bonnet(api: Tools) {
   shell.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   shell.setIndex(indices);
   shell.computeVertexNormals();
-  hood.add(new T.Mesh(shell, m.al));
+  hood.add(new T.Mesh(shell, m.black));
   bonnetInner(api, hood, skin);
   for (const s of sides) {
     const x = 100 + 620 * s;
@@ -653,9 +669,10 @@ function locks({ item, m, box, ring, cyl, pipe, fastener }: Tools) {
       [-113, 359, 682],
       [244, 364, 694],
       [450, 369, 695],
-      [545, 368, 613],
-      [657, 372, 440],
-      [683, 375, 256],
+      [545, 338, 613],
+      [645, 341, 440],
+      [672, 342, 336],
+      [664, 342, 256],
     ],
     4,
   );
@@ -664,8 +681,8 @@ function locks({ item, m, box, ring, cyl, pipe, fastener }: Tools) {
     rear,
     m.rubber,
     [
-      [683, 375, 256],
-      [696, 382, 157],
+      [664, 342, 256],
+      [696, 378, 157],
       [788, 405, 26],
       [836, 382, -193],
       [840, 360, -434],
@@ -675,11 +692,11 @@ function locks({ item, m, box, ring, cyl, pipe, fastener }: Tools) {
     ],
     4,
   );
-  cyl(front, m.black, 683, 375, 256, 8, 43, 'z', 12);
+  cyl(front, m.black, 664, 342, 256, 8, 43, 'z', 12);
   for (const [x, y, z] of [
     [-110, 359, 682],
     [248, 364, 694],
-    [683, 375, 256],
+    [664, 342, 256],
     [836, 382, -193],
   ]) {
     const clip = item('hoodClamps', [x, y, z]);
@@ -694,7 +711,7 @@ function locks({ item, m, box, ring, cyl, pipe, fastener }: Tools) {
   fastener('hoodLeverScrew', [734, 97, -799], [-1, 0, 0], 5, 25);
   for (const [x, y, z] of [
     [501, 382, 640],
-    [684, 382, 251],
+    [664, 351, 251],
     [769, 123, -785],
   ]) {
     box(item('hoodPlugTabs', [x, y, z]), m.dark, 0, 0, 0, 19, 7, 31, 2);

@@ -4,6 +4,16 @@ import { side } from './lighting.ts';
 // camera and transforms are rasterized with a depth buffer in orthographic view.
 let depth: Float32Array, frame: ImageData, owner: Uint16Array;
 const buffers = new WeakMap<T.Object3D, Float32Array>();
+// The same 8 × 8 coverage mask as the WebGL renderer. Test once per
+// pixel, so the fade remains consistent even for deeply nested meshes.
+const coverage = Float32Array.from({ length: 64 }, (_, i) => {
+  const bayer = (shift: number) => {
+    const x = (i >> shift) & 1,
+      y = (i >> (3 + shift)) & 1;
+    return 2 * (x ^ y) + y;
+  };
+  return (16 * bayer(0) + 4 * bayer(1) + bayer(2) + 0.5) / 64;
+});
 export function raster(
   ctx: CanvasRenderingContext2D,
   scene: T.Scene,
@@ -26,6 +36,7 @@ export function raster(
     if (!o.visible) continue;
     const layer: number = o.material.uniforms.layer.value;
     const opacity: number = o.material.uniforms.opacity.value;
+    const fading = layer >= 0 && opacity < 1;
     const g = o.geometry,
       a = g.attributes,
       p = a.position.array,
@@ -56,7 +67,7 @@ export function raster(
     }
     const { emph, code, tint } = o.material.uniforms;
     const emp: number = emph.value,
-      index: number = layer < 0 ? 0 : code.value,
+      index: number = layer < 0 || fading ? 0 : code.value,
       color: T.Vector3 = tint.value;
     for (let f = 0; f < ix.length; f += 3) {
       let ia = ix[f],
@@ -88,6 +99,7 @@ export function raster(
           const z = aa * v[i + 2] + b * v[j + 2] + c * v[k + 2],
             l = py * W + px;
           if (z <= depth[l]) continue;
+          if (fading && opacity < coverage[(py & 7) * 8 + (px & 7)]) continue;
           depth[l] = z;
           owner[l] = index;
           const nx = v[i + 3] * aa + v[j + 3] * b + v[k + 3] * c,
