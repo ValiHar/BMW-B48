@@ -17,6 +17,7 @@ export function heightSensor(api: ModelTools, front?: { frame: Group; arm: Group
   box(body, m.dark, x, y, z + 25, 21, 22, 4, 1);
   box(body, m.void, x, y, z + 29, 14, 16, 1);
   for (const d of [-4, 0, 4]) box(body, m.steel, x + d, y, z + 29.7, 1, 6, 1);
+  api.socket(rear ? 'rear-height' : 'front-height', body, x, y, z + 30);
   cyl(body, m.black, x + 15, y, z, 15, 12, 'x', 18);
   cyl(body, m.steel, x + 22, y, z, 9, 7, 'x', 14);
 

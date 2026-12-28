@@ -22,6 +22,7 @@ const block: Route = { kind: 'assembly', id: 'block' };
 const routes: Route[] = [
   overview,
   engineBay,
+  { kind: 'luftweg' },
   { kind: 'innenleben' },
   ...systemIds.map<Route>((id) => ({ kind: 'system', id })),
   casing,
@@ -56,6 +57,22 @@ const bayPose = underHood.visit(engineBay, initialPose(overview));
 assert.equal(underHood.groups.filter, 0);
 assert(underHood.groups.visible.has('airLid') && underHood.groups.visible.has('reservoirCaps'));
 assert(!underHood.groups.visible.has('propTube'));
+assert(underHood.groups.visible.has('bulkheadLoom') && !underHood.groups.visible.has('rearSupplyLoom'));
+const air = parseRoute('#luftweg');
+assert.equal(tab(air), 'klima');
+const ducts = new Navigation();
+const airPose = ducts.visit(air, initialPose(overview));
+assert.equal(airPose.progress, 0);
+assert.deepEqual(ducts.parent, parseRoute('#klima'));
+for (const hash of ['#ventilation', '#airDucts']) {
+  const view = ducts.visit(parseRoute(hash), airPose);
+  assert.equal(view.progress, 0);
+  assert.deepEqual(ducts.parent, air);
+  assert.deepEqual(ducts.visit(ducts.parent, view), airPose);
+}
+const wiring = parseRoute('#vehicleHarness');
+assert.equal(tab(wiring), 'bordnetz');
+assert.equal(initialPose(wiring).progress, 0);
 assert.equal(tab(engineBay), 'overview');
 underHood.visit(parseRoute('#motor'), bayPose);
 assert.deepEqual(underHood.parent, engineBay);

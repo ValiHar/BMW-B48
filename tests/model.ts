@@ -27,6 +27,10 @@ import * as T from 'three';
 import { checkGearbox } from './gearbox.ts';
 import { checkBodywork } from './bodywork.ts';
 import { initialPose } from '../src/viewer/navigation.ts';
+import { checkFrontLoom } from './frontLoom.ts';
+import { checkBodyWiring } from './bodyWiring.ts';
+import { checkRearLoom } from './rearLoom.ts';
+import { checkAirflow } from './airflow.ts';
 import { checkThermal } from './thermal.ts';
 import { checkAxles } from './axles.ts';
 import { checkCatalog } from './catalog.ts';
@@ -37,6 +41,10 @@ checkGearbox(groups);
 checkBodywork(groups);
 checkAxles(groups);
 checkThermal(groups);
+checkFrontLoom(groups);
+checkBodyWiring(groups);
+checkRearLoom(groups);
+checkAirflow(groups);
 let bad = 0,
   rays = 0;
 function test(

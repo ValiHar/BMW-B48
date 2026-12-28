@@ -432,7 +432,7 @@ export const climate = {
       '64_2799',
       '05',
       [0, -525, 0],
-      'Die Klappen ermöglichen den Druckausgleich im Innenraum. Dargestellt sind zwei gleiche Einsätze ohne Absorber. Mit Absorber sind links und rechts unterschiedliche Teile vorgesehen.',
+      'Bei Überdruck strömt Luft direkt aus dem Innenraum durch die Klappen ins Freie. Sie haben keinen Zuluftkanal. Dargestellt sind zwei gleiche Einsätze ohne Absorber. Mit Absorber sind links und rechts unterschiedliche Teile vorgesehen.',
     ),
     grilleScrews: placed(
       'Blechschrauben der Ausströmer',

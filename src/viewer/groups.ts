@@ -1,3 +1,4 @@
+import { fittedView } from './connections.ts';
 import { vehicleSections } from './vehicleSections.ts';
 import { systems, systemIds, type SystemId } from './systems.ts';
 import {
@@ -34,7 +35,12 @@ const familySections: Record<Family, Sections<AssemblyId>> = {
     Hinterachse: ['propShaft', 'rearAxle'],
   },
   Fahrwerk: { Lager: ['engineMounts'], Aufhängung: ['subframe', 'struts'], Lenkung: ['steering'] },
-  Bordnetz: { '48 V': ['energy'], '12 V': ['lowVoltage'], Leitungen: ['powerCables'] },
+  Bordnetz: {
+    '48 V': ['energy'],
+    '12 V': ['lowVoltage'],
+    Leitungen: ['powerCables'],
+    Kabelbaum: ['vehicleHarness'],
+  },
   'Tank und Abgas': {
     Tank: ['fuelTank', 'delivery'],
     Leitungen: ['fuelRoute'],
@@ -267,7 +273,9 @@ const overviewFilters = {
   Versorgung: [...families.Bordnetz, ...families['Tank und Abgas'], 'batteryLines'],
   Aufbau: [...families.Karosserie, ...families.Klimaanlage],
 } satisfies Sections<AssemblyId>;
+const remoteLoom = new Set<MeshId>(vehicleSections.vehicleHarness.Hinterwagen);
 const combinedViews = Object.values(overviewFilters).map(expand);
+combinedViews[0] = combinedViews[0].filter((id) => !remoteLoom.has(id));
 
 function engineSections(internal: boolean) {
   return (Object.keys(families) as Family[])
@@ -287,7 +295,9 @@ function sections(route: Route): Section[] {
         .map((system) => ({
           system,
           title: systems[system].title,
-          ids: expand(systems[system].roots.filter((id) => !route.bay || !remoteParts.has(id))),
+          ids: expand(systems[system].roots.filter((id) => !route.bay || !remoteParts.has(id))).filter(
+            (id) => !route.bay || !remoteLoom.has(id),
+          ),
         }))
         .filter((section) => section.ids.length);
     case 'innenleben':
@@ -323,6 +333,20 @@ function sections(route: Route): Section[] {
         title,
         ids,
       }));
+    case 'luftweg':
+      // Pressure relief flaps open directly to the cabin. Only the supply
+      // outlets, intake, heater and distribution paths belong here.
+      return [
+        {
+          title: 'Luftweg',
+          ids: [
+            ...members.ventilation.filter((id) => id !== 'extractorVents'),
+            ...members.climate,
+            'waterMatrix',
+            ...members.airDucts,
+          ],
+        },
+      ];
     case 'kurbeltrieb':
       return [{ title: 'Kurbeltrieb', ids: [...movingParts] }];
   }
@@ -341,7 +365,14 @@ export class Groups {
   showCasing = false;
   showContext = false;
   contextOpacity(progress: number) {
-    return this.route.kind === 'system' && this.showContext ? 0.2 * Math.max(0, 1 - progress / 0.4) : 0;
+    if (!this.showContext) return 0;
+    const strength =
+      this.route.kind === 'system'
+        ? 0.2
+        : this.route.kind === 'assembly' && this.route.id === 'vehicleHarness'
+          ? 0.65
+          : 0.92;
+    return strength * Math.max(0, 1 - progress / 0.4);
   }
   get canShowCasing() {
     return (
@@ -354,7 +385,14 @@ export class Groups {
   readonly route: Route;
   constructor(route: Route) {
     this.route = route;
+    this.showContext = fittedView(route);
     this.showCasing = this.colored = route.kind === 'innenleben';
+    if (
+      route.kind === 'luftweg' ||
+      (route.kind === 'assembly' && route.id === 'vehicleHarness') ||
+      (route.kind === 'system' && (route.id === 'klima' || route.id === 'bordnetz'))
+    )
+      this.colored = true;
     this.sections = sections(route);
     this.all = this.sections.flatMap((section) => section.ids);
     this.choices = this.all;
@@ -402,7 +440,9 @@ export class Groups {
   }
   get units(): PartId[] {
     const ids = [...this.visible];
-    return this.route.kind === 'assembly' || this.route.kind === 'kurbeltrieb'
+    return this.route.kind === 'assembly' ||
+      this.route.kind === 'luftweg' ||
+      this.route.kind === 'kurbeltrieb'
       ? ids
       : [...new Set(ids.map((id) => parentOf[id]))];
   }

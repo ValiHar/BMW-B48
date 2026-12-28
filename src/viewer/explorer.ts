@@ -22,6 +22,16 @@ const destinations: { route: Route; names: string[]; note: string }[] = systemId
   names: [id, systems[id].title],
   note: systems[id].roots.length + ' Baugruppen',
 }));
+destinations.push({
+  route: { kind: 'luftweg' },
+  names: ['Luftweg', 'Luftverteilung', 'Luftstrom', 'Lüftung'],
+  note: 'Klima',
+});
+destinations.push({
+  route: { kind: 'assembly', id: 'vehicleHarness' },
+  names: ['Fahrzeugkabelbaum', 'Hauptkabelbaum', 'Verkabelung'],
+  note: 'Bordnetz',
+});
 destinations.push({ route: engineBay, names: ['Motorraum'], note: 'Fahrzeug' });
 for (const name of familyNames) {
   const members: AssemblyId[] = families[name];
@@ -113,7 +123,7 @@ export function explorer(
   function section(scope: Section, index: number): string {
     const { title: name, ids, family, system } = scope;
     const roots = groups.roots(scope);
-    const leaves = route.kind === 'assembly' || moving;
+    const leaves = route.kind === 'assembly' || route.kind === 'luftweg' || moving;
     const target: Route | undefined = system
       ? { kind: 'system', id: system }
       : family

@@ -1,8 +1,9 @@
 import type { ClimateTools } from './climate.ts';
 import { duct } from './duct.ts';
+import { qualityPlug, switchPlug } from './airInterfaces.ts';
 
 // 64_2844, 64_2839. The inlet collar matches the stamped opening in
-// 41_3871. The short elbow behind it turns into the left face of the filter.
+// 41_3871. The short boot stops at the filter beside the electrical box.
 function inlet(api: ClimateTools) {
   const { m, item, local, nut, frame, poly, hole, box, cyl, ring, face, across, shelf } = api;
   const intake = item('freshIntake');
@@ -59,17 +60,19 @@ function inlet(api: ClimateTools) {
   }
   box(grille, m.black, 0, 30, 61, 23, 36, 13, 3);
   for (let i = 0; i < 3; i++) box(grille, m.dark, 0, 20 + i * 9, 70, 21, 3, 9);
-  duct(api, intake, [
-    [-173, 255, -550, 158, 115],
-    [-173, 255, -569, 158, 115],
-    [-203, 263, -587, 125, 109],
-    [-287, 275, -589, 74, 108],
-    [-366, 289, -621, 87, 105],
-    [-385, 290, -684, 106, 108],
-    [-363, 290, -695, 147, 107],
-    [-318, 290, -695, 168, 115],
-  ]);
-  const filter = item('pollenFilter', -303, 290, -695);
+  duct(
+    api,
+    intake,
+    [
+      [-173, 255, -553, 158, 115],
+      [-173, 255, -564, 158, 115],
+      [-204, 290, -599, 168, 115],
+      [-204, 290, -607.5, 168, 115],
+    ],
+    'parallel',
+  );
+  const filter = item('pollenFilter', -204, 290, -626);
+  filter.rotation.y = Math.PI / 2;
   across(filter, m.dark, frame(172, 119, 5, 7), 0, 30);
   for (const x of [-14, 14]) across(filter, m.trim, frame(174, 121, 6, 7), x, 3);
   for (let i = 0; i < 23; i++) {
@@ -82,8 +85,13 @@ function inlet(api: ClimateTools) {
 
 // 64_2891. Two separate defrost keys, a mounting tab and a socket.
 // Symbols use small reliefs so that the exported geometry needs no fonts.
-function control({ m, item, local, box, face, frame, ring, cyl, pipe }: ClimateTools) {
-  const panel = item('airSwitch', 97, 258, -831);
+function control({ m, item, local, box, face, frame, ring, cyl, pipe, socket }: ClimateTools) {
+  const panel = item('airSwitch', switchPlug[0], switchPlug[1] + 6, switchPlug[2] - 60);
+  // Bridge the control to the lower mounting edge of the central vents.
+  for (const sign of [-1, 1]) {
+    box(panel, m.trimEdge, sign * 34, 16, 32, 28, 5, 16, 2);
+    box(panel, m.black, sign * 45, 29, 32, 6, 30, 16, 1);
+  }
   box(panel, m.trim, 0, 0, 21, 39, 47, 48, 5);
   face(panel, m.black, frame(44, 52, 4, 6), -4, 9);
   for (const side of [-1, 1]) {
@@ -122,7 +130,11 @@ function control({ m, item, local, box, face, frame, ring, cyl, pipe }: ClimateT
   box(panel, m.black, 0, -6, 50, 27, 16, 13, 2);
   box(panel, m.void, 0, -6, 57, 23, 12, 2, 1);
   for (let i = -2; i <= 2; i++) box(panel, m.brass, i * 4, -6, 58, 1.5, 2, 4);
-  const sensor = item('airQuality', -241, 346, -615);
+  socket('hvacSwitch', panel, 0, -6, 60);
+  // The connector exits parallel to the top of the fresh-air elbow.
+  const sensor = item('airQuality', qualityPlug[0] - 26, qualityPlug[1] - 7, qualityPlug[2]);
+  sensor.rotation.z = Math.PI / 2;
+  box(sensor, m.trimEdge, -14, 0, 11, 8, 7, 24, 2);
   box(sensor, m.trimEdge, 0, 0, 0, 41, 20, 37, 3);
   box(sensor, m.black, 0, 5, 0, 43, 3, 39, 1);
   cyl(sensor, m.dark, -24, 0, 0, 10, 9, 'x', 18);
@@ -131,6 +143,7 @@ function control({ m, item, local, box, face, frame, ring, cyl, pipe }: ClimateT
   box(sensor, m.steel, 5, 0, 21, 16, 14, 6, 1);
   box(sensor, m.black, 7, -14, 0, 19, 17, 22, 3);
   box(sensor, m.void, 7, -23, 0, 15, 2, 16, 2);
+  socket('hvacQuality', sensor, 7, -26, 0, Math.PI / 2);
   for (const z of [-5, 0, 5]) box(sensor, m.brass, 7, -24, z, 2, 4, 1);
 }
 

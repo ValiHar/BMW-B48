@@ -16,6 +16,12 @@ export interface Mark<Id extends LabelId = PartId> {
   area: number;
 }
 
+// The rear pressure relief valves share a catalogue assembly with the
+// dashboard grilles, but are physically separate from the supply ducts.
+export function labelTarget(mesh: PartId, individual: boolean) {
+  return individual || mesh === 'extractorVents' ? mesh : (parentOf[mesh] ?? mesh);
+}
+
 export function markerPositions(
   surface: Surface,
   individual: boolean,
@@ -30,7 +36,7 @@ export function markerPositions(
   const patches: (Mark & { sumX: number; sumY: number; score: number })[] = [];
   const lookup = new Uint16Array(meshIds.length + 1);
   meshIds.forEach((mesh, i) => {
-    const id = individual ? mesh : parentOf[mesh];
+    const id = labelTarget(mesh, individual);
     if (!keys.has(id))
       keys.set(id, patches.push({ id, x: 0, y: 0, area: 0, sumX: 0, sumY: 0, score: -Infinity }));
     lookup[i + 1] = keys.get(id)!;

@@ -80,6 +80,7 @@ function reference(id: PartId) {
     const number = [...numbers][0];
     return 'BMW ' + number.replace(/^(.{2})(.{2})(.)(.{3})(.{3})$/, '$1 $2 $3 $4 $5');
   }
+  if (part.callout === '–') return part.plates[0] + ' · schematisch';
   return part.plates[0] + ' · Pos. ' + part.callout;
 }
 
@@ -88,6 +89,7 @@ function labelText(id: LabelId) {
     const { title, roots } = systems[id];
     return { title, subtitle: roots.length + ' Baugruppen' };
   }
+  if (id === 'extractorVents') return { title: catalog[id].title, subtitle: 'Druckausgleich nach außen' };
   return { title: catalog[id].title, subtitle: reference(id) };
 }
 

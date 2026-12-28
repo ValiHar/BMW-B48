@@ -1,3 +1,4 @@
+import { connections, fittedView } from './connections.ts';
 import type { OrthographicCamera } from 'three';
 import type { Parts } from './renderer.ts';
 import { bayAngle, type Pose, type Family, type Panel } from './navigation.ts';
@@ -71,27 +72,42 @@ export function frameModel({
     context = emptyBounds();
   const opacity = alone ? 0 : groups.casingOpacity(progress);
   const surroundings = alone ? 0 : groups.contextOpacity(progress);
-  const system = surroundings ? new Set(groups.all) : undefined;
+  const focused = groups.route.kind === 'system';
+  const system = focused && surroundings ? new Set(groups.all) : undefined;
   const vehicle = groups.route.kind === 'overview';
   const visible = groups.visible;
+  const guideOpacity =
+    (focused || groups.route.kind === 'group') && !alone
+      ? 0.9 * clamp(1 - progress / 0.24, 0, 1)
+      : surroundings;
+  const guides = guideOpacity ? connections(groups.route, visible, groups.filter >= 0) : undefined;
   const corner = new V();
   for (const mesh of meshIds) {
     const o = parts[mesh],
       root = parentOf[mesh],
       id = assembly ? mesh : root;
     // Frame the full travel at the rest pose so turning the shaft never moves the camera.
-    const reference = !!system && !system.has(mesh);
+    const guide = guides?.has(mesh);
+    const reference = guide || (!!system && !system.has(mesh));
     const background = reference || (opacity > 0 && casingParts.has(mesh));
     o.visible = alone ? mesh === alone || root === alone : background || visible.has(mesh);
     if (!o.visible) continue;
     const foreground = selected === mesh || selected === root;
     o.material.uniforms.layer.value = background ? -1 : foreground ? 1 : 0;
-    o.material.uniforms.opacity.value = reference ? surroundings : background ? opacity : 1;
+    o.material.uniforms.opacity.value = guide
+      ? guideOpacity
+      : reference
+        ? surroundings
+        : background
+          ? opacity
+          : 1;
     const tint: V = o.material.uniforms.tint.value;
     const color = !alone && groups.colored && groups.colors.get(mesh);
     if (color) {
       const rgb = parseInt(color.slice(1), 16);
-      tint.set(rgb >> 16, (rgb >> 8) & 255, rgb & 255).multiplyScalar(1 / 255);
+      // The woven sleeves are near-black. Keep thin branches readable at vehicle scale.
+      const strength = root === 'vehicleHarness' ? 1.8 : 1;
+      tint.set(rgb >> 16, (rgb >> 8) & 255, rgb & 255).multiplyScalar(strength / 255);
     } else tint.set(0, 0, 0);
     if (background) o.position.set(0, 0, 0);
     else if (vehicle) vehiclePosition(o.position, root, progress);
@@ -166,11 +182,17 @@ export function frameModel({
   if (compact && labels && !drawer && !alone && !mode)
     usableH = Math.max(80, usableH - Math.min(104, usableH * 0.28));
   if (!small && labels && !drawer && !alone && W >= 900) {
+    const wideSystem =
+      groups.route.kind === 'system' && (groups.route.id === 'klima' || groups.route.id === 'bordnetz');
     const labelSpace = vehicle
       ? Math.min(544, W * 0.405)
-      : assembly
-        ? Math.min(508, W * 0.46)
-        : Math.min(414, W * 0.335);
+      : wideSystem
+        ? Math.min(710, W * 0.52)
+        : fittedView(groups.route)
+          ? Math.min(630, W * 0.48)
+          : assembly
+            ? Math.min(508, W * 0.46)
+            : Math.min(414, W * 0.335);
     usableW = Math.min(usableW, W - labelSpace);
   }
   let scale = zoom * factor * Math.min(usableW / (maxX - minX), usableH / (maxY - minY));

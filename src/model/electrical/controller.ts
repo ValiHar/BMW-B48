@@ -1,7 +1,7 @@
 import type { Point3 } from '../types.ts';
 import type { ModelTools } from '../model.ts';
 // DME-940 housing, 12_2915. Socket spacing and routing are illustrative.
-// The face has six wells. The body harness beyond the sixth is omitted.
+// The sixth well takes the body harness in the installed vehicle.
 export function controller({ part, m, box, cyl, ring, bolt }: ModelTools) {
   const ecu = part('dme');
   // 12_2902. Open carrier, mounting ears, strut and removable cover.
@@ -27,7 +27,14 @@ export function controller({ part, m, box, cyl, ring, bolt }: ModelTools) {
   cyl(ecu, m.dark, 369, 267, 61, 15, 8, 'x');
   ring(ecu, m.light, 373, 267, 61, 16, 13, 5, 'x');
   for (const z of [-96, 96]) for (const y of [204, 294]) bolt(ecu, 366, y, z, 'x', 4.4);
-  const branches = ['sensors2', 'servoLead', 'injectionLead', 'sensors1', 'gearboxLead'] as const;
+  const branches = [
+    'sensors2',
+    'servoLead',
+    'injectionLead',
+    'sensors1',
+    'gearboxLead',
+    'dmeBodyLoom',
+  ] as const;
   const outlets: Record<string, Point3> = {};
   for (let i = 0; i < 6; i++) {
     const z = -80 + i * 32;
@@ -39,7 +46,6 @@ export function controller({ part, m, box, cyl, ring, bolt }: ModelTools) {
     box(ecu, m.void, 350, 316, z, 29, 2, 23);
     for (const x of [-9, -3, 3, 9])
       for (const dz of [-7, 0, 7]) box(ecu, m.brass, 350 + x, 321, z + dz, 1.4, 9, 1.4);
-    if (i === 5) continue;
     const name = branches[i],
       plug = part(name);
     box(plug, m.black, 350, 334, z, 28, 21, 22, 2);

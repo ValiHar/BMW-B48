@@ -10,7 +10,7 @@ Stand der Prüfung vom 28. Dezember 2026 für den BMW X1 xDrive23i (U11, 61EE). 
 | --- | --- | --- |
 | [Motor](../assets/catalog.tsv) | 490 Einträge aus `BMW_X1_23i_2025_B48A20P_parts.xlsx` einschließlich zehn Einträgen für Verbrauchsmittel. Der Tafelindex verweist auf 47 Tafeln bei RealOEM. Weitere 46 Einträge stammen aus dem Händlerkatalog BMW Sklep. | [Prüfbericht Motor](parts.csv) mit Quelle und Zeilennummer. Die [Quellverweise](../src/catalog/catalogueSources.ts) sind von den Zeichnungslinks des Viewers getrennt. |
 | [Fahrzeugsysteme](../assets/systems.tsv) | 2.763 Einträge aus zehn CSV-Dateien in `BMW_X1_2025_10_systems_CSV`. Die Quelldateien nennen für 1.807 Zeilen den Händlerkatalog `czesci.bmwsklep.pl`, für 814 RealOEM und für 142 die Motorliste. | [Prüfbericht Fahrzeug](systems.csv) mit 253 Tafeln. System und Zeilennummer ermöglichen den Abgleich mit den Eingabedateien. |
-| [Viewer](../src/catalog/) | Dem Modell zugeordnete Auswahl aus den Listen mit 959 suchbaren BMW-Nummern und 900 Positionen auf 126 Tafeln. | Die [HTML-Datei](../dist/index.html) und der Offline-Download enthalten diese Angaben. |
+| [Viewer](../src/catalog/) | Dem Modell zugeordnete Auswahl aus den Listen mit 959 suchbaren BMW-Nummern und 901 Positionen auf 127 Tafeln. | Die [HTML-Datei](../dist/index.html) und der Offline-Download enthalten diese Angaben. |
 
 Bei den 490 Motorzeilen stimmen Tafeln und Mengen mit dem Eingabeblatt überein. Die Referenztabelle vereinheitlicht 19 Positionsangaben von `--` zu `–` und lässt in Zeile 130 das Nummernfeld für „Not sold separately“ leer. Bei den zehn Fahrzeuglisten stimmen Tafel, Teilenummer, Position, Menge, Bezeichnung und Ausstattung für alle 2.763 Zeilen mit der Referenztabelle überein.
 

@@ -25,6 +25,7 @@ const travel: Partial<Record<AssemblyId, Point3>> = {
   energy: [0, 720, -500],
   lowVoltage: [290, 930, -540],
   powerCables: [770, 80, -50],
+  vehicleHarness: [1240, 620, -280],
   batteryLines: [760, -280, 0],
   fuelTank: [-265, -265, -255],
   delivery: [-435, 460, -180],

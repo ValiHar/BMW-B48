@@ -10,6 +10,8 @@ function variantRow(v: import('../catalog/oem.ts').Variant) {
 export function partsList(id: SearchId) {
   const rows = partRows(id);
   if (!rows.length) return '';
+  if (rows[0].plate === '61_7632')
+    return '<p class="small">Abschnitt des Fahrzeugkabelbaums. Die Teilenummer hängt von VIN und Ausstattung ab. Die Leitungswege sind schematisch und zeigen keine Pinbelegung.</p>';
   const plates = new Set(rows.map((r) => r.plate));
   const listed = new Set<string>();
   const body = rows
@@ -37,8 +39,11 @@ export function resultReference(id: SearchId, query: string) {
   const match = rows.find(
     (row) => row.plate.replace('_', '') === key || row.variants.some((v) => v.number === key),
   );
-  const reference = match
-    ? match.plate + ' · Pos. ' + match.position
-    : part.plates[0] + ' · Pos. ' + part.callout;
+  const reference =
+    part.callout === '–'
+      ? part.plates[0] + ' · schematisch'
+      : match
+        ? match.plate + ' · Pos. ' + match.position
+        : part.plates[0] + ' · Pos. ' + part.callout;
   return (parent ? searchable[parent].title + ' · ' : '') + reference;
 }

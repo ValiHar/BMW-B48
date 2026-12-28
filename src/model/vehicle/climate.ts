@@ -1,12 +1,14 @@
 import { freshAir } from './freshAir.ts';
 import { airOutlets } from './airOutlets.ts';
-import { duct } from './duct.ts';
+import { distribution, windscreen } from './airDistribution.ts';
+import { dashboardOffset } from './airInterfaces.ts';
+import { climateWiring, flapSeats, temperatureSeats } from './airWiring.ts';
 import { heaterCircuit } from './heaterCircuit.ts';
 import { members } from '../../catalog/index.ts';
 import type { Group } from 'three';
 import type { climate as catalog } from '../../catalog/components/climate.ts';
 import type { ModelTools } from '../model.ts';
-import type { Axis, Point3 } from '../types.ts';
+import type { Axis } from '../types.ts';
 
 type Assemblies = typeof catalog;
 type ClimateId = { [K in keyof Assemblies]: keyof Assemblies[K] }[keyof Assemblies];
@@ -532,19 +534,16 @@ function airHandler({
   across,
   face,
   shelf,
+  slot,
+  socket,
   nut,
 }: ClimateTools) {
   const shell = item('hvacCase', 100, 158, -547);
-  // A removable front closes the C-shaped housing. Actual pipe bores
-  // keep both pairs of lines clear of the wall and the reinforcing ribs.
-  const chamber = poly(
+  // Three separate cast sections leave both the roof and the lower
+  // rear face open. Only the perforated plates below close those gaps.
+  const panProfile = poly(
     [
-      [111, 55],
-      [111, 62],
-      [78, 126],
-      [-49, 137],
-      [-109, 84],
-      [-122, 20],
+      [-114, -104],
       [-101, -116],
       [-34, -134],
       [97, -134],
@@ -554,17 +553,56 @@ function airHandler({
       [103, -115],
       [94, -126],
       [-32, -126],
-      [-92, -109],
-      [-113, 22],
-      [-101, 81],
-      [-48, 128],
-      [71, 119],
+      [-96, -109],
+      [-108, -100],
+    ],
+    5,
+  );
+  const noseProfile = poly(
+    [
+      [111, 55],
+      [111, 62],
+      [78, 126],
+      [68, 126],
       [103, 57],
       [103, 55],
     ],
-    8,
+    3,
   );
-  across(shell, m.black, chamber, 0, 278);
+  const backProfile = poly(
+    [
+      [-114, -26],
+      [-122, 20],
+      [-109, 84],
+      [-76, 126],
+      [-65, 126],
+      [-101, 81],
+      [-113, 22],
+      [-106, -26],
+    ],
+    5,
+  );
+  for (const profile of [panProfile, noseProfile, backProfile]) {
+    across(shell, m.black, profile, 0, 278);
+    for (const x of [-139, -72, 0, 72, 139])
+      across(shell, m.trimEdge, profile, x, 4).scale.set(1.034, 1.034, 1);
+  }
+  const register = poly(
+    [
+      [-139, -123],
+      [139, -123],
+      [139, -21],
+      [-139, -21],
+    ],
+    5,
+  );
+  slot(register, 0, -89, 149, 56, 7);
+  for (const sign of [-1, 1]) {
+    slot(register, 107 * sign, -58, 37, 40, 6);
+    face(local(shell, 107 * sign, -58, 0), m.trimEdge, frame(49, 52, 6), -114, 8);
+  }
+  face(shell, m.black, register, -112, 7);
+  face(local(shell, 0, -89, 0), m.trimEdge, frame(161, 68, 6), -114, 9);
   const front = poly(
     [
       [-138, -92],
@@ -602,8 +640,7 @@ function airHandler({
   across(shell, m.black, side, -139, 6);
   across(shell, m.black, side, 139, 6);
   cyl(shell, m.dark, 143, 57, 0, 62, 7, 'x', 30);
-  for (const x of [-139, -72, 0, 72, 139])
-    across(shell, m.trimEdge, chamber, x, 4).scale.set(1.034, 1.034, 1);
+
   for (const s of [-1, 1]) {
     const panel = local(shell, 142 * s, 0, 0);
     ring(panel, m.dark, 0, 57, 0, 66, 60, 14, 'x', 32);
@@ -617,12 +654,12 @@ function airHandler({
     box(panel, m.dark, 8 * s, -90, 108, 32, 55, 14, 3);
   }
   for (const y of [-80, -53, 28, 55]) box(shell, m.trimEdge, 0, y, 112, 260, 3, 7);
-  for (const y of [-65, -34, -3, 28]) box(shell, m.trimEdge, 0, y, -111, 260, 3, 8);
+  for (const y of [-31, -3, 28]) box(shell, m.trimEdge, 0, y, -111, 260, 3, 8);
   const flare = local(shell, 0, 126, 0);
   shelf(flare, m.black, frame(302, 158, 9, 16), -12, 31);
   shelf(flare, m.trimEdge, frame(317, 171, 15, 16), 16, 7);
-  for (const x of [-64, 64]) box(flare, m.black, x, 3, 31, 5, 39, 80);
-  box(flare, m.black, 0, 5, -12, 288, 39, 5);
+  box(flare, m.black, 0, 3, -34, 5, 39, 73);
+  box(flare, m.black, 0, 5, 1, 288, 39, 5);
   for (const x of [-133, 133]) {
     const boss = local(shell, x, 131, 92);
     ring(boss, m.dark, 0, 0, 0, 14, 3.8, 27, 'y', 16);
@@ -667,8 +704,8 @@ function airHandler({
   cyl(covers, m.black, 159, 57, 0, 42, 14, 'x', 22);
   const seal = item('hvacSeals', 100, 158, -547);
   shelf(seal, m.rubber, frame(311, 169, 10, 16), 149, 6);
-  box(seal, m.rubber, 0, 152, -12, 297, 6, 9);
-  box(seal, m.rubber, 0, 152, 34, 9, 6, 79);
+  box(seal, m.rubber, 0, 152, 1, 297, 6, 9);
+  box(seal, m.rubber, 0, 152, -34, 9, 6, 73);
   ring(seal, m.rubber, -147, 57, 0, 69, 60, 5, 'x', 30);
   box(seal, m.rubber, 25, -51, 113, 199, 22, 4);
   const pan = item('hvacDrain', 99, 24, -527);
@@ -706,19 +743,20 @@ function airHandler({
   ring(intake, m.black, 94, -37, 0, 85, 79, 99, 'x', 36);
   for (const x of [49, 111, 140]) ring(intake, m.dark, x, -37, 0, 89, 82, 6, 'x', 32);
   ring(intake, m.black, 145, -37, 0, 81, 61, 9, 'x', 32);
-  const inlet = local(intake, -21, 38, 7);
-  across(inlet, m.black, frame(169, 115, 9, 21), 0, 134);
-  across(inlet, m.trimEdge, frame(184, 130, 13, 26), -70, 11);
-  const felt = local(seal, -387, 132, 7);
-  across(felt, m.rubber, frame(182, 129, 10, 21), 0, 6);
-  // A coarse louvre protects the top of the inlet chamber.
-  for (let i = -5; i <= 5; i++) box(inlet, m.dark, 11 * i, 60, 0, 4, 5, 144);
-  for (let i = -3; i <= 3; i++) box(inlet, m.black, 0, 63, 20 * i, 118, 3, 3);
-  for (const z of [-61, 61]) box(inlet, m.trimEdge, 0, 61, z, 123, 7, 7);
-  for (let i = -3; i < 4; i++) box(inlet, m.trimEdge, -62, 0, 19 * i, 6, 99, 3);
-  // Lower aperture feeds the circular chamber.
-  const branch = local(intake, 6, -14, 0);
-  shelf(branch, m.black, frame(89, 134, 8, 17), -31, 28);
+  // The intake faces the firewall. The angled turn stays inboard of
+  // the passenger-side electronics instead of crossing its fuse box.
+  const inlet = local(intake, -11, 38, 0);
+  face(inlet, m.trimEdge, frame(176, 125, 8, 16), 48, 7);
+  face(local(seal, -304, 132, 0), m.rubber, frame(174, 123, 9, 15), 55, 5.5);
+  box(inlet, m.black, -81, 0, -14, 6, 114, 126, 2);
+  box(inlet, m.black, -9, 0, -76, 144, 114, 6, 2);
+  box(inlet, m.black, -10, 55, -14, 152, 6, 126, 2);
+  box(inlet, m.black, -59, -55, -14, 45, 6, 126, 2);
+  box(inlet, m.black, -9, -55, 38, 143, 6, 23, 2);
+  for (const z of [-68, 31]) box(inlet, m.trimEdge, -11, 61, z, 136, 6, 6, 1);
+  for (let i = -5; i <= 5; i++) box(inlet, m.dark, 11 * i - 11, 60, -16, 4, 5, 97);
+  // A sealed transition from the filtered side into the blower inlet.
+  across(inlet, m.black, frame(126, 107, 9, 17), 58, 8);
   box(intake, m.black, 35, -52, 0, 33, 46, 142, 8);
   // Supporting ribs from the inlet box to the blower neck.
   for (const z of [-64, 64]) {
@@ -749,15 +787,19 @@ function airHandler({
     lug.rotation.x = (i * tau) / 6;
     ring(lug, m.black, -59, 73, 0, 8, 3, 11, 'x', 12);
   }
+  box(blower, m.black, -69, -56, 0, 17, 22, 22, 2);
+  socket('hvacBlower', blower, -69, -67, 0, Math.PI / 2);
   const regulator = item('hvacRegulator', -190, 215, -547);
   cyl(regulator, m.dark, 0, 0, 0, 47, 19, 'x', 32);
   ring(regulator, m.black, -11, 0, 0, 49, 42, 8, 'x', 28);
   box(regulator, m.black, -19, 0, 0, 21, 59, 54, 6);
   box(regulator, m.dark, -32, 7, 0, 11, 28, 43, 2);
+  socket('hvacRegulator', regulator, -37.5, 7, 0, 0, -Math.PI / 2);
+  socket('hvacOutput', regulator, -19, -29.5, 0, Math.PI / 2);
   for (let i = -3; i <= 3; i++) box(regulator, m.al, -22, -17, i * 6, 18, 18, 2);
 }
 
-function airElectrics({ m, item, box, cyl, ring, pipe, frame, face }: ClimateTools) {
+function airElectrics({ m, item, box, cyl, ring, frame, face, socket }: ClimateTools) {
   const heater = item('hvacHeater', 100, 124, -591);
   face(heater, m.black, frame(264, 117, 8), -17, 34);
   for (let x = -119; x <= 119; x += 5) box(heater, m.dark, x, 0, 0, 1.6, 104, 27);
@@ -770,35 +812,9 @@ function airElectrics({ m, item, box, cyl, ring, pipe, frame, face }: ClimateToo
   box(heater, m.black, 170, 26, 0, 15, 28, 40, 2);
   for (const z of [-11, 0, 11]) box(heater, m.brass, 177, 27, z, 6, 16, 3);
 
-  const loom = item('hvacLoom');
-  function harness(points: Point3[], r = 2.2) {
-    pipe(loom, m.rubber, points, r);
-    box(loom, m.dark, ...points[0], 14, 11, 15, 1);
-  }
-  harness(
-    [
-      [291, 149, -590],
-      [313, 156, -597],
-      [287, 205, -612],
-      [217, 241, -657],
-      [85, 248, -667],
-      [-30, 237, -664],
-      [-69, 214, -645],
-      [-137, 199, -637],
-      [-195, 173, -612],
-      [-222, 180, -564],
-      [-222, 222, -546],
-    ],
-    4.8,
-  );
-  for (const x of [-7, 63, 205]) ring(loom, m.dark, x, 244, -663, 6, 4, 13, 'x', 12);
+  socket('hvacHeater', heater, 180, 27, 0, 0, Math.PI / 2);
   // Four geared flaps, each with a separate electrical spur.
-  for (const [x, y, z, side] of [
-    [258, 240, -621, 1],
-    [259, 80, -512, 1],
-    [-61, 92, -610, -1],
-    [-53, 85, -490, -1],
-  ]) {
+  for (const [i, [x, y, z, side]] of flapSeats.entries()) {
     const motor = item('hvacActuators', x, y, z);
     box(motor, m.black, 0, 0, 0, 19, 33, 63, 6);
     cyl(motor, m.black, 0, 4, 21, 21, 21, 'x', 18);
@@ -806,177 +822,15 @@ function airElectrics({ m, item, box, cyl, ring, pipe, frame, face }: ClimateToo
     box(motor, m.trimEdge, -side * 21, 11, 28, 6, 8, 29, 1).rotation.x = -0.42;
     for (const dz of [-31, 32]) ring(motor, m.dark, 0, -12, dz, 6, 3, 18, 'x', 12);
     box(motor, m.dark, side * 8, 7, -26, 12, 18, 19, 2);
-    const X = x + side * 22;
-    harness([
-      [X, y + 7, z - 26],
-      [X + side * 10, y + 19, z - 26],
-      [X + side * 5, y + 46, z - 30],
-      [X, 204, -622],
-      [side > 0 ? 218 : -68, 237, -657],
-    ]);
+    socket('hvacFlap' + i, motor, side * 14, 7, -26, 0, (side * Math.PI) / 2);
   }
-  for (const [id, x, y, z] of [
-    ['hvacEvapSensor', 167, 170, -423],
-    ['hvacAirSensors', -8, 254, -435],
-    ['hvacAirSensors', 212, 254, -435],
-  ] as const) {
+  for (const [i, [id, x, y, z]] of temperatureSeats.entries()) {
     const sensor = item(id, x, y, z);
     cyl(sensor, m.dark, 0, 0, -24, 4, 49, 'z', 12);
     ring(sensor, m.black, 0, 0, -4, 9, 4, 6, 'z', 14);
     box(sensor, m.black, 0, 0, 6, 17, 12, 16, 2);
-    const s = x > 100 ? 1 : -1;
-    harness(
-      [
-        [x, y, z + 15],
-        [x + 24 * s, y + 6, z + 32],
-        [100 + 166 * s, y + 17, -422],
-        [100 + 180 * s, 220, -534],
-        [100 + 166 * s, 220, -636],
-        [s > 0 ? 216 : -42, 236, -655],
-      ],
-      1.6,
-    );
+    socket('hvacProbe' + i, sensor, 0, 0, 14);
   }
-}
-
-// 64_2800. Three independent paths leave the bottom of the unit.
-// The centre outlet rises at the console while the wider floor ducts
-// continue under the front seats. Their lengths are illustrative.
-function distribution(api: ClimateTools) {
-  const { item, part, stay, box, m, screw, nut } = api;
-  for (const side of [-1, 1]) {
-    const x = (distance: number) => 100 + side * distance;
-    const cold = item(side > 0 ? 'ductColdLeft' : 'ductColdRight');
-    duct(api, cold, [
-      [x(74), 313, -513, 69, 123],
-      [x(74), 340, -519, 65, 112],
-      [x(112), 367, -528, 69, 71],
-      [x(184), 369, -537, 62, 54],
-      [x(304), 368, -544, 53, 43],
-      [x(431), 352, -552, 53, 41],
-      [x(514), 324, -563, 53, 39],
-      [x(558), 321, -590, 64, 33],
-      [x(566), 320, -629, 80, 35],
-    ]);
-    duct(api, cold, [
-      [x(78), 342, -530, 80, 46],
-      [x(78), 337, -579, 76, 45],
-      [x(78), 322, -629, 92, 42],
-      [x(78), 322, -671, 101, 43],
-    ]);
-    for (const [d, y, z, w, h] of [
-      [186, 369, -537, 62, 54],
-      [300, 368, -544, 53, 43],
-      [428, 352, -552, 53, 41],
-    ]) {
-      const brace = api.local(cold, x(d), y, z);
-      api.across(brace, m.trimEdge, api.frame(w + 6, h + 6, 5, 8), 0, 6);
-      box(brace, m.black, 0, h / 2 + 5, 0, 18, 6, 14, 1);
-    }
-    const foot = item(side > 0 ? 'ductFootLeft' : 'ductFootRight');
-    duct(api, foot, [
-      [x(128), 99, -603, 58, 50],
-      [x(171), 91, -617, 56, 50],
-      [x(208), 75, -638, 60, 55],
-      [x(271), 62, -656, 69, 37],
-      [x(370), 52, -661, 78, 32],
-      [x(452), 34, -674, 85, 31],
-      [x(495), 12, -681, 93, 26],
-    ]);
-    for (const [d, y, z] of [
-      [212, 91, -608],
-      [415, 55, -627],
-    ]) {
-      stay(foot, x(d), y, z, 5);
-      screw(part('ductFasteners'), [x(d), y + 4, z + 7], [0, 1, 0], 5, 18);
-    }
-    const adapter = item('ductSideAdapters');
-    duct(
-      api,
-      adapter,
-      [
-        [x(77), 47, -736, 50, 45],
-        [x(83), 35, -769, 50, 44],
-        [x(94), 19, -785, 65, 36],
-        [x(92), 6, -799, 67, 35],
-        [x(89), 8, -821, 72, 29],
-      ],
-      true,
-    );
-    const floor = item(side > 0 ? 'ductFloorLeft' : 'ductFloorRight');
-    duct(
-      api,
-      floor,
-      [
-        [x(89), 8, -821, 72, 29],
-        [x(90), -4, -845, 74, 27],
-        [x(107), -7, -932, 82, 27],
-        [x(178), -12, -1004, 99, 29],
-        [x(236), -14, -1087, 126, 31],
-        [x(241), -13, -1220, 136, 30],
-      ],
-      true,
-    );
-    box(floor, m.trimEdge, x(235), 3, -1127, 5, 4, 126);
-    box(floor, m.black, x(295), -9, -1090, 52, 7, 24, 2);
-    nut('ductNuts', x(309), -5, -1090, 'y', 15, true);
-    const rear = item(side > 0 ? 'ductRearLeft' : 'ductRearRight');
-    duct(
-      api,
-      rear,
-      [
-        [x(241), -13, -1220, 136, 30],
-        [x(241), -13, -1261, 132, 28],
-        [x(246), -22, -1312, 105, 24],
-        [x(247), -21, -1348, 114, 24],
-        [x(247), -14, -1381, 134, 25],
-      ],
-      true,
-    );
-    for (const offset of [-39, 0, 39]) box(rear, m.trimEdge, x(247) + offset, -14, -1379, 3, 21, 10);
-  }
-  const distributor = item('ductDistributor');
-  duct(
-    api,
-    distributor,
-    [
-      [100, 69, -640, 203, 62],
-      [100, 69, -680, 202, 60],
-      [100, 55, -705, 206, 56],
-      [100, 47, -736, 209, 46],
-    ],
-    true,
-  );
-  for (const x of [49, 151]) box(distributor, m.trimEdge, x, 48, -720, 4, 45, 33);
-  duct(
-    api,
-    item('ductAdapter'),
-    [
-      [100, 47, -736, 91, 46],
-      [100, 42, -766, 90, 45],
-      [100, 39, -793, 83, 42],
-      [100, 36, -809, 76, 39],
-      [100, 34, -844, 74, 36],
-    ],
-    true,
-  );
-  const middle = item('ductRearCentre');
-  duct(
-    api,
-    middle,
-    [
-      [100, 34, -844, 74, 36],
-      [100, 33, -898, 73, 34],
-      [100, 32, -1008, 73, 30],
-      [100, 31, -1121, 71, 31],
-      [100, 32, -1260, 75, 35],
-      [100, 36, -1366, 83, 36],
-      [100, 49, -1415, 97, 46],
-      [100, 90, -1458, 123, 58],
-    ],
-    true,
-  );
-  box(middle, m.trimEdge, 100, 48, -936, 4, 4, 139);
 }
 
 export function climate(api: ModelTools) {
@@ -984,11 +838,13 @@ export function climate(api: ModelTools) {
   refrigerant(f);
   airHandler(f);
   airElectrics(f);
+  windscreen(f);
+  // The heater box is built on its own datum. All downstream ducts,
+  // grilles and external wiring use the installed vehicle coordinates.
+  for (const id of members.climate) api.part(id).position.z -= dashboardOffset;
   distribution(f);
-  // These two subassemblies share the dashboard datum. Keep the case
-  // behind the firewall while the engine-side unions stay on the front.
-  for (const id of [...members.climate, ...members.airDucts]) api.part(id).position.z -= 155;
   heaterCircuit(f);
   airOutlets(f);
   freshAir(f);
+  climateWiring(f);
 }

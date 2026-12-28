@@ -12,6 +12,9 @@ import { radiator } from './accessories/radiator.ts';
 import * as T from 'three';
 import { primitives } from './primitives.ts';
 import { fasteners } from './fasteners.ts';
+import { frontLoom } from './vehicle/frontLoom.ts';
+import { rearLoom } from './vehicle/rearLoom.ts';
+import { bodyWiring } from './vehicle/bodyWiring.ts';
 import { buildCrankDrive } from './crank/index.ts';
 import { castings } from './castings/index.ts';
 import { profiles } from './profiles.ts';
@@ -77,5 +80,9 @@ export function build() {
   exhaustLine(api);
   bodywork(api);
   climate(api);
+  bodyWiring(api);
+  frontLoom(api);
+  rearLoom(api);
+  api.checkConnections();
   return groups;
 }

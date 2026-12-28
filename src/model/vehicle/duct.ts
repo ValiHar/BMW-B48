@@ -4,29 +4,35 @@ import type { ClimateTools } from './climate.ts';
 
 // A section gives its centre and the two outside dimensions. A hollow
 // loft preserves rectangular outlets, even where an adapter turns down.
-type Section = [x: number, y: number, z: number, width: number, height: number];
+export type Section = [x: number, y: number, z: number, width: number, height: number];
 export function duct(
   { T, m, frame, extrude }: ClimateTools,
   parent: Group,
   sections: Section[],
-  vertical = false,
+  vertical: boolean | 'parallel' = false,
 ) {
   const vertices: number[] = [],
     indices: number[] = [];
   const path = sections.map(([x, y, z]) => new T.Vector3(x, y, z));
   const count = path.length;
-  const normal = vertical ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0);
+  const normal = vertical === true ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0);
   function quad(a: number, b: number, c: number, d: number) {
     indices.push(a, b, c, a, c, d);
   }
   for (const [i, p] of path.entries()) {
-    const forward = path[Math.min(count - 1, i + 1)]
-      .clone()
-      .sub(path[Math.max(0, i - 1)])
-      .normalize();
-    const u = vertical
-      ? normal.clone().addScaledVector(forward, -normal.dot(forward)).normalize()
-      : normal.clone().cross(forward).normalize();
+    // A short offset boot has parallel flanges: follow the fixed
+    // firewall normal instead of folding the inside of a tight bend.
+    const forward =
+      vertical === 'parallel'
+        ? new T.Vector3(0, 0, -1)
+        : path[Math.min(count - 1, i + 1)]
+            .clone()
+            .sub(path[Math.max(0, i - 1)])
+            .normalize();
+    const u =
+      vertical === true
+        ? normal.clone().addScaledVector(forward, -normal.dot(forward)).normalize()
+        : normal.clone().cross(forward).normalize();
     const v = forward.clone().cross(u).normalize();
     const [, , , w, h] = sections[i];
     for (const thickness of [0, 2.7]) {

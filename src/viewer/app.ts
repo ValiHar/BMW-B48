@@ -6,7 +6,7 @@ import { catalog, hasBreakdown, isAssemblyId, isPartId, meshIds, parentOf } from
 import { casingView } from './casings.ts';
 import { makeView } from './renderer.ts';
 import { labels, labelControls, hint } from './labels.ts';
-import { nearby, type Surface } from './surface.ts';
+import { labelTarget, nearby, type Surface } from './surface.ts';
 import { groupControls } from './groupPanel.ts';
 import { clamp, $, setButton } from './ui.ts';
 import { initDocument } from './document.ts';
@@ -88,7 +88,10 @@ async function begin() {
   function precise() {
     return (
       !systemLabels() &&
-      (nav.current.kind === 'assembly' || nav.current.kind === 'kurbeltrieb' || individualLabels(pose))
+      (nav.current.kind === 'assembly' ||
+        nav.current.kind === 'luftweg' ||
+        nav.current.kind === 'kurbeltrieb' ||
+        individualLabels(pose))
     );
   }
   function pick(x: number, y: number, tap = false) {
@@ -111,7 +114,7 @@ async function begin() {
       if (transition) return;
       if (mode && mode !== 'detail') return close();
       const mesh = pick(x, y, true);
-      const id = mesh && (alone || (systemLabels() ? systemOf(mesh) : precise() ? mesh : parentOf[mesh]));
+      const id = mesh && (alone || (systemLabels() ? systemOf(mesh) : labelTarget(mesh, precise())));
       if (!id || selected === id) close();
       else selectTarget(id);
     },
@@ -317,7 +320,7 @@ async function begin() {
     $('scopeBar').hidden = !!mode || !!alone;
     $('pieces').hidden = $('colors').hidden = driving;
     $('pieces').setAttribute('aria-expanded', String(mode === 'list'));
-    groupControls(nav.groups, changeFilter);
+    groupControls(nav.groups, changeFilter, navigate);
     panel.hidden = !mode;
     panel.classList.toggle('detail', mode === 'detail');
     app.classList.toggle('withPanel', !!mode);
@@ -523,7 +526,7 @@ async function begin() {
   $('context').onclick = () => {
     const groups = nav.groups;
     const show = !groups.casingOpacity(pose.progress) && !groups.contextOpacity(pose.progress);
-    if (groups.route.kind === 'system') groups.showContext = show;
+    if (!groups.canShowCasing) groups.showContext = show;
     else groups.showCasing = show;
     if (show) {
       seek(0);

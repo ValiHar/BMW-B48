@@ -216,8 +216,16 @@ function coupling(api: ModelTools, nose: number, differentialCase: Group) {
   ring(item('rearFlangeNut', rearPoint(0, 0, nose - 7)), m.steel, 0, 0, 0, 21, 13.2, 14, 'z', 6);
   box(clutch, m.dark, -65, -3, 137, 26, 95, 109, 8);
   for (let i = 0; i < 8; i++) box(clutch, m.trim, -80, -38 + i * 10, 138, 7, 4, 95);
-  box(clutch, m.black, -81, 35, 142, 8, 18, 43, 2);
-  box(clutch, m.void, -86, 35, 142, 4, 13, 35);
+  // Keep the controller's vehicle connection separate from the
+  // actuator's own short return lead shown in 33_3047.
+  for (const [id, z, width] of [
+    ['rear-coupling', 122, 34],
+    ['rear-motor', 160, 24],
+  ] as const) {
+    box(clutch, m.black, -82, 32, z, 12, 19, width, 2);
+    box(clutch, m.void, -88, 32, z, 2, 13, width - 6);
+    api.socket(id, clutch, -89, 32, z, 0, -Math.PI / 2);
+  }
   // Side actuator with stepped gear head and a short return lead.
   const actuator = item('rearActuator', rearPoint(-76, -7, 222));
   cyl(actuator, m.dark, 0, 0, 0, 23, 75, 'z', 20);
@@ -237,15 +245,18 @@ function coupling(api: ModelTools, nose: number, differentialCase: Group) {
   ring(actuator, m.dark, 0, 0, 75, 18, 12, 7, 'z', 18);
   box(actuator, m.light, 0, 0, 79, 14, 9, 13, 1);
   box(actuator, m.trim, 0, 28, -19, 26, 14, 25, 2);
+  const motorLead = api.part('rearActuator');
+  const terminal = api.mate(motorLead, 'rear-motor', 16, 13);
   pipe(
-    actuator,
+    motorLead,
     m.rubber,
     [
-      [0, 31, -12],
-      [4, 53, -21],
-      [10, 66, -44],
-      [12, 64, -76],
-      [-8, 44, -81],
+      rearPoint(-76, 24, 210),
+      rearPoint(-76, 43, 205),
+      rearPoint(-99, 55, 187),
+      rearPoint(-116, 49, 172),
+      rearPoint(-118, 32, 160),
+      terminal,
     ],
     4,
   );

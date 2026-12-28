@@ -57,6 +57,7 @@ export const vehicleDrawings = {
   '61_7537': 'elektryka-pojazdu/mocowanie-akumulatora-i-elementow-dod-61_7537',
   '61_7573': 'elektryka-pojazdu/sterownik-basic-central-platform-bcp-61_7573',
   '61_7583': 'elektryka-pojazdu/sterownik-power-control-unit-pcu-61_7583',
+  '61_7632': 'elektryka-pojazdu/glowna-wiazka-przewodow-duplikat-61_7632',
   '61_7669': 'elektryka-pojazdu/kabel-akumulatora-kabel-masy-61_7669',
   '61_9871': 'elektryka-pojazdu/akumulator-48-v-61_9871',
   '64_2841': 'ogrzewanie-i-klimatyzacja/zawor-rozprezny-64_2841',

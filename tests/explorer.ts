@@ -15,7 +15,7 @@ import {
   type Route,
 } from '../src/viewer/navigation.ts';
 import { distribute, placeColumn, type Box } from '../src/viewer/placement.ts';
-import { markerPositions, nearby, type Surface } from '../src/viewer/surface.ts';
+import { labelTarget, markerPositions, nearby, type Surface } from '../src/viewer/surface.ts';
 
 let views = 0;
 function verify(route: Route, expected: Iterable<MeshId>) {
@@ -73,6 +73,9 @@ for (const id of systemIds) {
   );
   assert.deepEqual(searchViews(systems[id].title)[0].route, route);
 }
+assert.equal(labelTarget('extractorVents', false), 'extractorVents');
+assert.equal(labelTarget('driverGrille', false), 'ventilation');
+assert.equal(labelTarget('driverGrille', true), 'driverGrille');
 const panel = explorer(
   installed,
   () => {},
@@ -84,6 +87,14 @@ assert(panel.includes('id="partSearch"'));
 assert.equal(engineMeshes.length + vehicle.size, meshIds.length);
 verify({ kind: 'gehaeuse' }, casingParts);
 verify({ kind: 'kurbeltrieb' }, movingParts);
+verify({ kind: 'luftweg' }, [
+  ...members.ventilation.filter((i) => i !== 'extractorVents'),
+  ...members.climate,
+  'waterMatrix',
+  ...members.airDucts,
+]);
+assert.deepEqual(searchViews('Luftweg')[0].route, { kind: 'luftweg' });
+assert.deepEqual(searchViews('Hauptkabelbaum')[0].route, { kind: 'assembly', id: 'vehicleHarness' });
 for (const name of familyNames)
   verify(
     { kind: 'group', name },

@@ -35,7 +35,7 @@ export function partPanel(id: PartId, alone: string, canHide: boolean, showParen
   const plates = [...new Set([...part.plates, ...partRows(id).map((row) => row.plate)])];
   const refs = references(plates, part.callout)
     .map(({ code, position, realOEM, drawing }) => {
-      const label = code + (position ? ' · Pos. ' + position : '');
+      const label = code + (position && position !== '–' ? ' · Pos. ' + position : '');
       if (realOEM === drawing) return `<div>${externalLink(realOEM, label + ' · Zeichnung (RealOEM)')}</div>`;
       return `<div>${externalLink(realOEM, label)}${externalLink(drawing, 'Zeichnung (DE)')}</div>`;
     })
@@ -45,7 +45,7 @@ export function partPanel(id: PartId, alone: string, canHide: boolean, showParen
   return `<p>${part.description}</p>
   <div class="fact">${icon('cube', 17)}${fact}</div>
   <div class="actions">
-    ${drill ? `<button id="explode" class="main">${icon('cube', 17)} ${members[id].length} Einzelteile aufklappen</button>` : ''}
+    ${drill ? `<button id="explode" class="main">${icon('cube', 17)} ${members[id].length} ${id === 'vehicleHarness' ? 'Abschnitte ansehen' : 'Einzelteile aufklappen'}</button>` : ''}
     ${['pistons', 'crank', 'caps'].includes(parentOf[id] ?? id) ? motionButton : ''}
     <button id="solo" class="${drill ? '' : 'main'}">${alone ? 'Zur Übersicht' : 'Einzeln ansehen'}</button>
     ${canHide ? '<button id="hidePart">Ausblenden</button>' : ''}
@@ -77,7 +77,7 @@ export const aboutPanel = `
 <p>„Kurbeltrieb“ öffnet die Bewegungsansicht. Drehe die Kurbelwelle mit dem Regler oder starte die Zeitlupe. Der Kolbenweg wird ab dem oberen Totpunkt für die Zylinderpaare 1 und 4 sowie 2 und 3 angezeigt.</p>
 ${partsList('engine')}
 <p class="small">Wähle in der Übersicht einen Bereich am Fahrzeug oder in der Kopfzeile. In „Gruppen &amp; Teile“ findest du Bereiche, Baugruppen und Einzelteile auch per Tafel oder BMW-Teilenummer. Der Würfel öffnet die zugehörige 3D-Ansicht. Ziehen dreht das Modell. Mit Umschalt und Ziehen verschiebst du es. Mausrad oder zwei Finger ändern die Vergrößerung. Die Tasten 1 bis 7 wechseln den Blickwinkel. Mit / öffnest du die Suche und mit Esc gehst du zurück.</p>
-<p class="small">Mit dem Auge blendest du einzelne Teile oder ganze Gruppen aus. Die Palette färbt zusammengehörige Teile ein. Das Schichtensymbol zeigt im gewählten System den Fahrzeugumriss, beim Kabelbaum und im Innenleben das Gehäuse.</p>
+<p class="small">Mit dem Auge blendest du einzelne Teile oder ganze Gruppen aus. Die Palette färbt zusammengehörige Teile ein. Das Schichtensymbol zeigt je nach Ansicht das Fahrzeug, das Gehäuse oder die angeschlossenen Bauteile.</p>
 <p class="small">Mit L schaltest du Beschriftungen ein und aus. Über den Pfeil am Etikett kannst du Einzelteile, kompakte Namen oder Katalogdaten wählen. In den Systemansichten erscheinen ab 1,45-facher Vergrößerung automatisch die Namen der Einzelteile.</p>
 <div class="refs">
   ${externalLink('https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3', 'BMW X1 · technische Daten')}
@@ -87,5 +87,5 @@ ${partsList('engine')}
   ${externalLink(references(['11_9055'], '04')[0].drawing, 'Pleuelsatz · Tafel 11_9055')}
   ${externalLink(germanCatalog, 'Teilekatalog U11 · 61EE')}
 </div>
-<p class="small">Lernmodell für die Katalogvariante 61EE. Die Farben unterscheiden die Kabelstränge nach Zeichnung. Konturen, Schlauch- und Kabelwege, Steckerzuordnung sowie einzelne Einbauorte sind angenähert. Bauzeit und Ausstattung beeinflussen die Teileauswahl. Keine Montageanleitung.</p>
+<p class="small">Lernmodell für die Katalogvariante 61EE. Die Farben helfen beim Verfolgen der Kabelstränge. Sie geben keine Aderfarben oder Pinbelegungen an. Konturen, Schlauch- und Kabelwege, Steckerzuordnung sowie einzelne Einbauorte sind angenähert. Bauzeit und Ausstattung beeinflussen die Teileauswahl. Keine Montageanleitung.</p>
 <p class="small">Unabhängiges, inoffizielles Bildungsprojekt ohne Verbindung zur BMW AG. Alle Marken gehören ihren jeweiligen Inhabern. Das Modell ist eine Annäherung und für Reparatur oder Fertigung ungeeignet. Die ${externalLink('https://github.com/ValiHar/BMW-B48/blob/main/LICENSE', 'MIT-Lizenz')} gilt nur für den eigenen Code und die selbst erstellten Projektinhalte. Rechte Dritter bleiben unberührt.</p>`;

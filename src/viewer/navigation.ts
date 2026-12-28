@@ -1,4 +1,5 @@
 import { systems, isSystem, systemOf, type SystemId } from './systems.ts';
+import { fittedView } from './connections.ts';
 import { Groups } from './groups.ts';
 import {
   parentOf,
@@ -19,6 +20,7 @@ export type Route =
   | { kind: 'innenleben' }
   | { kind: 'gehaeuse' }
   | { kind: 'kurbeltrieb' }
+  | { kind: 'luftweg' }
   | { kind: 'group'; name: Family }
   | { kind: 'assembly'; id: BreakdownId };
 
@@ -63,6 +65,7 @@ export function parseRoute(hash: string): Route {
   const id = hash.slice(1);
   if (id === 'fahrzeug') return overview;
   if (id === 'motorraum') return engineBay;
+  if (id === 'luftweg') return { kind: id };
   if (isSystem(id)) return { kind: 'system', id };
   if (id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben') return { kind: id };
   if (hasBreakdown(id)) return { kind: 'assembly', id };
@@ -82,6 +85,8 @@ export function title(route: Route) {
       return assemblies[route.id].title;
     case 'group':
       return route.name;
+    case 'luftweg':
+      return 'Luftweg';
     case 'gehaeuse':
       return casingView;
     case 'kurbeltrieb':
@@ -91,6 +96,8 @@ export function title(route: Route) {
 
 export function tab(route: Route): SystemId | 'overview' {
   switch (route.kind) {
+    case 'luftweg':
+      return 'klima';
     case 'overview':
       return 'overview';
     case 'system':
@@ -123,22 +130,38 @@ export function initialPose(route: Route, portrait = false) {
   const long =
     route.kind === 'system' && ['xdrive', 'kuehlung', 'bordnetz', 'tank-abgas', 'klima'].includes(route.id);
   const running = route.kind === 'kurbeltrieb';
+  const air = route.kind === 'luftweg';
+  const connected = fittedView(route);
+  const loom = route.kind === 'assembly' && route.id === 'vehicleHarness';
   // The trim and the defrost controls face the occupants. Start on
   // the cabin side so the driver sees the adjustable vanes and keys.
-  const detailYaw = route.kind === 'assembly' && route.id === 'ventilation' ? initYaw - Math.PI : initYaw;
+  function orientation() {
+    if (route.kind === 'system' && route.id === 'klima')
+      return portrait ? { yaw: -2.93, pitch: 0.99 } : { yaw: -2.5, pitch: 0.81 };
+    if (air) return { yaw: -2.63, pitch: 0.63 };
+    if (bay) return bayAngle;
+    if (running) return { yaw: 0.38, pitch: 0.2 };
+    if ((vehicle || long || loom) && portrait) return { yaw: 0.26, pitch: 0.99 };
+    if (loom) return { yaw: 0.87, pitch: 0.62 };
+    if (vehicle || long) return { yaw: 1.05, pitch: 0.55 };
+    const cabin = route.kind === 'assembly' && route.id === 'ventilation';
+    return { yaw: cabin ? initYaw - Math.PI : initYaw, pitch: initPitch };
+  }
+  const installed =
+    connected ||
+    air ||
+    vehicle ||
+    route.kind === 'system' ||
+    route.kind === 'gehaeuse' ||
+    route.kind === 'innenleben';
   return {
-    progress: running
-      ? 45 / 360
-      : vehicle || route.kind === 'system' || route.kind === 'gehaeuse' || route.kind === 'innenleben'
-        ? 0
-        : 1,
-    yaw: bay ? bayAngle.yaw : running ? 0.38 : vehicle || long ? (portrait ? 0.26 : 1.05) : detailYaw,
-    pitch: bay ? bayAngle.pitch : running ? 0.2 : vehicle || long ? (portrait ? 0.99 : 0.55) : initPitch,
+    progress: running ? 45 / 360 : installed ? 0 : 1,
+    ...orientation(),
     zoom: 1,
     panX: 0,
     panY: 0,
     labels: true,
-    labelMode: (bay && !portrait ? 'compact' : 'auto') as LabelMode,
+    labelMode: ((bay || air || connected) && !portrait ? 'compact' : 'auto') as LabelMode,
   };
 }
 export type Pose = ReturnType<typeof initialPose>;
@@ -176,7 +199,11 @@ export class Navigation {
       const source = from ?? previous;
       // Preserve the exact inspection that led to a detail. Unrelated
       // global search hits and direct links go up to their own system.
-      const nested = source.kind === 'group' || source.kind === 'gehaeuse' || source.kind === 'innenleben';
+      const nested =
+        source.kind === 'group' ||
+        source.kind === 'luftweg' ||
+        source.kind === 'gehaeuse' ||
+        source.kind === 'innenleben';
       const compatible =
         source.kind === 'group' && source.name === 'Kraftübertragung'
           ? ['getriebe', 'xdrive'].includes(tab(next))

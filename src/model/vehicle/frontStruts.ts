@@ -12,7 +12,7 @@ export function frontStruts(api: FrontTools) {
 // 31_2289. The 32 mm central passage stays open from the inner bearing
 // race to the axle screw. The two central screws belong to the shafts.
 function hub(
-  { item, part, across, poly, hole, m, ring, screw, rod, pipe, box, nut, cyl }: FrontTools,
+  { item, part, across, poly, hole, m, ring, screw, rod, pipe, box, nut, cyl, socket }: FrontTools,
   sign: number,
 ) {
   const x = (d: number) => 100 + sign * d;
@@ -110,18 +110,20 @@ function hub(
       [x(655), 127, -149],
       [x(621), 144, -179],
       [x(573), 129, -182],
-      [x(542), 139, -196],
-      [x(528), 167, -202],
+      [x(547), 139, -196],
+      [x(538), 167, -202],
     ],
     3.5,
   );
-  box(cable, m.black, x(528), 176, -202, 15, 37, 18, 3);
-  box(cable, m.dark, x(528), 183, -202, 17, 5, 21, 1);
-  box(cable, m.void, x(528), 195, -202, 10, 2, 12);
+  // The mating sleeve sits outside the folded edge of the side rail.
+  box(cable, m.black, x(538), 176, -202, 15, 37, 18, 3);
+  box(cable, m.dark, x(538), 183, -202, 17, 5, 21, 1);
+  box(cable, m.void, x(538), 195, -202, 10, 2, 12);
+  socket(sign > 0 ? 'speed-left' : 'speed-right', cable, x(538), 196, -202, -Math.PI / 2);
   for (const [d, y, z] of [
     [656, 6, -207],
     [670, 84, -133],
-    [528, 156, -202],
+    [538, 156, -202],
   ])
     cyl(cable, m.dark, x(d), y, z, 6, 14, 'y', 12);
   ring(cable, m.trim, x(670), 84, -133, 10, 6, 6, 'y', 14);

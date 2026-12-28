@@ -23,6 +23,7 @@ function steeringGear({
   box,
   screw,
   rod,
+  socket,
 }: FrontTools) {
   const rack = item('electricRack');
   cyl(rack, m.dark, 100, -116, -493, 23, 608, 'x', 22);
@@ -56,9 +57,16 @@ function steeringGear({
   for (const x of [70, 86, 144]) cyl(housing, m.dark, x, 126, 0, 41, 6, 'x', 20);
   box(housing, m.al, 158, 121, 0, 32, 102, 93, 9);
   for (let z = -36; z <= 36; z += 6) box(housing, m.steel, 177, 121, z, 9, 83, 3);
-  for (const z of [-18, 18]) {
-    box(housing, m.trim, 140, 68, z, 32, 25, 25, 3);
-    box(housing, m.void, 140, 55, z, 22, 3, 16);
+  // Place the two sockets on the forward face. The underside is inside
+  // the swept volume of the bellows with the controller in this position.
+  for (const [id, y, width] of [
+    ['eps-power', 119, 24],
+    ['eps-signal', 151, 20],
+  ] as const) {
+    box(housing, m.trim, 158, y, 52, width + 4, 22, 15, 3);
+    box(housing, m.black, 158, y, 58, width + 6, 23, 4, 1);
+    box(housing, m.void, 158, y, 60, width, 15, 1);
+    socket(id, housing, 158, y, 60.5);
   }
   const shield = item('rackShield');
   // The centre of the pressed shield arches over the propeller shaft.

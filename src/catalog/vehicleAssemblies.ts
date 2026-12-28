@@ -125,6 +125,15 @@ export const vehicleAssemblies = {
       'Die Leitungen verbinden die Batterieanschlüsse, den Spannungswandler und die Leistungselektronik. Die Verlegung ist schematisch.',
     target: [0, 0, 0],
   },
+  vehicleHarness: {
+    title: 'Fahrzeugkabelbaum',
+    plates: ['61_7632'],
+    callout: '–',
+    fact: 'Schematische Leitungswege · ohne Pinbelegung',
+    description:
+      'Zwei Durchführungen verbinden den Vorderwagen mit dem Innenraum. Hinter der Instrumententafel verzweigt sich der Kabelbaum zum Klimagerät und entlang beider Schweller zum Heck. Die Abschnitte gehören zu einem ausstattungsabhängigen Leitungssatz.',
+    target: [0, -1330, 0],
+  },
   fuelTank: {
     title: 'Kraftstofftank',
     plates: ['16_1516'],

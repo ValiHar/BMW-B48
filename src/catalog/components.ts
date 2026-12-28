@@ -1,6 +1,7 @@
 import { exhaustLine } from './components/exhaustLine.ts';
 import { bodywork } from './components/bodywork.ts';
 import { climate } from './components/climate.ts';
+import { vehicleHarness } from './components/vehicleHarness.ts';
 import { vehicle } from './components/vehicle.ts';
 import { suspension } from './components/suspension.ts';
 import { xdrive } from './components/xdrive.ts';
@@ -33,6 +34,7 @@ export const breakdowns = {
   ...bodywork,
   ...climate,
   ...vehicle,
+  vehicleHarness,
   ...suspension,
   ...xdrive,
   ...transmission,

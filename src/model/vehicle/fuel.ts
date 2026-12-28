@@ -181,7 +181,7 @@ function filling({ m, part, unit, box, cyl, ring, pipe, bolt }: ModelTools) {
   box(part('flapDoor'), m.black, -790, 377, -2640, 114, 42, 14, 6);
 }
 
-function pump({ m, part, unit, box, cyl, ring, pipe }: ModelTools) {
+function pump({ m, part, unit, box, cyl, ring, pipe, socket }: ModelTools) {
   const motor = part('fuelModule'),
     x = pumpX,
     z = pumpZ;
@@ -224,6 +224,34 @@ function pump({ m, part, unit, box, cyl, ring, pipe }: ModelTools) {
   ring(motor, m.light, x, -3, z, 74, 67, 13);
   box(motor, m.black, x - 13, 1, z - 19, 50, 24, 27, 5);
   box(motor, m.sensorBlue, x - 13, 13, z - 19, 36, 9, 18);
+  box(motor, m.void, x - 13, 17.5, z - 19, 27, 1, 13);
+  socket('rear-fuel-module', motor, x - 13, 18, z - 19, -Math.PI / 2);
+  // Beneath the service lid the two protected runs remain attached to
+  // the delivery unit when its external harness is removed.
+  box(motor, m.black, x - 13, -21, z - 19, 27, 8, 14, 2);
+  pipe(
+    motor,
+    m.rubber,
+    [
+      [x - 6, -25, z - 19],
+      [x - 6, -36, z - 17],
+      [x + 6, -42, z - 6],
+      [x + 7, -51, z - 6],
+    ],
+    2.8,
+  );
+  pipe(
+    motor,
+    m.black,
+    [
+      [x - 20, -25, z - 19],
+      [x - 20, -36, z - 19],
+      [x - 24, -52, z - 44],
+      [x - 10, -83, z - 62],
+      [x - 10, -100, z - 64],
+    ],
+    2.2,
+  );
   cyl(motor, m.white, x + 35, 5, z + 35, 11, 25);
   const lock = part('pumpRing');
   ring(lock, m.steel, x, -4, z, 100, 82, 12);
@@ -234,7 +262,17 @@ function pump({ m, part, unit, box, cyl, ring, pipe }: ModelTools) {
   const controller = part('ifm');
   box(controller, m.dark, -410, 34, -2181, 89, 32, 104, 6);
   for (let i = 0; i < 10; i++) box(controller, m.al, -444 + 7 * i, 51, -2181, 3, 7, 77);
-  box(controller, m.black, -410, 33, -2123, 59, 20, 20, 3);
+  // Two independent receptacles on the forward edge of the IFM
+  // (16_1523). The loom routing and connector sizes are approximate.
+  for (const [id, cx] of [
+    ['rear-ifm-in', -427],
+    ['rear-ifm-out', -393],
+  ] as const) {
+    box(controller, m.black, cx, 36, -2123, 30, 20, 20, 3);
+    box(controller, m.void, cx, 36, -2113, 24, 14, 2, 1);
+    box(controller, m.dark, cx, 46, -2120, 13, 3, 10, 1);
+    socket(id, controller, cx, 36, -2112);
+  }
   box(unit('ifmMount'), m.black, -410, 15, -2181, 102, 7, 143, 3);
   for (const dz of [-64, 64]) cyl(unit('ifmMount'), m.rubber, -410, 24, -2181 + dz, 9, 13, 'y', 6);
 }

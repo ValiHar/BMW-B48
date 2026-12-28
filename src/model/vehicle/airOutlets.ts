@@ -2,21 +2,7 @@ import type { Group } from 'three';
 import { duct } from './duct.ts';
 import type { ClimateTools } from './climate.ts';
 
-// Each rolled lip extends 3 mm to either side of its section. Offset
-// the second lip by 6 mm along the duct so the two faces touch.
-function inlet(
-  x: number,
-  y: number,
-  z: number,
-  dx: number,
-  dy: number,
-  dz: number,
-  width: number,
-  height: number,
-): [number, number, number, number, number] {
-  const k = 6 / Math.hypot(dx, dy, dz);
-  return [x + k * dx, y + k * dy, z + k * dz, width, height];
-}
+import { centreMouth, consoleMouth, outerMouth, rearTurn, sideTurn, socket } from './airInterfaces.ts';
 
 // 64_2799. Each socket continues the last section of its 64_2800 duct.
 // Widths, mounting tabs and trim offsets are estimates from the plate.
@@ -31,13 +17,13 @@ export function airOutlets(api: ClimateTools) {
     const x = 100 + 566 * s,
       mid = 100 + 78 * s;
     duct(api, outer, [
-      inlet(x, 320, -784, s * 8, -1, -39, 80, 35),
+      socket(outerMouth(s), sideTurn(s)),
       [x + s * 4, 319.5, -803.5, 91, 36],
       [x, 320, -822, 116, 38],
       [x, 320, -836, 124, 39],
     ]);
     duct(api, inner, [
-      inlet(mid, 322, -826, 0, 0, -42, 101, 43),
+      socket(centreMouth(s)),
       [mid, 322, -841, 109, 42],
       [mid, 322, -862, 126, 40],
       [mid, 322, -876, 129, 39],
@@ -149,7 +135,7 @@ function rearConsole(api: ClimateTools) {
     api,
     g,
     [
-      inlet(100, 90, -1613, 0, 41, -43, 123, 58),
+      socket(consoleMouth, rearTurn),
       [100, 110.5, -1634.5, 124, 64],
       [100, 132, -1661, 124, 85],
       [100, 142, -1691, 124, 106],
@@ -195,6 +181,16 @@ function extractor({ item, m, frame, face, box, local }: ClimateTools, s: number
   // on the back of a rigid grid, behind the perimeter sealing bead.
   const g = item('extractorVents', 100 + s * 706, 190, -3250);
   g.rotation.y = (-s * Math.PI) / 2;
+  // These are pressure relief valves to the exterior, not supply
+  // registers. Show the opening in the quarter panel and its pressed
+  // return so the free cabin side of the flaps is legible in isolation.
+  face(g, m.steel, frame(174, 217, 27, 19), 0, 2);
+  face(g, m.dark, frame(147, 196, 14, 16), 2, 7);
+  face(g, m.steel, frame(139, 188, 10, 12), 9, 2);
+  for (const d of [-1, 1]) {
+    box(g, m.steel, 85 * d, 0, 9, 3, 179, 17);
+    box(g, m.steel, 0, 107 * d, 9, 136, 3, 17);
+  }
   face(g, m.black, frame(114, 164, 9, 10), -12, 25);
   face(g, m.rubber, frame(125, 175, 8, 12), -13, 5);
   face(g, m.trimEdge, frame(119, 168, 9, 10), -15, 4);

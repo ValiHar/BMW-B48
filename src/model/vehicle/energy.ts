@@ -188,7 +188,11 @@ function rearStorage({
   for (const [x, y, z] of [rearPorts.converterIn, rearPorts.converterOut])
     ring(converter, m.light, x, y, z - 10, 12, 7, 21, 'z');
   box(converter, m.black, 616, 363, -3195, 185, 40, 47, 5);
-  for (const x of [541, 580, 619, 658, 697]) {
+  // Signal receptacle beside the high-current studs. The plug belongs
+  // to the body harness so it separates with that assembly.
+  box(converter, m.trimEdge, 658, 378, -3182, 30, 21, 33, 3);
+  box(converter, m.void, 658, 378, -3165, 24, 15, 2, 1);
+  for (const x of [541, 580, 619, 697]) {
     box(converter, m.trimEdge, x, 378, -3193, 32, 27, 42, 3);
     ring(converter, m.dark, x, 378, -3174, 11, 7, 9, 'z', 16);
     cyl(converter, m.brass, x, 378, -3169, 7, 9, 'z', 12);
@@ -285,8 +289,12 @@ function distribution({ m, part, unit, box, cyl, ring, pipe, bolt }: ModelTools)
     for (const x of [-402, -388]) box(g, m.chrome, x, y, -665, 4, 2, 16);
     box(g, [m.paper, m.adapterBrown, m.brass][i % 3], -395, y, -675, 26, 11, 17, 2);
   }
-  box(part('bcpLid'), m.black, -393, 183, -686, 186, 122, 13, 4);
-  for (const x of [-481, -305]) box(part('bcpLid'), m.dark, x, 183, -664, 8, 116, 43);
+  // Slotted cable cover. Each row leaves room for the plug strain relief.
+  const lid = part('bcpLid');
+  for (const y of [136, 191, 243]) box(lid, m.black, -395, y, -686, 180, 10, 12, 2);
+  for (const x of [-481, -305]) box(lid, m.dark, x, 187, -667, 8, 116, 49);
+  for (const x of [-437, -396, -355]) box(lid, m.black, x, 190, -686, 6, 104, 10, 1);
+  for (const x of [-478, -309]) box(lid, m.dark, x, 191, -694, 9, 16, 6, 1);
 }
 
 function batteryHarness({ m, part, box, ring, pipe, bolt }: ModelTools) {

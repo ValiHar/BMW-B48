@@ -605,6 +605,9 @@ export const vehicleItems = {
     ),
     '02': item('Torxschrauben am Wandler', 3, { number: '07129909656', spec: 'M6X25-ZNS' }),
   },
+  // One VIN-dependent harness, split into paths for exploration.
+  // The source has no individual order numbers for these branches.
+  '61_7632': { '–': item('Hauptkabelbaum · ausstattungsabhängig', 1) },
   '61_7669': {
     '01': item(
       'Plusleitung am Unterboden',

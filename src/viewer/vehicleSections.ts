@@ -141,6 +141,18 @@ export const vehicleSections = {
     Batterie: ['agm', 'agmTray', 'agmSupport', 'agmClamp', 'agmVent', 'agmFix', 'batteryBox'],
     Elektronik: ['bcp', 'miniFuses', 'bcpLid'],
   },
+  vehicleHarness: {
+    Vorderwagen: [
+      'bulkheadLoom',
+      'dmeBodyLoom',
+      'distributionLoom',
+      'chassisLoom',
+      'steeringLoom',
+      'coolingLoom',
+    ],
+    Innenraum: ['dashLoom', 'climateSupplyLoom', 'feedPressureLoom'],
+    Hinterwagen: ['rearSupplyLoom', 'fuelSignalLoom', 'rearDriveLoom', 'storageSignalLoom'],
+  },
   powerCables: {
     Unterboden: ['underfloorPlus', 'separator48'],
     '48 V': ['minus48', 'earth48', 'plus48'],

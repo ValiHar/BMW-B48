@@ -38,7 +38,7 @@ function draw(groups: Groups, transition?: FocusTransition) {
     landscape: false,
     driving: false,
     family: '',
-    assembly: '',
+    assembly: groups.route.kind === 'assembly' ? groups.route.id : '',
     alone: '',
     mode: '',
     selected: '',
@@ -91,4 +91,38 @@ assert(!parts.gearboxBody.visible, 'A hidden part must not reappear as vehicle c
 assert(parts.hoodSkin.visible);
 assert(parts.hoodSkin.material.uniforms.layer.value < 0, 'Context must be excluded from picking');
 assert.equal(parts.hoodSkin.material.uniforms.opacity.value, gearbox.contextOpacity(0));
+const vents = new Groups({ kind: 'assembly', id: 'ventilation' });
+draw(vents);
+assert(parts.ductColdLeft.visible && parts.hvacCase.visible);
+assert.equal(parts.ductColdLeft.material.uniforms.layer.value, -1);
+assert.equal(parts.rearGrille.material.uniforms.layer.value, 0);
+const outletFrame = beginFocus(parts, camera);
+vents.showContext = false;
+draw(vents);
+assert(!parts.ductColdLeft.visible && !parts.hvacCase.visible);
+sameCamera(outletFrame);
+
+const climate = new Groups({ kind: 'system', id: 'klima' });
+climate.choose(climate.filters.indexOf('Luftkanäle') - 1);
+draw(climate);
+assert(parts.hvacCase.visible && parts.ductColdLeft.visible);
+assert.equal(parts.hvacCase.material.uniforms.layer.value, -1);
+assert.equal(parts.ductColdLeft.material.uniforms.layer.value, 0);
+const electrical = new Groups({ kind: 'system', id: 'bordnetz' });
+draw(electrical);
+assert.equal(parts.dme.material.uniforms.layer.value, -1);
+assert.equal(parts.agm.material.uniforms.layer.value, 0);
+electrical.hide(['agm']);
+draw(electrical);
+assert(!parts.agm.visible, 'Wiring must respect hidden components within its own system');
+const wiring = new Groups({ kind: 'assembly', id: 'vehicleHarness' });
+draw(wiring);
+assert(parts.dme.visible && parts.battery48.visible && parts.electricRack.visible);
+assert.equal(parts.dme.material.uniforms.layer.value, -1);
+wiring.choose(0);
+draw(wiring);
+assert(parts.dme.visible && !parts.battery48.visible);
+wiring.hide(['dmeBodyLoom']);
+draw(wiring);
+assert(!parts.dme.visible);
 console.log('System focus, interrupted transitions and context framing verified');

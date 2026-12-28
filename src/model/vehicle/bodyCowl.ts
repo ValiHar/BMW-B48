@@ -321,7 +321,20 @@ function jumpPoint({ m, part, poly, shelf, hole, face, box, cyl, ring, pipe }: M
   box(cowl, m.trim, 622, 447, -362, 6, 104, 215, 2);
   box(cowl, m.trim, 609, 350, -362, 6, 90, 215, 2);
   box(cowl, m.trimEdge, 615, 395, -362, 19, 5, 215, 2);
-  box(cowl, m.rubber, 455, 396, -474, 326, 239, 7, 3);
+  // A sealed cable passage in the rear battery screen carries the
+  // fused feed and the battery monitor lead to the left-hand breakout.
+  const rear = poly(
+    [
+      [292, 277],
+      [618, 277],
+      [618, 515],
+      [292, 515],
+    ],
+    4,
+  );
+  hole(rear, 592, 426, 15);
+  face(cowl, m.rubber, rear, -477.5, 7);
+  ring(cowl, m.trimEdge, 592, 426, -474, 20, 14, 10, 'z');
   for (const [px, pz] of [
     [312, -218],
     [421, -111],

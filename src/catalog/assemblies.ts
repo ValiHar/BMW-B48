@@ -453,7 +453,7 @@ export const families = {
     'rearAxle',
   ],
   Fahrwerk: ['engineMounts', 'subframe', 'struts', 'steering'],
-  Bordnetz: ['energy', 'lowVoltage', 'powerCables'],
+  Bordnetz: ['energy', 'lowVoltage', 'powerCables', 'vehicleHarness'],
   'Tank und Abgas': ['fuelTank', 'delivery', 'fuelRoute', 'tailpipe', 'heatFloor'],
   Karosserie: ['engineBay', 'frontPanel', 'hood'],
   Klimaanlage: ['refrigerant', 'climate', 'heaterCircuit', 'airDucts', 'ventilation'],
