@@ -6,7 +6,7 @@ type CircuitPart = keyof (typeof catalog)['lowTemp'] | keyof (typeof catalog)['b
 
 // Plate 17_1822. Each root represents one supplied item, including all
 // fittings on a hose. The route and bend radii are estimated from the
-// exploded view. The tank, battery and converter are reference locations.
+// exploded view. The rear hose endpoints meet the battery and converter in vehicle/energy.ts.
 function fittings({ T, m, part, pipe, box, ring, extrude, cyl }: ModelTools) {
   function item(id: CircuitPart, at: Point3 = [0, 0, 0]) {
     const group = new T.Group();
@@ -232,12 +232,14 @@ function floorLines({ T, m, box, ring, cyl, shelf, hole }: ModelTools, { item, l
         [x, -126, -1598],
         [x, -108, -1660],
         [x, -74, -1707],
-        [x, -74, -1816],
-        [x, -74, -1947],
-        [x, -74, -2014],
-        [x, -49, -2060],
-        [324 + 15 * s, -38, -2120],
-        [324 + 15 * s, 0, -2155],
+        [x, -74, -1780],
+        [x, -47, -1830],
+        [x, 18, -1910],
+        [x, 18, -1967],
+        [x, 18, -2014],
+        [x, 18, -2060],
+        [324 + 15 * s, 18, -2120],
+        [324 + 15 * s, 20, -2143],
         [324 + 15 * s, 30, -2155],
       ],
       7.5,
@@ -252,7 +254,7 @@ function floorLines({ T, m, box, ring, cyl, shelf, hole }: ModelTools, { item, l
   }
   for (const z of [-1570, -1780, -1967]) {
     const lead = z === -1570;
-    const y = lead ? -126 : -74;
+    const y = lead ? -126 : z === -1967 ? 18 : -74;
     const bar = clip(lead ? 'btTripleClip' : 'btTripleClips', [324, y, z], [-33, 0, 33], 7.7);
     box(bar, m.dark, 16, -11, 0, 15, 7, 15);
     if (lead) box(bar, m.black, -32, -14, 0, 9, 6, 41);

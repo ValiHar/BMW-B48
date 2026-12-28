@@ -14,6 +14,7 @@ export type Family = keyof typeof families;
 export type Panel = '' | 'tree' | 'detail' | 'about' | 'list';
 export type Route =
   | { kind: 'overview' }
+  | { kind: 'fahrzeug' }
   | { kind: 'innenleben' }
   | { kind: 'gehaeuse' }
   | { kind: 'kurbeltrieb' }
@@ -48,7 +49,8 @@ export function parseRoute(hash: string): Route {
     return hasBreakdown(parent) ? { kind: 'assembly', id: parent } : overview;
   }
   const id = hash.slice(1);
-  if (id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben') return { kind: id };
+  if (id === 'fahrzeug' || id === 'gehaeuse' || id === 'kurbeltrieb' || id === 'innenleben')
+    return { kind: id };
   if (hasBreakdown(id)) return { kind: 'assembly', id };
   const name = familyNames.find((name) => id === 'gruppe-' + families[name][0]);
   return name ? { kind: 'group', name } : overview;
@@ -58,6 +60,8 @@ export function title(route: Route) {
   switch (route.kind) {
     case 'overview':
       return 'Übersicht';
+    case 'fahrzeug':
+      return 'Fahrzeug';
     case 'innenleben':
       return 'Innenleben';
     case 'assembly':
@@ -89,12 +93,17 @@ export function individualLabels(pose: Pose) {
   return pose.labelMode === 'parts' || (pose.labelMode === 'auto' && pose.zoom >= 1.45);
 }
 
-export function initialPose(route: Route) {
+export function initialPose(route: Route, portrait = false) {
+  const vehicle = route.kind === 'fahrzeug';
   const running = route.kind === 'kurbeltrieb';
   return {
-    progress: running ? 45 / 360 : route.kind === 'gehaeuse' || route.kind === 'innenleben' ? 0 : 1,
-    yaw: running ? 0.38 : initYaw,
-    pitch: running ? 0.2 : initPitch,
+    progress: running
+      ? 45 / 360
+      : vehicle || route.kind === 'gehaeuse' || route.kind === 'innenleben'
+        ? 0
+        : 1,
+    yaw: running ? 0.38 : vehicle ? (portrait ? 0.26 : 1.05) : initYaw,
+    pitch: running ? 0.2 : vehicle ? (portrait ? 0.99 : 0.55) : initPitch,
     zoom: 1,
     panX: 0,
     panY: 0,
@@ -124,13 +133,13 @@ export class Navigation {
     return this.current.kind === 'assembly' || this.current.kind === 'kurbeltrieb' ? this.origin : overview;
   }
 
-  visit(next: Route, pose: Pose, from?: Route): Pose {
+  visit(next: Route, pose: Pose, from?: Route, portrait = false): Pose {
     const previous = this.current;
     this.saved.set(fragment(previous), pose);
     this.current = next;
     if (from) this.origin = from;
     else if (previous.kind !== 'assembly' && previous.kind !== 'kurbeltrieb') this.origin = previous;
-    return this.saved.get(fragment(next)) ?? initialPose(next);
+    return this.saved.get(fragment(next)) ?? initialPose(next, portrait);
   }
   reset() {
     this.saved.clear();

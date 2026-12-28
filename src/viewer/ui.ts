@@ -41,6 +41,7 @@ type Control =
   | 'explode'
   | 'motion'
   | 'casings'
+  | 'vehicle'
   | 'showall'
   | 'backList'
   | 'start'

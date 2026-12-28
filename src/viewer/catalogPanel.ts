@@ -27,9 +27,9 @@ export function partsList(id: SearchId) {
           : '';
       const duplicate = plates.size > 1 && variants.length && variants.every((v) => listed.has(v.number));
       for (const v of variants) listed.add(v.number);
-      return `${heading}<section><div class="item"><span>${position}</span><b>${title}</b><span>${quantity}×</span></div>
+      return `${heading}<section><div class="item"><span>${position}</span><b>${title}</b><span>${plate === '31_0395' ? 'VIN' : quantity + '×'}</span></div>
       ${variants.some((v) => consumables.has(v.number)) ? '<small>Verbrauchsmittel · ohne eigenes 3D-Teil</small>' : ''}
-      ${variants.length ? variants.map(variantRow).join('') : '<small>Nicht einzeln gelistet</small>'}${duplicate ? '<small>Dieselbe Teilenummer auf einer weiteren Tafel.</small>' : ''}</section>`;
+      ${variants.length ? variants.map(variantRow).join('') : plate === '31_0395' ? '<small>Zuordnung mit VIN und Ausstattung erforderlich</small>' : '<small>Nicht einzeln gelistet</small>'}${duplicate ? '<small>Dieselbe Teilenummer auf einer weiteren Tafel.</small>' : ''}</section>`;
     })
     .join('');
   return `<div class="oem"><h3>BMW-Teilenummern</h3>${body}

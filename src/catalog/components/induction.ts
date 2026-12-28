@@ -320,7 +320,7 @@ export const induction = {
       '13_2527',
       '01',
       [-289, 377, 0],
-      'Das Ventil dosiert die Rückführung von Kraftstoffdämpfen in den Ansaugtrakt. Der Tank und sein Aktivkohlefilter liegen außerhalb des Modells.',
+      'Das Ventil dosiert die Rückführung von Kraftstoffdämpfen in den Ansaugtrakt. In der Fahrzeugansicht lässt sich die Leitung zum Aktivkohlefilter am Tank verfolgen.',
     ),
     purgeHoses: placed(
       'Entlüftung mit Resonator',

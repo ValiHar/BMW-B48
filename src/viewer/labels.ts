@@ -147,6 +147,7 @@ export function labels(select: (id: PartId) => void, hover: (id: PartId | '') =>
     individual: boolean,
     overview: boolean,
     compact: boolean,
+    vehicle: boolean,
   ) {
     const { midX, bw, top, bottom } = viewport;
     const stacked = viewport.compact;
@@ -162,7 +163,7 @@ export function labels(select: (id: PartId) => void, hover: (id: PartId | '') =>
       : Math.max(
           1,
           Math.min(
-            compact ? 4 : overview ? 8 : 12,
+            compact ? 4 : vehicle ? 5 : overview ? 8 : 12,
             Math.floor((room / (secondary ? 58 : narrow ? 45 : 49)) * (compact ? 0.58 : 1)),
           ),
         );
@@ -171,7 +172,9 @@ export function labels(select: (id: PartId) => void, hover: (id: PartId | '') =>
     const sides = distribute(marks, W, (top + bottom) / 2, limit, stacked, overview);
     const gutter = narrow ? 6 : Math.min(44, W * 0.026);
     const right = H <= 520 || stacked ? W - gutter : $('tools').getBoundingClientRect().left - 12;
-    const w = stacked ? Math.floor(W / limit - 10) : Math.min(265, Math.floor(W * (narrow ? 0.255 : 0.208)));
+    const w = stacked
+      ? Math.floor(W / limit - 10)
+      : Math.min(265, Math.floor(W * (narrow ? 0.255 : vehicle ? 0.147 : 0.208)));
     const half = Math.min(bw / 2 + (narrow ? 14 : 46), Math.max(32, (right - gutter) / 2 - w));
     $('labels').classList.toggle('references', secondary);
     $('labels').classList.toggle('stacked', stacked);

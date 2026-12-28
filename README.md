@@ -1,10 +1,23 @@
 # BMW B48 · Interaktive Explosionsansicht
 
-[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat) · [Fahrzeugkühlung](https://valihar.github.io/BMW-B48/#gruppe-radiator) · [Teileliste](docs/parts.csv)
+[Motor ansehen](https://valihar.github.io/BMW-B48/) · [Fahrzeug ansehen](https://valihar.github.io/BMW-B48/#fahrzeug) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat) · [Fahrzeugkühlung](https://valihar.github.io/BMW-B48/#gruppe-radiator) · [Teileliste](docs/parts.csv)
 
-Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Motorübersicht zeigt 41 Baugruppen. Vier weitere Baugruppen gehören zur Fahrzeugkühlung. Insgesamt lassen sich 316 Teile oder Teilesätze in 41 Detailansichten und der Übersicht auswählen.
+Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Motorübersicht zeigt 41 Baugruppen. Zusammen mit der Fahrzeugkühlung und den angrenzenden Systemen umfasst das Modell 70 Baugruppen, 66 Detailansichten und 683 auswählbare Teile oder Teilesätze. Die Suche findet 929 BMW-Nummern auf 119 Tafeln.
 
 [![BMW B48 in der Explosionsansicht mit Beschriftungen und Katalogpositionen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
+
+## Vom Motor zur Hinterachse
+
+Öffne **[Fahrzeug](https://valihar.github.io/BMW-B48/#fahrzeug)**. Bei 0 % siehst du die Baugruppen in ihrer Einbaulage. Mit dem Regler hebst du die Karosserie ab und trennst die Schichten am Unterboden. Der Motor bleibt dabei zusammengebaut.
+
+[![Vorderwagen mit geöffneter Motorhaube, Antriebsstrang, Tank und Hinterachsantrieb](docs/vehicle.jpg)](https://valihar.github.io/BMW-B48/#fahrzeug)
+
+- **Motorraum** zeigt unter der geöffneten [Haube](https://valihar.github.io/BMW-B48/#hood) auch Getriebe, Federbeine und Kühlpaket.
+- **Antrieb** legt den Weg vom [Doppelkupplungsgetriebe](https://valihar.github.io/BMW-B48/#transmission) über das [Winkelgetriebe](https://valihar.github.io/BMW-B48/#transfer) und die [Gelenkwelle](https://valihar.github.io/BMW-B48/#propShaft) zur [Hinterachse](https://valihar.github.io/BMW-B48/#rearAxle) frei. Im [Getriebekabelbaum](https://valihar.github.io/BMW-B48/#gearboxWiring) lassen sich Geber und Leitungen einzeln untersuchen.
+- **Versorgung** zeigt die [48-V-Batterie](https://valihar.github.io/BMW-B48/#energy), das [12-V-Netz](https://valihar.github.io/BMW-B48/#lowVoltage), die [Kraftstoffförderung](https://valihar.github.io/BMW-B48/#delivery) und den [Abgasweg](https://valihar.github.io/BMW-B48/#tailpipe).
+- **Aufbau** trennt die [Karosserie](https://valihar.github.io/BMW-B48/#gruppe-engineBay) und die [Klimaanlage](https://valihar.github.io/BMW-B48/#gruppe-refrigerant) vom Antriebsstrang.
+
+Die Einbaulagen orientieren sich an den Katalogtafeln und [BMWs Beschreibung des U11](https://www.press.bmwgroup.com/global/article/attachment/T0393974EN/567418#page=22). Das [7HDT400](https://www.magna.com/docs/default-source/tech-shows/nissan-2026/04_product_storyboards_hdt_7hdt400_48v.pdf) zeigt den Kraftfluss schematisch. Zahnzahlen, Gehäusekonturen, Behältervolumen, Leitungswege und Abstände sind angenähert. Der Tank orientiert sich an der 54-Liter-Ausführung, die Bodenplatte an der Variante mit Wartungsdeckel. Die beiden vorderen Schraubenfedern sind ohne VIN nicht eindeutig zuordenbar.
 
 ## Vom Motor zum Einzelteil
 
@@ -48,7 +61,29 @@ Unter **Baugruppen → Fahrzeugkühlung** lassen sich [Kühlmodul und Lüfter](h
 
 Block, Kopfdichtung und Zylinderkopf verwenden dieselbe Kontur für die Kühlmittelschlitze und Schraubdurchgänge. Auch das Ölfiltergehäuse und seine vier Dichtungen sowie der Abgasflansch und die Turbinendichtung teilen sich die jeweiligen Anschlusskonturen. So passen die modellierten Teile zusammen. Die Fotos erlauben keine millimetergenaue Bestimmung der Kanaltiefen, Wandstärken oder Befestigungspunkte.
 
-## Abgleich der Teileliste
+## Abgleich der zehn Fahrzeugsysteme
+
+Die [Fahrzeugliste mit 3D-Links](docs/systems.csv) erhält die Reihenfolge aller 2.763 Quellzeilen auf 253 Tafeln. Das [Prüfskript](scripts/systems.ts) vergleicht den [Katalogauszug](assets/systems.tsv) mit den Modellpositionen. Die ursprüngliche Zeilennummer zählt die Kopfzeile mit.
+
+| System | Quellzeilen | Mit passender Modellposition |
+| --- | ---: | ---: |
+| Getriebe | 53 | 50 |
+| Mildhybrid | 73 | 70 |
+| xDrive | 92 | 66 |
+| Aggregatelager | 13 | 13 |
+| Kraftstoff | 84 | 77 |
+| Abgas | 107 | 53 |
+| Vorderwagen | 599 | 114 |
+| Klimaanlage | 92 | 63 |
+| Bordelektrik | 1.516 | 83 |
+| Vorderachse | 134 | 102 |
+| **Gesamt** | **2.763** | **691** |
+
+**Modellposition** bedeutet, dass Tafel, Position, BMW-Nummer und Katalogmenge übereinstimmen. Darunter sind auch frühere Ausführungen und bereits im Motormodell enthaltene Teile. Varianten teilen sich häufig eine Geometrie. Bei 130 weiteren Teilegruppen im Fahrzeugmodell prüft der Test die Anzahl der dargestellten Exemplare.
+
+**Beistellverweis** verlinkt in 51 Zeilen dieselbe Nummer an einer anderen Position. 1.211 Zeilen sind **Offen**, dazu kommen 788 offene Anschlusseinträge. Die übrigen 22 Zeilen betreffen Betriebsstoffe, Kataloghinweise, fehlende VIN-Zuordnungen, eine abweichende Schraubenzahl am Unterboden und den nur vorn dargestellten Höhenstandssensor. Der Anschlusscode allein legt weder Leitungsweg noch Pinbelegung fest.
+
+## Abgleich der Motorliste
 
 Die [Teileliste mit Direktlinks](docs/parts.csv) führt jede Zeile der europäischen 61EE-Liste für 2025 einzeln auf. Die erste Spalte kennzeichnet die Quelle. Bei **61EE** entspricht die Zeilennummer dem Eingabeblatt. Unter **BMW Sklep** folgen zusätzliche Katalogeinträge. BMW-Nummern und Positionen beim Import als Text lesen, damit führende Nullen erhalten bleiben.
 
@@ -61,7 +96,7 @@ Die [Teileliste mit Direktlinks](docs/parts.csv) führt jede Zeile der europäis
 
 **Darstellung** unterscheidet einzelne Positionen, gruppierte Bauteile, Mehrfachteile, Varianten, Beistellteile und Verbrauchsmittel. Der Link öffnet die zugehörige Ansicht, etwa die [sieben Sechsfachhalter](https://valihar.github.io/BMW-B48/#teil-btSixClips). Bei Verbrauchsmitteln führt er zum zugehörigen Bauteil. **Katalogwert** gibt die Menge der Tafel an. Bei **Gruppe geprüft** zählt der Test zusätzlich die modellierten Exemplare. Ein Schraubensatz zählt als Satz. Auf Tafel 13_2528 nennt der Beistellhinweis eine Schraube, Position 04 nennt zwei.
 
-Die [Referenztabelle](assets/catalog.tsv) enthält die Katalogdaten getrennt von der Modellzuordnung. [Das Prüfskript](scripts/inventory.ts) vergleicht Tafel, Position, Nummer und Menge, kontrolliert die Suche und prüft die Zuordnung aller Modellteile. Gleiche Teile auf unterschiedlichen Tafeln, Bauzeitvarianten und Beistellpositionen dürfen nicht einfach addiert werden. Für eine Bestellung müssen Fahrzeug-Identifizierungsnummer, Produktionsmonat, Ausstattung und gegebenenfalls Lagerklasse geprüft werden.
+Die [Referenztabelle](assets/catalog.tsv) enthält die Katalogdaten getrennt von der Modellzuordnung. [Das Prüfskript](scripts/inventory.ts) vergleicht Tafel, Position, Nummer und Menge, kontrolliert die Suche und prüft die Zuordnung aller Teile der Motorliste. Gleiche Teile auf unterschiedlichen Tafeln, Bauzeitvarianten und Beistellpositionen dürfen nicht einfach addiert werden. Für eine Bestellung müssen Fahrzeug-Identifizierungsnummer, Produktionsmonat, Ausstattung und gegebenenfalls Lagerklasse geprüft werden.
 
 ## Bewegung
 
@@ -84,7 +119,7 @@ npm run build:fast
 | `npm run build:fast` | Bedienung, Beschriftungen, Farben oder Animation ändern | `dist/index.html` aus gespeicherter Geometrie |
 | `npm run build:preview` | Neue Formen schnell ohne C++ und vorberechnete Verschattung prüfen | `.cache/preview/index.html` |
 | `npm run build` | Geometrie, Materialreihenfolge oder Teileliste aktualisieren | `assets/geometry.gz`, `assets/layout.txt` und `dist/index.html` |
-| `npm run inventory` | Zuordnung mit der Referenztabelle abgleichen | `docs/parts.csv` |
+| `npm run inventory` | Motor und Fahrzeug mit den Referenztabellen abgleichen | `docs/parts.csv` und `docs/systems.csv` |
 | `npm test` | Modell, Animation, Navigation, Gruppen und Beschriftungen prüfen | Prüfbericht im Terminal |
 | `npm run check` | Typen, Lint-Regeln, Formatierung und Tests prüfen | Ändert keine Quelldateien |
 | `npm run format` | Quellcode, Skripte und Tests mit Prettier formatieren | Aktualisierte Dateien |
@@ -111,6 +146,7 @@ Der vollständige Build benötigt einen C++17-Compiler. Unter macOS verwendet da
 | Kurbeltrieb, Ausgleichswellen und Ölpumpe | [crank](src/model/crank/) |
 | Zylinderkopf, Zündung und Ventiltrieb | [head](src/model/head/) |
 | Luft, Einspritzung, Tankentlüftung, Turbo und Abgas | [induction](src/model/induction/) |
+| Fahrzeugsysteme, Einbaulage und Sichtbarkeit | [vehicle/](src/model/vehicle/), [vehicleAssemblies.ts](src/catalog/vehicleAssemblies.ts), [vehicleSections.ts](src/viewer/vehicleSections.ts), [vehicleMotion.ts](src/viewer/vehicleMotion.ts) |
 | Steuertrieb, Kühlung, Filter und Anlasser | [accessories](src/model/accessories/) |
 | Steuergerät, Sensoren, Stecker und Kabelwege | [electrical](src/model/electrical/) |
 | Bewegung von Kurbelwelle, Pleueln und Kolben | [crankMotion.ts](src/viewer/crankMotion.ts) |
@@ -132,7 +168,7 @@ Die Ölstandsonde sitzt in [sump.ts](src/model/castings/sump.ts). Dort legt `soc
 
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
-[Die Modelltests](tests/model.ts) prüfen mit 342 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen und am Saugkorb. Sie kontrollieren außerdem die Ausrichtung von 45 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+[Die Modelltests](tests/model.ts) prüfen mit 402 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen am Saugkorb, an den vorderen Radnaben und im Tunnel unter dem Tank. Sie kontrollieren außerdem die Ausrichtung von 45 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
 Die [Navigationstests](tests/navigation.ts) prüfen 52 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
 

@@ -1,4 +1,4 @@
-import { counted, paired, bothValveTrains } from '../scripts/quantities.ts';
+import { counted, paired, bothValveTrains, vehicleCounted } from '../scripts/quantities.ts';
 import assert from 'node:assert/strict';
 import { meshIds } from '../src/catalog/index.ts';
 import { drawings } from '../src/catalog/oem.ts';
@@ -47,7 +47,7 @@ export function checkCatalog(groups: Record<string, Group>) {
     assert.equal(row.variants.length, 2, id);
     assert.equal(groups[id].children.length, row.quantity * 2, id);
   }
-  for (const id of counted) {
+  for (const id of [...counted, ...vehicleCounted]) {
     // Alternative part numbers do not add extra fasteners or bearings.
     const rows = partRows(id);
     const count = rows
@@ -55,6 +55,10 @@ export function checkCatalog(groups: Record<string, Group>) {
       .reduce((n, row) => n + row.quantity, 0);
     assert.equal(groups[id].children.length, count, id);
   }
+  assert(searchParts('28005A7A3B9').includes('dctWiring'));
+  assert(searchParts('16115A44A09').includes('saddleTank'));
+  assert.equal(partRows('roadSprings')[0].variants.length, 0);
+  console.log(vehicleCounted.size, 'vehicle quantities verified');
   console.log(
     Object.keys(drawings).length,
     'drawings,',

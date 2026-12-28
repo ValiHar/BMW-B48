@@ -20,7 +20,7 @@ export function groupControls(groups: Groups, select: (i: number) => void) {
   $('restore').hidden = !groups.removed.size;
   $('restore').textContent = groups.removed.size + ' einblenden';
   $('colors').setAttribute('aria-pressed', String(groups.colored));
-  const names = groups.isEngine ? ['Gesamt', 'Innenleben'] : groups.filters;
+  const names = groups.isEngine ? ['Gesamt', 'Innenleben', 'Fahrzeug'] : groups.filters;
   const active = groups.route.kind === 'innenleben' ? 0 : groups.filter;
   filters.hidden = !names.length;
   if (filters.dataset.names !== names.join('/')) {

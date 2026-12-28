@@ -1,3 +1,4 @@
+import { isVehicle } from '../src/catalog/vehicleAssemblies.ts';
 import assert from 'node:assert/strict';
 import { assemblyIds, families, hasBreakdown, members, meshIds, type MeshId } from '../src/catalog/index.ts';
 import { casingParts } from '../src/viewer/casings.ts';
@@ -40,7 +41,16 @@ function verify(route: Route, expected: Iterable<MeshId>) {
   }
   views++;
 }
-const vehicle = new Set(families.Fahrzeugkühlung.flatMap((id) => members[id]));
+verify({ kind: 'fahrzeug' }, meshIds);
+const installed = new Groups({ kind: 'fahrzeug' });
+installed.choose(0);
+assert(installed.visible.has('gearboxBody') && installed.visible.has('hoodSkin'));
+assert(!installed.visible.has('propTube') && !installed.visible.has('saddleTank'));
+installed.choose(1);
+assert(installed.visible.has('propTube') && !installed.visible.has('hoodSkin'));
+assert.equal(initialPose({ kind: 'fahrzeug' }).progress, 0);
+const added = assemblyIds.filter(isVehicle);
+const vehicle = new Set([...added, ...families.Fahrzeugkühlung].flatMap((id) => members[id]));
 const engineMeshes = meshIds.filter((id) => !vehicle.has(id));
 verify(overview, engineMeshes);
 assert.equal(engineMeshes.length + vehicle.size, meshIds.length);
@@ -55,7 +65,7 @@ for (const id of assemblyIds.filter(hasBreakdown)) verify({ kind: 'assembly', id
 
 const nav = new Navigation();
 const engine = nav.groups;
-assert.equal(engine.units.length, assemblyIds.length - families.Fahrzeugkühlung.length);
+assert.equal(engine.units.length, assemblyIds.length - families.Fahrzeugkühlung.length - added.length);
 engine.colored = true;
 engine.toggle(['endCovers']);
 engine.reveal('block');

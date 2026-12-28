@@ -108,3 +108,162 @@ export const paired = new Set<MeshId>([
 // Inlet and exhaust have separate quantities. Most other secondary
 // references show the same installed item from a different assembly.
 export const bothValveTrains = new Set<MeshId>(['springs', 'adjuster', 'followers']);
+
+// The vehicle list uses the first drawing's installation quantities.
+// Other plates sometimes repeat the same hardware.
+export const vehicleCounted = new Set<MeshId>([
+  // transmission
+  'dctBolts12',
+  'dctBolts40',
+  'dctBolts45',
+  'dctDowels',
+  'dctStarterBolts',
+  'dctPlugs',
+  // shiftControl
+  'drumMotors',
+  'clutchMotors',
+  'actuatorKits',
+  // gearboxWiring
+  'dctOilPressure',
+  'dctWiringStraps',
+  'dctWiringBases',
+  'dctTies',
+  'dctWiringClips',
+  // transfer
+  'ptoCarrierBolts',
+  'ptoShieldBolts',
+  'ptoMountBolts',
+  'ptoPlugs',
+  // frontDrives
+  'frontRightClips',
+  // propShaft
+  'propBearingBolts',
+  'propDiscBolts',
+  'propNuts',
+  'propAsaBolts',
+  // rearAxle
+  'rearMountBolts',
+  'rearClutchBolts',
+  'rearTankBolts',
+  'rearSeals',
+  'rearFitRings',
+  'rearShafts',
+  'rearCirclips',
+  'rearHubBolts',
+  'rearDustRings',
+  'rearInnerBoots',
+  'rearOuterBoots',
+  'rearCarrierBolts',
+  'rearWeights',
+  'rearBushes',
+  'rearWeightBolts',
+  // engineMounts
+  'motorBearingFix',
+  'rollFix',
+  'gearBearingFix',
+  // subframe
+  'carrierFix',
+  'armFix',
+  'dropLinks',
+  'rollClamps',
+  'dropLinkNuts',
+  // struts
+  'wheelHubs',
+  'knucklePinch',
+  'hubFix',
+  'strutTops',
+  'strutCaps',
+  'jounceStops',
+  'topBellows',
+  'lowerSeats',
+  // steering
+  'rackFix',
+  'rackSupport',
+  'rackBoots',
+  'rackBands',
+  'tieFix',
+  // energy
+  'hybridBolts',
+  'hybridClamps',
+  'converterBolts',
+  // lowVoltage
+  'agmFix',
+  'miniFuses',
+  // fuelTank
+  'fillerFix',
+  'tankFix',
+  'tankClips',
+  'tankPads',
+  // delivery
+  'ifmMount',
+  'charcoalNuts',
+  'vapourClips',
+  // fuelRoute
+  'feedBracket',
+  'lineRetainers',
+  'floorRetainers',
+  'guardNuts',
+  // tailpipe
+  'silencerRubbers',
+  'silencerNuts',
+  // heatFloor
+  'shieldFix',
+  // engineBay
+  'bayYBolts',
+  'bayTrayInserts',
+  'bayTrayNuts',
+  'bayTrayScrews',
+  'bayTrayRivets',
+  'bayTrayClips',
+  'bayTrayBolts',
+  'bayTrayPads',
+  // frontPanel
+  'panelAnchorBolts',
+  'panelLightBolts',
+  'panelBraceBolts',
+  'panelCountersunk',
+  'panelCages',
+  'bumperNutPlates',
+  'bumperTabs',
+  'bumperLongScrews',
+  'bumperFlatScrews',
+  'bumperFlangeBolts',
+  'bumperBoxBolts',
+  'bumperPostBolts',
+  'bumperShortBolts',
+  'bumperMarketBolts',
+  'bumperBaseBolts',
+  'bumperTabBolts',
+  // hood
+  'hoodHingeBolts',
+  'hoodNuts',
+  'hoodActuators',
+  'hoodStruts',
+  'hoodActuatorBolts',
+  'hoodActuatorTabs',
+  'hoodStops',
+  'hoodStrikers',
+  'hoodLatchBolts',
+  'hoodStrikerBolts',
+  'hoodPlugTabs',
+  'hoodInsertNuts',
+  'hoodTabScrews',
+  'hoodClamps',
+  // refrigerant
+  'acServiceValves',
+  'acSuctionRings',
+  'acPressureRings',
+  'acCountersunk',
+  'acIsa',
+  'acClips',
+  'acBallStuds',
+  // climate
+  'hvacBolts',
+  'hvacNuts',
+  'hvacAirSensors',
+  'hvacActuators',
+  // airDucts
+  'ductSideAdapters',
+  'ductFasteners',
+  'ductNuts',
+]);

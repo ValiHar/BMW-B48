@@ -1,3 +1,4 @@
+import { vehicleAssemblies } from './vehicleAssemblies.ts';
 import type { AssemblyDefinition } from './types.ts';
 
 // target uses screen-right, screen-up and depth in the home view, in mm.
@@ -398,11 +399,12 @@ export const assemblies = {
     plates: ['17_1822'],
     callout: '01–16',
   },
+  ...vehicleAssemblies,
   batteryLines: {
     title: 'Batteriekühlung',
     target: [545, -426, 0],
     description:
-      'Die Leitungen führen durch eine Tülle zu Batterie und Gleichspannungswandler. Das Modell zeigt die gekürzten Leitungen mit ihren Haltern. Die elektrischen Geräte selbst liegen außerhalb des Modells.',
+      'Die Leitungen führen durch eine Tülle zu Batterie und Gleichspannungswandler. In der Fahrzeugansicht sind auch Speicher und Wandler sichtbar.',
     fact: 'Vor- und Rücklauf · Leitungsbefestigung',
     plates: ['17_1822'],
     callout: '17–30',
@@ -441,4 +443,18 @@ export const families = {
   Fahrzeugkühlung: ['radiator', 'reservoir', 'lowTemp', 'batteryLines'],
   Schmierung: ['pan', 'oilpump', 'filter', 'cartridge'],
   'Nebenaggregate und Kühlung': ['belt', 'water', 'thermostat', 'ac'],
+  Kraftübertragung: [
+    'transmission',
+    'shiftControl',
+    'gearboxWiring',
+    'transfer',
+    'frontDrives',
+    'propShaft',
+    'rearAxle',
+  ],
+  Fahrwerk: ['engineMounts', 'subframe', 'struts', 'steering'],
+  Bordnetz: ['energy', 'lowVoltage', 'powerCables'],
+  'Tank und Abgas': ['fuelTank', 'delivery', 'fuelRoute', 'tailpipe', 'heatFloor'],
+  Karosserie: ['engineBay', 'frontPanel', 'hood'],
+  Klimaanlage: ['refrigerant', 'climate', 'airDucts'],
 } satisfies Record<string, AssemblyId[]>;

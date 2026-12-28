@@ -1,3 +1,5 @@
+import { vehicleSections } from './vehicleSections.ts';
+import { isVehicle } from '../catalog/vehicleAssemblies.ts';
 import {
   assemblyIds,
   families,
@@ -26,6 +28,20 @@ const systems: Record<Family, Sections<AssemblyId>> = {
     'Block & Ausgleich': ['block', 'balance'],
     Startsystem: ['starter', 'flywheel'],
   },
+  Kraftübertragung: {
+    Getriebe: ['transmission', 'shiftControl', 'gearboxWiring'],
+    Vorderachse: ['transfer', 'frontDrives'],
+    Hinterachse: ['propShaft', 'rearAxle'],
+  },
+  Fahrwerk: { Lager: ['engineMounts'], Aufhängung: ['subframe', 'struts'], Lenkung: ['steering'] },
+  Bordnetz: { '48 V': ['energy'], '12 V': ['lowVoltage'], Leitungen: ['powerCables'] },
+  'Tank und Abgas': {
+    Tank: ['fuelTank', 'delivery'],
+    Leitungen: ['fuelRoute'],
+    Abgas: ['tailpipe', 'heatFloor'],
+  },
+  Karosserie: { Aufbau: ['engineBay'], Front: ['frontPanel'], Haube: ['hood'] },
+  Klimaanlage: { Kältemittel: ['refrigerant'], Heizung: ['climate'], Luftkanäle: ['airDucts'] },
   Steuertrieb: { Kette: ['chain', 'timingcase'], VANOS: ['vanos', 'solenoids'] },
   'Luft und Kraftstoff': {
     Ansaugung: ['airbox', 'hotpipe', 'intercooler', 'coldpipe', 'intake'],
@@ -38,6 +54,7 @@ const systems: Record<Family, Sections<AssemblyId>> = {
 };
 
 const circuits: Partial<Record<BreakdownId, Sections<MeshId>>> = {
+  ...vehicleSections,
   radiator: {
     Wärmetauscher: [
       'radiatorCore',
@@ -204,6 +221,15 @@ const inner: AssemblyId[] = [
   'vanos',
   'oilpump',
 ];
+const remoteParts = new Set<AssemblyId>([
+  'batteryLines',
+  'energy',
+  'powerCables',
+  'rearAxle',
+  'propShaft',
+  'airDucts',
+  ...families['Tank und Abgas'],
+]);
 const expand = (ids: AssemblyId[]) => ids.flatMap((id) => members[id]);
 export const palette = [
   '#7addc0',
@@ -223,12 +249,19 @@ export interface Section {
 }
 function sections(route: Route): Section[] {
   switch (route.kind) {
+    case 'fahrzeug':
+      return Object.entries({
+        Motorraum: assemblyIds.filter((id) => !isVehicle(id) && id !== 'batteryLines'),
+        Antrieb: [...families.Kraftübertragung, ...families.Fahrwerk],
+        Versorgung: [...families.Bordnetz, ...families['Tank und Abgas'], 'batteryLines'],
+        Aufbau: [...families.Karosserie, ...families.Klimaanlage],
+      } satisfies Sections<AssemblyId>).map(([title, roots]) => ({ title, ids: expand(roots) }));
     case 'innenleben':
     case 'overview':
       return (
         (Object.keys(families) as Family[])
           // Vehicle hardware sits in front of the engine and has its own view.
-          .filter((family) => family !== 'Fahrzeugkühlung')
+          .filter((family) => family !== 'Fahrzeugkühlung' && !isVehicle(families[family][0]))
           .map((family) => ({
             family,
             title: family,
@@ -301,6 +334,11 @@ export class Groups {
     if (!Number.isInteger(index) || index < -1 || (index >= 0 && index + 1 >= this.filters.length)) return;
     this.filter = index;
     this.choices = index < 0 ? this.all : this.sections[index].ids;
+    // Show the installation context of the powertrain without duplicating
+    // parts in the visibility tree or pulling the rear axle into the bay.
+    if (this.route.kind === 'fahrzeug' && index === 0) {
+      this.choices = this.all.filter((mesh) => !remoteParts.has(parentOf[mesh]));
+    }
   }
   get removed() {
     let ids = this.hidden.get(this.filter);

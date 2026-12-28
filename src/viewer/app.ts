@@ -1,3 +1,4 @@
+import { isVehicle } from '../catalog/vehicleAssemblies.ts';
 import {
   families,
   catalog,
@@ -214,7 +215,16 @@ async function begin() {
     paint();
     if (!mode && !alone && !animation && !moving && pose.labels) {
       map = surface();
-      tags.arrange(map, viewport, W, H, precise(), route.kind === 'overview', pose.labelMode === 'compact');
+      tags.arrange(
+        map,
+        viewport,
+        W,
+        H,
+        precise(),
+        route.kind === 'overview' || route.kind === 'fahrzeug',
+        pose.labelMode === 'compact',
+        route.kind === 'fahrzeug',
+      );
       tags.highlight(hot);
     } else tags.clear();
     $('loading').hidden = true;
@@ -291,7 +301,8 @@ async function begin() {
   }
   function changeFilter(index: number) {
     if (nav.groups.isEngine) {
-      const target: Route = index === 0 ? { kind: 'innenleben' } : overview;
+      const target: Route =
+        index === 1 ? { kind: 'fahrzeug' } : index === 0 ? { kind: 'innenleben' } : overview;
       if (nav.current.kind !== target.kind) navigate(target);
       return;
     }
@@ -379,7 +390,10 @@ async function begin() {
     const from = options.external
       ? parseRoute(typeof history.state?.parent === 'string' ? history.state.parent : '')
       : undefined;
-    Object.assign(pose, options.reset ? nav.reset() : nav.visit(route, { ...pose }, from));
+    Object.assign(
+      pose,
+      options.reset ? nav.reset() : nav.visit(route, { ...pose }, from, innerWidth < innerHeight),
+    );
     direction = pose.progress === 0 ? 1 : -1;
     if (route.kind === 'kurbeltrieb') crankMotion ??= makeCrankMotion(parts);
     if (!options.external && location.protocol.startsWith('http') && location.hash !== fragment(route)) {
@@ -495,9 +509,11 @@ async function begin() {
           route.kind !== 'kurbeltrieb' &&
           nav.groups.all.some((mesh) => parentOf[mesh] === id);
         if (!shown || alone) {
-          const target: Route = families.Fahrzeugkühlung.some((root) => root === id)
-            ? { kind: 'group', name: 'Fahrzeugkühlung' }
-            : overview;
+          const target: Route = isVehicle(id)
+            ? { kind: 'group', name: familyNames.find((name) => families[name].some((root) => root === id))! }
+            : families.Fahrzeugkühlung.some((root) => root === id)
+              ? { kind: 'group', name: 'Fahrzeugkühlung' }
+              : overview;
           navigate(target, { keepSearch: true });
         }
       }
@@ -516,6 +532,7 @@ async function begin() {
       else rows[idx + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
     };
     $('casings').onclick = () => navigate({ kind: 'gehaeuse' });
+    $('vehicle').onclick = () => navigate({ kind: 'fahrzeug' });
     $('showall').onclick = () => navigate(overview);
     $('motion').onclick = () => navigate({ kind: 'kurbeltrieb' });
     for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-show]'))

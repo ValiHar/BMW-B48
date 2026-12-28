@@ -1,3 +1,10 @@
+import { exhaustLine } from './components/exhaustLine.ts';
+import { bodywork } from './components/bodywork.ts';
+import { climate } from './components/climate.ts';
+import { vehicle } from './components/vehicle.ts';
+import { suspension } from './components/suspension.ts';
+import { xdrive } from './components/xdrive.ts';
+import { transmission } from './components/transmission.ts';
 import { lowTemp } from './components/lowTemp.ts';
 import { reservoir } from './components/reservoir.ts';
 import { radiator } from './components/radiator.ts';
@@ -22,4 +29,11 @@ export const breakdowns = {
   ...lowTemp,
   ...reservoir,
   ...radiator,
+  ...exhaustLine,
+  ...bodywork,
+  ...climate,
+  ...vehicle,
+  ...suspension,
+  ...xdrive,
+  ...transmission,
 } satisfies Partial<Record<AssemblyId, Record<string, Component>>>;

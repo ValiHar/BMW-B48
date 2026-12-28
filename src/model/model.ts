@@ -1,3 +1,11 @@
+import { climate } from './vehicle/climate.ts';
+import { bodywork } from './vehicle/bodywork.ts';
+import { exhaustLine } from './vehicle/exhaustLine.ts';
+import { fuel } from './vehicle/fuel.ts';
+import { energy } from './vehicle/energy.ts';
+import { suspension } from './vehicle/suspension.ts';
+import { xdrive } from './vehicle/xdrive.ts';
+import { transmission } from './vehicle/transmission.ts';
 import { lowTemp } from './accessories/lowTemp.ts';
 import { reservoir } from './accessories/reservoir.ts';
 import { radiator } from './accessories/radiator.ts';
@@ -61,5 +69,13 @@ export function build() {
   reservoir(api);
   lowTemp(api);
   electrics(api);
+  transmission(api);
+  xdrive(api);
+  suspension(api);
+  energy(api);
+  fuel(api);
+  exhaustLine(api);
+  bodywork(api);
+  climate(api);
   return groups;
 }

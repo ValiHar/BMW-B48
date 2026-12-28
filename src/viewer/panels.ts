@@ -1,5 +1,6 @@
 import {
   assemblies,
+  meshIds,
   catalog,
   families,
   hasBreakdown,
@@ -8,6 +9,7 @@ import {
   type PartId,
   type BreakdownId,
 } from '../catalog/index.ts';
+import { drawings } from '../catalog/oem.ts';
 import { references } from '../catalog/references.ts';
 import { partRows } from '../catalog/lookup.ts';
 import { partsList } from './catalogPanel.ts';
@@ -19,10 +21,9 @@ function externalLink(href: string, label: string) {
   return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
 }
 
-const auditLink = externalLink(
-  'https://github.com/ValiHar/BMW-B48/blob/main/docs/parts.csv',
-  'Teileliste mit 3D-Links',
-);
+const auditLink =
+  externalLink('https://github.com/ValiHar/BMW-B48/blob/main/docs/parts.csv', 'Teileliste Motor') +
+  externalLink('https://github.com/ValiHar/BMW-B48/blob/main/docs/systems.csv', 'Teileliste Fahrzeug');
 function componentList(id: BreakdownId, attribute: 'data-component' | 'data-part') {
   return members[id]
     .map((child) => {
@@ -80,9 +81,9 @@ export function menuPanel(assembly: BreakdownId | '') {
   return `<div class="search">${icon('search', 18)}<input id="partSearch" type="search" aria-label="Name, Tafel oder Teilenummer" placeholder="Name, Tafel oder Teilenummer" autocomplete="off"></div>
     <div id="results" aria-live="polite" hidden></div>
     <div id="groups">${selected}
-    <div class="catalog-label"><h3>Bereiche</h3><button id="showall">Gesamter Motor</button></div>
+    <div class="catalog-label"><h3>Bereiche</h3><button id="vehicle">Fahrzeug</button><button id="showall">Gesamter Motor</button></div>
     ${sections.join('')}
-    <p class="small">Die Fahrzeugkühlung hat eine eigene Ansicht, damit der Motor frei sichtbar bleibt. Der Würfel zeigt die Einzelteile einer Baugruppe.</p>
+    <p class="small">Die Fahrzeugansicht zeigt die Einbaulage der Baugruppen. Abmessungen und Leitungswege sind angenähert. Der Würfel zeigt die Einzelteile einer Baugruppe.</p>
     <div class="refs">${auditLink}</div>
     <div class="quick">${motionButton}<button id="casings">${icon('cube', 18)} Motorgehäuse ansehen</button></div></div>`;
 }
@@ -90,8 +91,8 @@ export function menuPanel(assembly: BreakdownId | '') {
 export const aboutPanel = `
 <p>BMW X1 xDrive23i · U11 · Europa. Der aufgeladene Reihenvierzylinder arbeitet mit variablem Ventilhub, verstellbaren Nockenwellen und zwei Einspritzsystemen.</p>
 <dl>
-  <dt>Teilekatalog</dt><dd>54 Tafeln · 444 Nummern</dd>
-  <dt>Modell</dt><dd>316 Teile und Teilesätze</dd>
+  <dt>Teilekatalog</dt><dd>${Object.keys(drawings).length} Tafeln · ${new Set([...meshIds, 'engine' as const].flatMap((id) => partRows(id).flatMap((r) => r.variants.map((v) => v.number)))).size} Nummern</dd>
+  <dt>Modell</dt><dd>${meshIds.length} Teile und Teilesätze</dd>
   <dt>Hubraum</dt><dd>1.998 cm³</dd>
   <dt>Bohrung × Hub</dt><dd>82 × 94,6 mm</dd>
   <dt>Pleuellänge</dt><dd>148,2 mm</dd>
@@ -103,7 +104,7 @@ export const aboutPanel = `
   <dt>Systemleistung</dt><dd>160 kW · 218 PS</dd>
   <dt>Systemmoment</dt><dd>360 Nm</dd>
 </dl>
-<p>Im Miller-Verfahren schließen die Einlassventile früher. Die Saugrohreinspritzung ergänzt die Direkteinspritzung. Der 48-V-Motor sitzt im Doppelkupplungsgetriebe außerhalb des Modells.</p>
+<p>Im Miller-Verfahren schließen die Einlassventile früher. Die Saugrohreinspritzung ergänzt die Direkteinspritzung. Der 48-V-Motor sitzt im Doppelkupplungsgetriebe. Öffne „Fahrzeug“, um dem Kraftfluss bis zur Hinterachse zu folgen.</p>
 <p>„Gehäuse“ blendet die Anbauteile aus. Der Regler trennt die Guss- und Deckelteile und legt die Dichtflächen frei.</p>
 <p>„Kurbeltrieb“ öffnet die Bewegungsansicht. Drehe die Kurbelwelle mit dem Regler oder starte die Zeitlupe. Der Kolbenweg wird ab dem oberen Totpunkt für die Zylinderpaare 1 und 4 sowie 2 und 3 angezeigt.</p>
 ${partsList('engine')}

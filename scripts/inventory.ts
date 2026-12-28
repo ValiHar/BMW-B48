@@ -1,6 +1,9 @@
+import { checkSystems } from './systems.ts';
+import { isVehicle } from '../src/catalog/vehicleAssemblies.ts';
+import { vehicleDrawings } from '../src/catalog/vehicleReferences.ts';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { meshIds, type MeshId } from '../src/catalog/index.ts';
+import { parentOf, meshIds, type MeshId } from '../src/catalog/index.ts';
 import { consumables, partRows, searchParts } from '../src/catalog/lookup.ts';
 import { references, type Plate } from '../src/catalog/references.ts';
 import { drawings } from '../src/catalog/oem.ts';
@@ -10,8 +13,12 @@ import { counted, paired, bothValveTrains } from './quantities.ts';
 // survive the join, including identical references for different build options.
 const input = readFileSync('assets/catalog.tsv', 'utf8').trimEnd().split(/\r?\n/).slice(1);
 type Target = MeshId | 'engine';
-const targets: Target[] = ['engine', ...meshIds];
-const mappings = targets.flatMap((id) => partRows(id).map((row) => ({ id, row })));
+const targets: Target[] = ['engine', ...meshIds.filter((id) => !isVehicle(parentOf[id]))];
+const mappings = targets.flatMap((id) =>
+  partRows(id)
+    .filter((row) => !Object.hasOwn(vehicleDrawings, row.plate))
+    .map((row) => ({ id, row })),
+);
 const matched = new Set<Target>();
 const matchedNumbers = new Set<string>();
 const sources = new Set<string>();
@@ -167,3 +174,5 @@ console.log(
   counted.size + paired.size,
   'counted groups',
 );
+
+checkSystems(process.argv.includes('--check'));

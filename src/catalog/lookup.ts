@@ -14,6 +14,19 @@ const exhaustPositions: Partial<Record<MeshId, string>> = {
 };
 // Link the same installed object across drawings without duplicating any meshes.
 const otherDrawings: Partial<Record<MeshId, [Plate, string]>> = {
+  ptoDowel: ['27_0279', '04'],
+  ptoPlugs: ['27_0279', '05'],
+  propRepair: ['27_0279', '06'],
+  propAsaBolts: ['26_0278', '02'],
+  rearMountBolts: ['33_3325', '03'],
+  frontLeftHubBolt: ['31_2289', '12'],
+  frontRightHubBolt: ['31_2289', '12'],
+  knucklePinch: ['31_2285', '11, 12'],
+  dualMass: ['21_0363', '01'],
+  flywheelScrews: ['21_0363', '02'],
+  baySillLinks: ['41_3871', '07'],
+  bayYBolts: ['51_B287', '16'],
+  clampSet: ['18_1919', '03'],
   pressurePipes: ['18_1952', '02'],
   locatingPin: ['11_9083', '02'],
   rodShells: ['11_9083', '07, 08'],
@@ -90,6 +103,7 @@ export function partRows(id: SearchId) {
   const { plates, callout } = searchable[id];
   const rows = rowsFor(plates[0], callout);
   if (id === 'engine') return rows;
+  if (plates[0] === '61_9871') rows.push(...rowsFor('61_7535', callout));
   if (exhaustPositions[id]) rows.push(...rowsFor('11_9087', exhaustPositions[id]));
   if (otherDrawings[id]) rows.push(...rowsFor(...otherDrawings[id]));
   rows.push(...(related[id] ?? []));

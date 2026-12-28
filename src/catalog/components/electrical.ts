@@ -31,7 +31,7 @@ export const electrical = {
       'Getriebestrang',
       '05',
       [430, -80, 0],
-      'Türkis markiert die Verbindung zur Getriebeseite. Die freien Steckverbinder zeigen die Grenze des Modells.',
+      'Türkis markiert die Verbindung zur Getriebeseite. Die Anschlusspunkte am Getriebe sind angenähert.',
     ),
     portAdapter: {
       ...cable(

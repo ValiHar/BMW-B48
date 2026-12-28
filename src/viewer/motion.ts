@@ -1,3 +1,4 @@
+import { isVehicle } from '../catalog/vehicleAssemblies.ts';
 import { Box3, Vector3, type BufferGeometry } from 'three';
 import {
   assemblies,
@@ -56,6 +57,7 @@ export function position(out: Vector3, id: PartId, t: number, end: Vector3) {
   const to = (a: number, b: number) => out.copy(end).multiplyScalar(ease(a, b));
   const through = (a: number, b: number, c: number, x: number, y: number, z: number) =>
     out.set(x, y, z).multiplyScalar(ease(a, b)).lerp(end, ease(b, c));
+  if (isVehicle(id)) return to(0.03, 1);
   switch (id) {
     case 'block':
       return out.set(0, 0, 0);

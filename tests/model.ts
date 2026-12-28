@@ -138,6 +138,35 @@ for (const [u, v] of flangeStuds)
   test([outletX + u, 270 + v, -111], [0, 0, 1], 39, ['headCasting', 'turbineGasket'], 'flange stud');
 console.log('intersections along clearance samples', bad);
 
+// The installed vehicle retains two axle passages, a five-hole pattern on
+// each flange and a service opening above the pump inside the saddle tank.
+for (const sign of [-1, 1]) {
+  test([100 + sign * 708, -57, -163], [sign, 0, 0], 102, ['wheelHubs', 'uprights'], 'front driveshaft');
+  for (let i = 0; i < 5; i++) {
+    const a = (2 * Math.PI * i) / 5;
+    test(
+      [100 + sign * 770, -57 + 56 * Math.cos(a), -163 + 56 * Math.sin(a)],
+      [sign, 0, 0],
+      35,
+      ['wheelHubs'],
+      'wheel bolt',
+    );
+  }
+}
+for (let i = 0; i < 16; i++) {
+  const a = (i * Math.PI) / 8,
+    x = Math.cos(a),
+    y = Math.sin(a);
+  test([-269 + 65 * x, 20, -2105 + 65 * y], [0, -1, 0], 185, ['saddleTank'], 'fuel pump');
+  test(
+    [100 + 34 * x, -57 + 34 * y, -1830],
+    [0, 0, -1],
+    700,
+    ['fuelTank', 'fuelRoute', 'energy'],
+    'propeller shaft tunnel',
+  );
+  test([216 + 31 * x, -124 + 31 * y, -1950], [0, 0, -1], 430, ['fuelTank', 'fuelRoute'], 'exhaust tunnel');
+}
 assert.equal(bad, 0);
 assert.deepEqual(Object.values(families).flat().sort(), [...assemblyIds].sort());
 assert.deepEqual(Object.keys(groups), meshIds);
@@ -150,7 +179,7 @@ for (const id of partIds) {
   );
   assert(entry.title && entry.description && entry.plates?.length && entry.callout, id);
   assert(
-    entry.plates.every((plate) => /^\d{2}_\d{4}$/.test(plate)),
+    entry.plates.every((plate) => /^\d{2}_[A-Z0-9]\d{3}$/.test(plate)),
     id,
   );
 }

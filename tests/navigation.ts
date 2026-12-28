@@ -20,6 +20,7 @@ const block: Route = { kind: 'assembly', id: 'block' };
 const routes: Route[] = [
   overview,
   { kind: 'innenleben' },
+  { kind: 'fahrzeug' },
   casing,
   crank,
   ...familyNames.map<Route>((name) => ({ kind: 'group', name })),

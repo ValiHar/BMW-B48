@@ -1,0 +1,106 @@
+import { placed } from './part.ts';
+
+export const exhaustLine = {
+  tailpipe: {
+    underfloorCatalyst: placed(
+      'Katalysator mit Zwischenrohr',
+      '18_1919',
+      '01',
+      [-810, 610, 0],
+      'Das Rohr schließt hinter dem motornahen Partikelfilter an. Der zweite Katalysator liegt im Unterboden. Die 70-mm-Schelle ist bereits am Filter dargestellt.',
+    ),
+    rearSilencer: placed(
+      'Endschalldämpfer mit Zwischenrohr',
+      '18_1919',
+      '02',
+      [330, 95, 0],
+      'Das geschwungene Zwischenrohr führt unter der Hinterachse zum quer eingebauten Schalldämpfer. Der Rohrverlauf ist angenähert.',
+    ),
+    exhaustSleeve: placed(
+      'Klemmhülse',
+      '18_1919',
+      '04',
+      [-810, 270, 0],
+      'Die 70 mm lange Hülse verbindet die beiden Rohrabschnitte mit 60 mm Nenndurchmesser.',
+    ),
+    silencerLeft: placed(
+      'Halter des Endschalldämpfers',
+      '18_1919',
+      '05',
+      [835, -490, 0],
+      'Das abgewinkelte Blech hält die linke Gummiaufhängung.',
+    ),
+    silencerRight: placed(
+      'Halter rechts',
+      '18_1919',
+      '06',
+      [-420, -490, 0],
+      'Der rechte Halter stützt das gegenüberliegende Ende des Schalldämpfers ab.',
+    ),
+    silencerRubbers: placed(
+      'Gummilager hinten',
+      '18_1919',
+      '07',
+      [180, -760, 0],
+      'Zwei elastische Elemente verbinden die Haltebolzen des Endschalldämpfers mit den Karosseriehaltern.',
+    ),
+    silencerNuts: placed(
+      'Muttern der Halter',
+      '18_1919',
+      '08',
+      [180, -1100, 0],
+      'Je eine M8-Mutter befestigt die beiden Halter am Unterboden.',
+    ),
+  },
+  heatFloor: {
+    bulkheadHeat: placed(
+      'Wärmeschutz der Stirnwand',
+      '51_Z645',
+      '01',
+      [-1110, 630, 0],
+      'Das profilierte Blech folgt dem Übergang zwischen Stirnwand und Abgastunnel.',
+    ),
+    tunnelHeat: placed(
+      'Wärmeschutz im Tunnel',
+      '51_Z645',
+      '02',
+      [15, 640, 0],
+      'Die erhöhte Haube der Allradausführung deckt den Katalysator und das anschließende Rohr ab.',
+    ),
+    tankHeat: placed(
+      'Wärmeschutz am Kraftstofftank',
+      '51_Z645',
+      '05',
+      [1040, 605, 0],
+      'Die gewölbte Abschirmung verläuft zwischen Abgasrohr und Tank. Die Längswelle liegt daneben.',
+    ),
+    trunkHeat: placed(
+      'Wärmeschutz am Gepäckraumboden',
+      '51_Z645',
+      '11',
+      [0, 70, 0],
+      'Ein schmales Blech schützt den Boden vor der Einmündung in den Endschalldämpfer.',
+    ),
+    silencerHeat: placed(
+      'Abschirmung des Endschalldämpfers',
+      '51_Z645',
+      '13',
+      [0, -420, 0],
+      'Das breite Blech mit geprägten Rändern sitzt über dem Schalldämpfer.',
+    ),
+    bumperHeat: placed(
+      'Wärmeschutz des Stoßfängers',
+      '51_Z645',
+      '14',
+      [0, -925, 0],
+      'Die abgewinkelte Leiste schirmt den hinteren Stoßfänger ab.',
+    ),
+    shieldFix: placed(
+      'Klammern und Spreizmutter',
+      '51_Z645',
+      '17, 18',
+      [0, -1530, 0],
+      'Drei C-Klammern und eine Spreizmutter sind einzeln aufgeführt. Die Stückzahlen für Kunststoffmuttern und Schrauben sind im Katalog offen.',
+    ),
+  },
+};

@@ -3,6 +3,7 @@ import type { Parts } from './renderer.ts';
 import type { Pose, Family, Panel } from './navigation.ts';
 import { Vector3 as V } from 'three';
 import { meshIds, parentOf, type BreakdownId } from '../catalog/index.ts';
+import { vehiclePosition } from './vehicleMotion.ts';
 import { position, compactView } from './motion.ts';
 import { clamp, $ } from './ui.ts';
 import { casingView, casingTravel, casingParts } from './casings.ts';
@@ -85,6 +86,7 @@ export function frameModel({
       tint.set(rgb >> 16, (rgb >> 8) & 255, rgb & 255).multiplyScalar(1 / 255);
     } else tint.set(0, 0, 0);
     if (background) o.position.set(0, 0, 0);
+    else if (groups.route.kind === 'fahrzeug') vehiclePosition(o.position, root, progress);
     else if (casings) {
       const travel = casingTravel[root];
       if (!travel) throw Error('Missing casing travel for ' + root);
@@ -92,7 +94,7 @@ export function frameModel({
     } else position(o.position, id, driving ? 0 : progress, offsets[id]);
     // Rotate the free fasteners a little so the rear row is visible from the home camera.
     if (root === 'headbolts') o.rotation.y = 0;
-    if (id === 'headbolts') {
+    if (id === 'headbolts' && groups.route.kind !== 'fahrzeug') {
       const k = clamp((progress - 0.94) / 0.06, 0, 1);
       o.rotation.y = 0.24 * k * k * (3 - 2 * k);
     }
@@ -137,7 +139,12 @@ export function frameModel({
   if (compact && labels && !drawer && !alone && !mode)
     usableH = Math.max(80, usableH - Math.min(104, usableH * 0.28));
   if (!small && labels && !drawer && !alone && W >= 900) {
-    const labelSpace = assembly ? Math.min(508, W * 0.46) : Math.min(414, W * 0.335);
+    const labelSpace =
+      groups.route.kind === 'fahrzeug'
+        ? Math.min(544, W * 0.405)
+        : assembly
+          ? Math.min(508, W * 0.46)
+          : Math.min(414, W * 0.335);
     usableW = Math.min(usableW, W - labelSpace);
   }
   let scale = zoom * factor * Math.min(usableW / (maxX - minX), usableH / (maxY - minY));

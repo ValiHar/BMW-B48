@@ -1,4 +1,6 @@
+import { vehicleDrawings } from './vehicleReferences.ts';
 const drawings = {
+  ...vehicleDrawings,
   '17_1822': 'chlodnica/obieg-plynu-chlodzacego-ukladu-wys-nap-17_1822',
   '17_1818': 'chlodnica/zbiornik-wyrownawczy-17_1818',
   '17_1817': 'chlodnica/korpus-wentylatora-elementy-dod-17_1817',
