@@ -33,6 +33,8 @@ const travel: Partial<Record<AssemblyId, Point3>> = {
   heatFloor: [380, -730, 0],
   refrigerant: [-445, -150, 1010],
   climate: [-400, 390, -820],
+  heaterCircuit: [-720, 300, -860],
+  ventilation: [0, 1580, -1050],
   airDucts: [0, 1060, -910],
 };
 export function vehiclePosition(out: Vector3, id: AssemblyId, t: number) {

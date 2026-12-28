@@ -1,6 +1,8 @@
+import { gearboxPorts } from './interfaces.ts';
 import type { Point3 } from '../types.ts';
 import type { GearboxTools } from './transmission.ts';
 import type { Point2 } from '../types.ts';
+import { actuatorSeats, actuatorConnector, gearboxSockets } from './gearboxInterfaces.ts';
 
 // 28_0097. The DC studs meet the external 48 V harness. Four bosses
 // carry the inverter through a separate moulded acoustic insert.
@@ -66,8 +68,8 @@ function inverter({ part, sub, m, box, cyl, ring, poly, face, screw, hole, rib }
   }
   face(damper, m.black, insert, 126, 11);
   box(damper, m.rubber, 456, 122, 118, 67, 13, 24, 3);
-  for (const [i, x] of [426, 480].entries()) {
-    const plug = sub(inv, x, 136, 78);
+  for (const [i, [x, y, z]] of [gearboxPorts.dcLeft, gearboxPorts.dcRight].entries()) {
+    const plug = sub(inv, x, y - 38, z);
     box(plug, m.black, 0, 0, 34, 37, 29, 79, 6);
     cyl(plug, m.dark, 0, 16, 0, 15, 32, 'y', 18);
     ring(plug, i ? m.black : m.servoRed, 0, 31, 0, 15, 8, 12, 'y', 18);
@@ -135,23 +137,27 @@ function controller({ part, m, box, poly, face, hole, ring, screw }: GearboxTool
   box(cap, m.dark, 566, -52, 121, 29, 125, 5, 1.5);
   box(cap, m.black, 577, -51, 148, 5, 127, 53, 1.6);
   for (const y of [-110, 9]) box(cap, m.black, 564, y, 148, 31, 6, 53, 2);
-  box(cap, m.black, 564, -51, 173, 31, 120, 7, 2);
-  for (const y of [-81, -38]) box(cap, m.trimEdge, 565, y, 176, 28, 5, 4);
+  const visor = poly(
+    [
+      [548, -111],
+      [580, -111],
+      [580, 9],
+      [548, 9],
+    ],
+    2,
+  );
+  for (const y of [-8, -47, -86]) hole(visor, 559, y, 8, 8, 16);
+  face(cap, m.black, visor, 171, 6, 0.5);
+  for (const y of [-67, -28]) box(cap, m.trimEdge, 565, y, 176, 28, 5, 4);
   for (const y of [-103, 1]) screw(cap, [580, y, 142], [1, 0, 0], 5, 23);
 }
 
 // Five electric actuators in 28_0102. Local +Z points away from the
 // casting, with an O-ring and a pair of opposed mounting ears per kit.
 function actuators({ part, m, sub, ring, cyl, box, poly, face, hole, screw }: GearboxTools) {
-  for (const [id, x, y, z, angle] of [
-    ['drumMotors', 415, 112, -78, -2.175],
-    ['drumMotors', 455, -119, 55, 1.12],
-    ['clutchMotors', 303, -88, 126, 0.64],
-    ['clutchMotors', 359, -94, 103, 0.74],
-    ['dctCoolPump', 510, -104, 73, 0.92],
-  ] as const) {
-    const theta = angle;
+  for (const [i, [id, x, y, z, theta]] of actuatorSeats.entries()) {
     const motor = sub(part(id), x, y, z, theta);
+    sub(motor, -22, 7, 28).name = 'socket:dct-actuator-' + i;
     const kit = sub(part('actuatorKits'), x, y, z, theta);
     const boss = sub(part(id === 'clutchMotors' ? 'clutchBell' : 'gearboxBody'), x, y, z, theta);
     ring(boss, m.al, 0, 0, -8, 27, 19, 22, 'z', 20);
@@ -196,11 +202,12 @@ function services({ part, m, box, cyl, ring, pipe, bolt }: GearboxTools) {
     [
       [390, 138, 150],
       [390, 155, 150],
-      [364, 167, 140],
-      [337, 163, 102],
-      [324, 149, 88],
-      [298, 138, 85],
-      [278, 138, 85],
+      [378, 166, 151],
+      [346, 165, 150],
+      [320, 173, 141],
+      [311, 180, 119],
+      [307, 180, 111],
+      gearboxPorts.cold,
     ],
     9,
   );
@@ -210,37 +217,50 @@ function services({ part, m, box, cyl, ring, pipe, bolt }: GearboxTools) {
     [
       [510, 126, 148],
       [510, 154, 148],
-      [532, 167, 126],
-      [548, 163, 98],
-      [548, 141, 98],
+      [537, 153, 148],
+      [560, 153, 138],
+      [569, 149, 138],
+      gearboxPorts.coolant,
     ],
     10,
   );
   for (const [g, x, y, z] of [
     [inlet, 390, 138, 150],
     [outlet, 510, 133, 148],
-    [outlet, 548, 146, 98],
+    [outlet, gearboxPorts.coolant[0], gearboxPorts.coolant[1] + 8, gearboxPorts.coolant[2]],
   ] as const) {
     ring(g, m.dark, x, y, z, 14, 9, 16, 'y', 16);
     ring(g, m.steel, x, y + 6, z, 15, 12, 4, 'y', 16);
   }
-  ring(inlet, m.dark, 287, 138, 85, 12, 8, 19, 'x', 14);
-  ring(inlet, m.steel, 293, 138, 85, 13, 10, 4, 'x', 14);
+  ring(inlet, m.dark, 310, 180, 111, 12, 8, 19, 'x', 14);
+  ring(inlet, m.steel, 316, 180, 111, 13, 10, 4, 'x', 14);
   const port = part('dctCoolPort');
-  pipe(
-    port,
-    m.dark,
-    [
-      [299, 145, -9],
-      [299, 178, -9],
-      [320, 182, -9],
-      [390, 183, -15],
-      [414, 183, -15],
-    ],
-    10,
-  );
+  pipe(port, m.dark, [[299, 155, -9], [299, 173, -9], [301, 188, -23], gearboxPorts.back], 10);
   ring(port, m.steel, 299, 158, -9, 14, 9, 19, 'y', 16);
-  for (const x of [386, 395, 406]) ring(port, m.dark, x, 183, -15, 12, 9, 4, 'x', 14);
+  for (const d of [4, 11, 18])
+    ring(
+      port,
+      m.dark,
+      gearboxPorts.back[0],
+      gearboxPorts.back[1],
+      gearboxPorts.back[2] + d,
+      12,
+      9,
+      4,
+      'z',
+      16,
+    );
+  ring(port, m.al, 299, 168, -9, 14, 10, 5, 'y', 18);
+  box(port, m.dark, 314, 162, -9, 17, 11, 15, 2);
+  bolt(port, 318, 168, -9, 'y', 4);
+  // Raised beads and clasp ears at the two coolant quick couplings.
+  for (const [g, x, y, z] of [
+    [inlet, 390, 138, 150],
+    [outlet, 510, 133, 148],
+  ] as const) {
+    for (const sign of [-1, 1]) box(g, m.steel, x + sign * 13, y + 1, z, 3, 12, 9);
+    ring(g, m.trimEdge, x, y - 7, z, 15.5, 9, 3, 'y', 18);
+  }
   const vent = part('dctBreather');
   cyl(vent, m.black, 380, 145, -45, 6, 43, 'y', 14);
   cyl(vent, m.dark, 380, 167, -45, 10, 11, 'y', 14);
@@ -336,114 +356,108 @@ function gearboxSensors({ part, m, sub, box, cyl, ring, screw, poly, face, pipe 
 function gearboxLoom({ T, part, m, sub, box, cyl, ring, pipe }: GearboxTools) {
   const harness = sub(part('dctWiring'));
   const lower: Point3[] = [
-    [559, -8, 161],
-    [578, -10, 167],
-    [584, -54, 168],
-    [575, -116, 158],
+    [559, -8, 167],
+    [559, -8, 188],
+    [582, -16, 191],
+    [595, -54, 186],
+    [591, -116, 169],
     [529, -136, 145],
     [459, -139, 144],
     [407, -137, 151],
-    [386, -102, 148],
-    [354, -96, 142],
-    [327, -88, 160],
-    [291, -94, 147],
-    [281, -99, 150],
+    [386, -102, 160],
+    [354, -96, 158],
+    [327, -88, 172],
+    actuatorConnector(2, 42),
+    actuatorConnector(2),
   ];
   const upper: Point3[] = [
-    [558, -56, 160],
-    [585, -55, 154],
+    [559, -47, 167],
+    [559, -47, 194],
+    [599, -45, 196],
     [591, 38, 119],
     [558, 114, 105],
-    [536, 127, 72],
-    [493, 128, 56],
-    [397, 136, 39],
-    [379, 142, -6],
-    [389, 121, -50],
-    [393, 130, -99],
+    [543, 140, 70],
+    [497, 159, 47],
+    [455, 159, 40],
+    [392, 158, 39],
+    [368, 155, -57],
+    actuatorConnector(0, 42),
+    actuatorConnector(0),
   ];
   const back: Point3[] = [
-    [584, -54, 168],
-    [586, -97, 87],
-    [574, -118, 20],
-    [565, -112, -47],
-    [545, -74, -118],
-    [538, -22, -161],
+    lower[4],
+    [557, -126, 114],
+    [558, -117, 18],
+    [554, -112, -48],
+    [556, -74, -118],
+    [550, -22, -161],
     [510, 10, -159],
     [482, 27, -158],
     [457, 73, -149],
     [427, 98, -129],
-    [393, 130, -99],
+    actuatorConnector(0, 42),
   ];
   for (const route of [lower, upper, back]) pipe(harness, m.rubber, route, 5);
-  for (const [x, y, z] of [
-    [397, 21, -113],
-    [421, 30, 131],
-    [429, 191, -47],
-  ]) {
-    box(harness, m.black, x + 24, y, z, 15, 27, 19, 2);
-    box(harness, m.dark, x + 30, y, z, 6, 18, 15, 1);
+  // The keyed sockets share their mating planes with the engine lead.
+  // Leave the first three millimetres hollow for its six blade contacts.
+  const plugs = Object.values(gearboxSockets);
+  const exits: Point3[] = [];
+  for (const [i, [x, y, z]] of plugs.entries()) {
+    const jack = sub(harness, x, y, z);
+    jack.name = 'socket:dct-harness-' + i;
+    box(jack, m.black, 13, 0, 0, 18, 26, 19, 2);
+    for (const side of [-1, 1]) {
+      box(jack, m.dark, 3, side * 13, 0, 6, 3, 21, 1);
+      box(jack, m.dark, 3, 0, side * 9.5, 6, 25, 3, 1);
+    }
+    for (const dy of [-7, 0, 7])
+      for (const dz of [-4, 4]) {
+        box(jack, m.void, 3.8, dy, dz, 1, 4, 4);
+        box(jack, m.brass, 3.3, dy, dz, 0.7, 2, 2);
+      }
+    box(jack, m.dark, 7, 14, 0, 13, 4, 8, 1);
+    for (const dx of [22, 26, 30]) cyl(jack, m.rubber, dx, 0, 0, dx === 26 ? 6 : 7, 4, 'x', 14);
+    exits.push([x + 32, y, z]);
   }
+  const [rearSocket, frontSocket, topSocket] = exits;
   for (const path of [
-    [
-      [430, 21, -113],
-      [446, 21, -148],
-      [482, 27, -158],
-    ],
-    [
-      [454, 30, 131],
-      [464, 17, 120],
-      [516, 9, 115],
-      [558, -18, 154],
-    ],
-    [
-      [462, 191, -47],
-      [478, 190, -47],
-      [484, 178, -81],
-      [448, 162, -111],
-      [393, 130, -99],
-    ],
-    [
-      [474, -156, -40],
-      [484, -161, -39],
-      [533, -138, -39],
-      [565, -112, -47],
-    ],
-    [
-      [334, -153, 110],
-      [337, -161, 130],
-      [391, -148, 151],
-      [407, -137, 151],
-    ],
-    [
-      [399, -143, 94],
-      [403, -158, 111],
-      [407, -137, 151],
-    ],
-    [
-      [433, -140, 73],
-      [431, -151, 94],
-      [459, -139, 144],
-    ],
-    [
-      [488, -121, 96],
-      [487, -138, 113],
-      [529, -136, 145],
-    ],
-    [
-      [337, -106, 128],
-      [344, -109, 143],
-      [354, -96, 142],
-    ],
-  ] as Point3[][]) {
+    [rearSocket, [404, 84, -155], [441, 82, -157], back[8]],
+    [frontSocket, [359, 54, 187], [361, 13, 187], [410, 13, 187], [519, 13, 184], [546, 5, 184], lower[1]],
+    [topSocket, [320, 185, 15], [335, 165, 19], [374, 164, 23], upper[8]],
+    [[474, -156, -40], [483, -162, -14], [519, -156, 2], [551, -139, -6], back[3]],
+    [[334, -153, 110], [337, -161, 130], [391, -148, 151], lower[7]],
+    [[399, -143, 94], [403, -158, 111], lower[7]],
+    [actuatorConnector(1), actuatorConnector(1, 43), lower[6]],
+    [actuatorConnector(4), actuatorConnector(4, 43), lower[5]],
+    [actuatorConnector(3), actuatorConnector(3, 43), lower[9]],
+  ] as Point3[][])
     pipe(harness, m.black, path, 3.8);
-    box(harness, m.dark, ...path[0], 11, 12, 10, 1.5);
+  for (let i = 0; i < actuatorSeats.length; i++) {
+    const plug = sub(harness, ...actuatorConnector(i), actuatorSeats[i][4]);
+    plug.name = 'plug:dct-actuator-' + i;
+    box(plug, m.black, 0, 0, 4, 14, 17, 8, 1.5);
+    ring(plug, m.dark, 0, 0, 8, 6, 3, 5, 'z', 12);
   }
-  const anchor = sub(part('dctWiringBracket'), 418, 21, -113);
+  for (const point of [[474, -156, -40], [334, -153, 110], [399, -143, 94], back[6], back[8]] as Point3[])
+    box(harness, m.black, ...point, 14, 13, 13, 2);
+  for (const y of [-8, -47, -86]) {
+    box(harness, m.black, 559, y, 167, 16, 24, 7, 1);
+    box(harness, m.dark, 568, y, 167, 5, 14, 6, 1);
+  }
+  pipe(
+    harness,
+    m.rubber,
+    [[559, -86, 167], [559, -86, 179], [559, -86, 188], [569, -86, 195], [581, -84, 191], lower[3]],
+    4,
+  );
+  const [bx, by, bz] = gearboxSockets.back;
+  const anchor = sub(part('dctWiringBracket'), bx, by, bz);
   box(anchor, m.steel, 0, -15, 0, 41, 3, 29, 1);
   box(anchor, m.dark, -4, 0, 11, 7, 27, 4);
   box(anchor, m.black, -4, 10, 6, 9, 6, 12);
   ring(anchor, m.steel, 17, -16, 11, 7, 3, 4, 'y', 14);
-
+  box(anchor, m.steel, 15, -18, 24, 9, 4, 31, 1);
+  box(anchor, m.steel, 15, -24, 36, 9, 16, 4, 1);
   function clamp(id: 'dctTies' | 'dctWiringBases' | 'dctWiringStraps', points: Point3[], i: number) {
     const direction = new T.Vector3(...points[i + 1]).sub(new T.Vector3(...points[i - 1])).normalize();
     const g = sub(part(id), ...points[i]);
@@ -465,7 +479,9 @@ function gearboxLoom({ T, part, m, sub, box, cyl, ring, pipe }: GearboxTools) {
       box(plate, m.light, x * 0.86, -22, 0, 4, 1.7, 14);
     }
   }
-  for (const path of [lower, upper, back]) for (const i of [2, 4, 7]) clamp('dctWiringStraps', path, i);
-  for (const i of [5, 8]) clamp('dctWiringBases', upper, i);
-  for (const i of [6, 9]) clamp('dctTies', lower, i);
+  for (const path of [lower, upper, back])
+    for (const i of path === back ? [2, 4, 7] : path === lower ? [2, 5, 8] : [3, 5, 8])
+      clamp('dctWiringStraps', path, i);
+  for (const i of [6, 9]) clamp('dctWiringBases', upper, i);
+  for (const i of [7, 10]) clamp('dctTies', lower, i);
 }

@@ -24,10 +24,19 @@ import { positions, position, compactView, bounds, initPitch, initYaw } from '..
 import { decodeGeometry } from '../src/viewer/decode.ts';
 import { encode } from '../scripts/geometry.ts';
 import * as T from 'three';
+import { checkGearbox } from './gearbox.ts';
+import { checkBodywork } from './bodywork.ts';
+import { initialPose } from '../src/viewer/navigation.ts';
+import { checkThermal } from './thermal.ts';
+import { checkAxles } from './axles.ts';
 import { checkCatalog } from './catalog.ts';
 import { checkMotion } from './crankMotion.ts';
 let groups = build();
 for (let g of Object.values(groups)) g.updateMatrixWorld(true);
+checkGearbox(groups);
+checkBodywork(groups);
+checkAxles(groups);
+checkThermal(groups);
 let bad = 0,
   rays = 0;
 function test(
@@ -136,7 +145,6 @@ for (const z of [-44, 44]) {
 }
 for (const [u, v] of flangeStuds)
   test([outletX + u, 270 + v, -111], [0, 0, 1], 39, ['headCasting', 'turbineGasket'], 'flange stud');
-console.log('intersections along clearance samples', bad);
 
 // The installed vehicle retains two axle passages, a five-hole pattern on
 // each flange and a service opening above the pump inside the saddle tank.
@@ -157,6 +165,27 @@ for (let i = 0; i < 16; i++) {
   const a = (i * Math.PI) / 8,
     x = Math.cos(a),
     y = Math.sin(a);
+  test(
+    [100 + 34 * x, -57 + 34 * y, -840],
+    [0, 0, -1],
+    980,
+    ['airDucts', 'ventilation'],
+    'rear console tunnel',
+  );
+  for (const [cx, cy, r] of [
+    [151, 133, 10],
+    [200, 163, 10],
+    [39, 159, 10],
+    [71, 133, 6],
+  ]) {
+    test(
+      [cx + r * x, cy + r * y, -602],
+      [0, 0, 1],
+      70,
+      ['bayFirewall', 'bulkheadHeat', 'hvacCase'],
+      'climate pass-through',
+    );
+  }
   test([-269 + 65 * x, 20, -2105 + 65 * y], [0, -1, 0], 185, ['saddleTank'], 'fuel pump');
   test(
     [100 + 34 * x, -57 + 34 * y, -1830],
@@ -167,6 +196,7 @@ for (let i = 0; i < 16; i++) {
   );
   test([216 + 31 * x, -124 + 31 * y, -1950], [0, 0, -1], 430, ['fuelTank', 'fuelRoute'], 'exhaust tunnel');
 }
+console.log('intersections along clearance samples', bad);
 assert.equal(bad, 0);
 assert.deepEqual(Object.values(families).flat().sort(), [...assemblyIds].sort());
 assert.deepEqual(Object.keys(groups), meshIds);
@@ -280,13 +310,17 @@ for (let f = 0; f <= 100; f++) {
 
 // Project the actual vertices. Projecting the corners of a box would give
 // false positives on bent cables, diagonal shafts and other thin parts.
-const right = new T.Vector3(Math.cos(initYaw), 0, -Math.sin(initYaw));
-const up = new T.Vector3(
-  -Math.sin(initYaw) * Math.sin(initPitch),
-  Math.cos(initPitch),
-  -Math.cos(initYaw) * Math.sin(initPitch),
-);
-function projectedBounds(id: string, shift = offsets[id]) {
+function projectedBounds(
+  id: string,
+  shift = offsets[id],
+  { yaw, pitch } = { yaw: initYaw, pitch: initPitch },
+) {
+  const right = new T.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const up = new T.Vector3(
+    -Math.sin(yaw) * Math.sin(pitch),
+    Math.cos(pitch),
+    -Math.cos(yaw) * Math.sin(pitch),
+  );
   const result = new T.Box2(),
     vertex = new T.Vector3(),
     point = new T.Vector2();
@@ -318,10 +352,12 @@ for (const [id, rect] of housingBoxes) {
     if (id !== other) assert(!rect.intersectsBox(box), id + ' crosses ' + other + ' in housing view');
   }
 }
-for (const group of Object.values(breakdowns)) {
+for (const root of Object.keys(breakdowns) as (keyof typeof breakdowns)[]) {
+  const group = breakdowns[root];
+  const pose = initialPose({ kind: 'assembly', id: root });
   const previous = new Map<string, T.Box2>();
   for (const id of Object.keys(group)) {
-    const rect = projectedBounds(id);
+    const rect = projectedBounds(id, offsets[id], pose);
     for (const [other, box] of previous) {
       const overlap = area(box.clone().intersect(rect));
       assert(overlap < 0.15 * Math.min(area(rect), area(box)), id + ' obscures ' + other);

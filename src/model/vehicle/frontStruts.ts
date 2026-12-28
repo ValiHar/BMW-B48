@@ -81,8 +81,8 @@ function hub(
   across(hub, m.steel, race, x(746), 15);
   ring(carrier, m.steel, x(728), -57, -163, 46, 42, 28, 'x', 24);
   for (const z of [-201, -125]) {
-    rod(carrier, [x(714), -19, z], [x(700), 20, -171], 13, m.al);
-    rod(carrier, [x(719), -95, z], [x(714), -118, -163], 10, m.al);
+    rod(carrier, [x(718), -3, z], [x(700), 20, -171], 13, m.al);
+    rod(carrier, [x(719), -109, z], [x(714), -118, -163], 10, m.al);
   }
   // Steering arm at the rear of the knuckle and lower ball-joint clamp.
   rod(carrier, [x(726), -64, -241], [x(704), -67, -321], 16, m.al);

@@ -456,5 +456,5 @@ export const families = {
   Bordnetz: ['energy', 'lowVoltage', 'powerCables'],
   'Tank und Abgas': ['fuelTank', 'delivery', 'fuelRoute', 'tailpipe', 'heatFloor'],
   Karosserie: ['engineBay', 'frontPanel', 'hood'],
-  Klimaanlage: ['refrigerant', 'climate', 'airDucts'],
+  Klimaanlage: ['refrigerant', 'climate', 'heaterCircuit', 'airDucts', 'ventilation'],
 } satisfies Record<string, AssemblyId[]>;

@@ -167,6 +167,41 @@ export const xdrive = {
     propGasket: placed('Dichtring', '26_0281', '12', [492, -452, 0], 'Der Ring misst 25,12 × 1,78 mm.'),
   },
   rearAxle: {
+    rearRideSensor: placed(
+      'Höhenstandssensor hinten',
+      '31_2286',
+      '01',
+      [746, 560, 0],
+      'Der hintere Geber erfasst den Federweg über einen Schwenkhebel. Vorn und hinten wird derselbe Sensor verwendet.',
+    ),
+    rearRideBracket: placed(
+      'Halter des hinteren Höhenstandssensors',
+      '31_2286',
+      '03',
+      [546, 562, 0],
+      'Die gekantete Konsole trägt den Geber. Ihre Lage am Hinterachsträger ist angenähert.',
+    ),
+    rearRideLink: placed(
+      'Regelstange hinten',
+      '31_2286',
+      '05',
+      [416, 551, 0],
+      'Die Koppelstange überträgt die Bewegung der Radaufhängung. Das untere Gelenk zeigt den Anschluss an den nicht dargestellten hinteren Lenker.',
+    ),
+    rearRideScrews: placed(
+      'Sensorbefestigung hinten',
+      '31_2286',
+      '06, 07',
+      [166, 560, 0],
+      'Am hinteren Geber sitzen zwei Linsenschrauben und zwei gewindeformende Schrauben M6 × 16. Die übrigen vier Schrauben sitzen vorn.',
+    ),
+    rearRideClip: placed(
+      'Blechmutter des Sensorhalters',
+      '31_2286',
+      '08',
+      [308, 632, 0],
+      'Die aufgeschobene M6-Blechmutter nimmt die Halterschraube auf.',
+    ),
     rearDiff: placed(
       'Hinterachsgetriebe',
       '33_3045',

@@ -1,5 +1,6 @@
 import type { ModelTools } from '../model.ts';
 import type { Point2 } from '../types.ts';
+import { ptoLugs } from './gearboxInterfaces.ts';
 import { hardware, radial } from './rearHardware.ts';
 import { axleDrives } from './rearDrives.ts';
 import { rearAxle } from './rearAxle.ts';
@@ -24,7 +25,7 @@ function transfer(api: ModelTools) {
     [154, 73, 23, 36],
     [178, 75, 23, 12],
     [200, 64, 23, 36],
-    [226, 53, 24, 16],
+    [224, 53, 24, 16],
     [242, 50, 33, 19],
     [255, 65, 33, 10],
   ]) {
@@ -38,12 +39,8 @@ function transfer(api: ModelTools) {
     bolt(body, 195, y, z, 'x', 6);
   }
   // Short triangular webs brace the bolted flange without closing the holes.
-  for (const [y, z, short] of [
-    [66, 34, 0],
-    [-60, 47, 0],
-    [-69, -45, 0],
-    [53, -56, 1],
-  ]) {
+  for (const [index, [y, z]] of ptoLugs.entries()) {
+    const short = index === 3;
     const length = short ? 34 : 49;
     ring(body, m.al, 260 - length / 2, y, z, 14, short ? 5.4 : 8, length, 'x', 18);
     const dist = Math.hypot(y, z);
@@ -56,7 +53,7 @@ function transfer(api: ModelTools) {
       short ? 45 : 60,
     );
   }
-  ring(item('ptoDowel', [260, -21, -178]), m.steel, 0, 0, 0, 7.9, 5.25, 25, 'x', 18);
+  ring(item('ptoDowel', [260, -13, -212]), m.steel, 0, 0, 0, 7.9, 5.25, 25, 'x', 18);
   for (const [id, x, r, w] of [
     ['ptoInputSeal', 255, 25, 8],
     ['ptoOuterSeal', 94, 22.5, 13],
@@ -67,6 +64,13 @@ function transfer(api: ModelTools) {
   }
   const shaft = item('ptoShaft', [0, -87, -212]);
   ring(shaft, m.steel, -4, 0, 0, 18, 14, 390, 'x', 22);
+  // Step the intermediate shaft through the 50 mm PTO seal, the
+  // concentric DCT sleeve and the transmission-side 34 mm seal.
+  ring(shaft, m.steel, 211, 0, 0, 18, 14, 40, 'x', 22);
+  ring(shaft, m.light, 236, 0, 0, 22.5, 14, 12, 'x', 20);
+  ring(shaft, m.steel, 253.5, 0, 0, 25, 14, 23, 'x', 24);
+  ring(shaft, m.light, 275, 0, 0, 17, 14, 20, 'x', 22);
+  for (const x of [214, 222, 230]) ring(shaft, m.dark, x, 0, 0, 19, 17.8, 2, 'x', 18);
   ring(shaft, m.al, -153, 0, 0, 33, 18, 57, 'x', 22);
   ring(shaft, m.dark, -185, 0, 0, 29, 18, 10, 'x', 22);
   ring(shaft, m.milled, 94, 0, 0, 22.5, 17, 28, 'x', 20);
@@ -75,9 +79,13 @@ function transfer(api: ModelTools) {
     box(shaft, m.al, -147, y * 0.75, z * 0.75, 18, 11, 15, 2).rotation.x = -a;
     fastener('ptoCarrierBolts', [-152, y - 87, z - 212], [-1, 0, 0], 8, 35);
   }
+  // Raised bosses follow the two oil plugs. Keep their hex recesses
+  // exposed on opposite faces of the casing.
   for (const y of [-1, 1]) {
     const plug = item('ptoPlugs', [151, -87 + y * 76, -212]);
+    ring(body, m.al, 151, y * 70, 0, 15, 10, 12, 'y', 18);
     cyl(plug, m.steel, 0, 0, 0, 11, 7, 'y', 18);
+    for (const delta of [5, 8, 11]) ring(plug, m.steel, 0, -y * delta, 0, 10, 8, 2, 'y', 14);
     cyl(plug, m.dark, 0, y * 3.6, 0, 6, 0.5, 'y', 6);
   }
   cyl(body, m.al, 110, 24, -76, 45, 104, 'z', 24, 51);
@@ -103,6 +111,11 @@ function transfer(api: ModelTools) {
   for (const s of [-1, 1]) {
     ring(shield, m.al, 65 * s, 26, 10, 9, 3.3, 9, 'z', 14);
     box(shield, m.milled, 60 * s, 29, 40, 9, 5, 77);
+    ring(body, m.al, 100 + s * 65, 56, -116, 8, 3.3, 17, 'z', 14);
+    box(body, m.al, 100 + s * 55, 54, -111, 23, 6, 9, 2);
+    for (const a of [0.28, 0.78]) {
+      box(shield, m.light, s * 63 * Math.sin(a), 63 * Math.cos(a), 41, 5, 7, 60, 2).rotation.z = -s * a;
+    }
     fastener('ptoShieldBolts', [100 + 65 * s, -31, -345.5], [0, 0, -1], 6, 16);
   }
   // Through bores for the three ASA screws on the PTO flange.
@@ -113,6 +126,9 @@ function transfer(api: ModelTools) {
       [46, -17],
       [45, -31],
       [29, -42],
+      [17, -31],
+      [0, -23],
+      [-17, -31],
       [-29, -42],
       [-45, -31],
       [-46, -17],
@@ -120,6 +136,8 @@ function transfer(api: ModelTools) {
     10,
   );
   for (const { x, y } of radial(3, 39, Math.PI / 2)) hole(flange, x, y, 6.3, 6.3, 12);
+  hole(flange, 0, 0, 14.4, 14.4, 18);
+  ring(body, m.steel, 100, 30, -157, 19, 14.4, 14, 'z', 18);
   const adapter = item('propRepair', [100, -57, -373]);
   face(body, m.al, flange, -164, 14).position.set(100, 30, -164);
   ring(adapter, m.rubber, 0, 0, 8, 24, 14, 9, 'z', 22);
@@ -160,11 +178,24 @@ function propShaft(api: ModelTools) {
   segment(-459, -536, 26);
   segment(-536, bearingZ + 96, 31);
   segment(bearingZ + 96, bearingZ + 24, 22, true);
-  segment(bearingZ + 24, bearingZ - 84, 15, true);
+  segment(bearingZ + 24, bearingZ - 41, 15, true);
+  segment(bearingZ - 41, bearingZ - 43, 12.56, true);
+  segment(bearingZ - 43, bearingZ - 84, 15, true);
   segment(bearingZ - 84, -2297, 29);
   segment(-2297, -2455, 26, true);
   segment(-2455, -2516, 23);
   segment(-2516, rearInputZ, 13, true);
+  // Three arms on the rear joint meet the clutch input flange. Both
+  // use the same stud circle. The flexible disc remains at the PTO end.
+  const rearFace = rearInputZ - 19.3;
+  ring(tube, m.dark, 0, 0, rearInputZ, 55, 26, 38.6, 'z', 28);
+  ring(tube, m.steel, 0, 0, rearInputZ + 16, 49, 12.8, 7, 'z', 24);
+  ring(tube, m.milled, 0, 0, rearInputZ - 13, 56, 52, 5, 'z', 22);
+  for (const { x, y, a } of radial(3, 39, Math.PI / 2)) {
+    box(tube, m.steel, x * 0.8, y * 0.8, rearFace + 14, 36, 17, 27, 3).rotation.z = a;
+    cyl(tube, m.steel, x, y, rearFace + 11, 5.8, 43, 'z', 12);
+    cyl(tube, m.light, x, y, rearFace + 39, 9, 7, 'z', 6);
+  }
   for (const [z, r] of [
     [-426, 24],
     [-452, 25],
@@ -187,8 +218,16 @@ function propShaft(api: ModelTools) {
   ring(bearing, m.black, 0, 0, 0, 53, 30, 39, 'z', 32);
   ring(bearing, m.steel, 0, 0, 0, 30, 15.2, 32, 'z', 28);
   ring(bearing, m.dark, 0, 0, 0, 58, 52, 34, 'z', 32);
+  for (const sign of [-1, 1]) {
+    ring(bearing, m.steel, 0, 0, sign * 17, 29, 18, 3, 'z', 24);
+    ring(bearing, m.trimEdge, 0, 0, sign * 19, 46, 36, 3, 'z', 24);
+  }
+  for (const { x, y, a } of radial(12, 44)) {
+    box(bearing, m.trim, x, y, 0, 11, 4, 43, 1).rotation.z = a;
+  }
   for (const s of [-1, 1]) {
-    box(bearing, m.dark, 55 * s, -27, 0, 14, 48, 31, 2).rotation.z = s * 0.35;
+    box(bearing, m.dark, 54 * s, -25, 0, 12, 43, 31, 2).rotation.z = s * 0.35;
+    box(bearing, m.steel, 60 * s, -45, 0, 15, 8, 26, 2);
     ring(bearing, m.steel, 75 * s, -45, 0, 15, 4.4, 8, 'y', 16);
     fastener('propBearingBolts', [100 + 75 * s, -106, bearingZ], [0, -1, 0], 8, 22);
   }

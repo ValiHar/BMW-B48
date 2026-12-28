@@ -1,3 +1,5 @@
+import { bonnetInner } from './bodyBonnet.ts';
+import { tower, rail } from './bodyStructure.ts';
 import type { MeshId } from '../../catalog/index.ts';
 import type { ModelTools } from '../model.ts';
 import type { Point2, Point3 } from '../types.ts';
@@ -21,9 +23,10 @@ const up: Point3 = [0, 1, 0],
   down: Point3 = [0, -1, 0],
   forward: Point3 = [0, 0, 1];
 
-function frontStructure({ item, m, poly, hole, slot, shelf, face, across, ring, box, fastener }: Tools) {
+function frontStructure(api: Tools) {
+  const { item, m, poly, hole, slot, shelf, face, across, ring, box, fastener } = api;
   // 41_3871. Large pass-throughs and stamped collars in the bulkhead.
-  const wall = item('bayFirewall', [100, 0, -550]);
+  const wall = item('bayFirewall', [100, 0, -567]);
   const profile = poly(
     [
       [-767, -97],
@@ -35,15 +38,17 @@ function frontStructure({ item, m, poly, hole, slot, shelf, face, across, ring, 
       [712, 491],
       [764, 292],
       [765, -97],
-      [427, -92],
-      [415, 2],
-      [332, 53],
-      [230, 92],
-      [226, 168],
-      [194, 199],
-      [-200, 199],
-      [-223, 168],
-      [-236, -92],
+      [463, -92],
+      [442, 2],
+      [393, 64],
+      [243, 97],
+      [226, 193],
+      [194, 250],
+      [-143, 250],
+      [-170, 212],
+      [-170, 122],
+      [-240, 56],
+      [-300, -92],
     ],
     26,
   );
@@ -53,27 +58,51 @@ function frontStructure({ item, m, poly, hole, slot, shelf, face, across, ring, 
     [-574, 216, 34],
     [-442, 84, 29],
     [484, 138, 20],
-    [-23, 292, 22],
+    [-23, 294, 22],
   ]) {
     hole(profile, x, y, r, r, 20);
     ring(wall, m.steel, x, y, 10, r + 14, r, 20, 'z', 22);
   }
   for (const [x, y, w, h] of [
     [-273, 255, 162, 117],
-    [147, 271, 81, 91],
-    [-332, -8, 121, 88],
+    [148, 307, 92, 63],
+    [-365, 28, 93, 89],
   ])
     slot(profile, x, y, w, h, 14);
-  face(wall, m.al, profile, 0, 8);
+  face(wall, m.al, profile, 0, 6);
+  // Form a return around the cabin air inlet so the passage reaches the
+  // flange at Z=-550. The stepped lower edge clears the tunnel shield.
+  const inlet = poly(
+    [
+      [-365, 185],
+      [-181, 185],
+      [-181, 325],
+      [-365, 325],
+    ],
+    20,
+  );
+  slot(inlet, -273, 255, 162, 117, 14);
+  face(wall, m.steel, inlet, 6, 11);
+  for (const x of [-355, -191]) for (const y of [190, 320]) api.bolt(wall, x, y, 18, 'z', 4);
+  for (const [x, y] of [
+    [-480, 65],
+    [-544, 146],
+    [-558, 336],
+    [568, 167],
+    [599, 333],
+    [374, 121],
+  ]) {
+    ring(wall, m.milled, x, y, 8, 12, 5, 5, 'z', 12);
+  }
   for (const x of [-670, -485, -123, 47, 520, 699])
     box(
       wall,
       m.steel,
       x,
-      Math.abs(x) < 180 ? 285 : 233,
+      Math.abs(x) < 180 ? 301 : 233,
       10,
       19,
-      Math.abs(x) < 180 ? 126 : 228,
+      Math.abs(x) < 180 ? 76 : 228,
       9,
       4,
     ).rotation.z = x * 0.00022;
@@ -97,11 +126,32 @@ function frontStructure({ item, m, poly, hole, slot, shelf, face, across, ring, 
   for (const s of sides) slot(lip, s * 436, -28, 198, 45, 19);
   shelf(cowl, m.steel, lip, 0, 9);
   box(cowl, m.al, 0, 15, 39, 1274, 28, 8, 2);
-  const brace = item('bayFirewallBrace', [100, 227, -537]);
-  box(brace, m.steel, 0, 0, 0, 969, 47, 52, 9);
+  const brace = item('bayFirewallBrace', [100, 0, -561]);
+  const beam = poly(
+    [
+      [-707, 233],
+      [-527, 224],
+      [-422, 280],
+      [-369, 335],
+      [388, 335],
+      [503, 294],
+      [712, 262],
+      [713, 307],
+      [533, 329],
+      [411, 374],
+      [-399, 374],
+      [-480, 310],
+      [-538, 270],
+      [-704, 276],
+    ],
+    15,
+  );
+  for (const x of [-370, -190, 0, 190, 370]) slot(beam, x, 355, 69, 16, 6);
+  face(brace, m.steel, beam, 0, 32);
+  box(brace, m.milled, 0, 372, 31, 772, 7, 9, 2);
   for (const s of sides) {
     const x = 100 + 480 * s;
-    box(brace, m.steel, 583 * s, 30, 0, 240, 45, 53, 6).rotation.z = s * 0.28;
+
     const pillar = item('bayPillars', [100 + 718 * s, 0, -553]);
     const cheek = poly(
       [
@@ -138,23 +188,7 @@ function frontStructure({ item, m, poly, hole, slot, shelf, face, across, ring, 
     // 41_3870. A U-channel and a separate closing panel form each rail.
     const side = item('bayOuterRails', [x, 210, 0]);
     const inner = item('bayInnerRails', [x, 210, 0]);
-    const rail = poly(
-      [
-        [-518, 70],
-        [444, 63],
-        [485, 38],
-        [485, -37],
-        [399, -48],
-        [-408, -56],
-        [-519, -33],
-      ],
-      8,
-    );
-    for (const z of [-370, -263, 32, 214, 363]) hole(rail, z, 4, 13, 13, 12);
-    across(side, m.steel, rail, s * 42, 8);
-    across(inner, m.al, rail, -s * 42, 8);
-    for (const sign of sides) box(inner, m.al, 0, sign * 51, -21, 87, 9, 965, 2);
-    box(side, m.light, s * 47, 27, -93, 4, 12, 797);
+    rail(api, side, inner, s);
     const rear = item('bayRearRails', [x, 120, -485]);
     const rise = poly(
       [
@@ -173,69 +207,23 @@ function frontStructure({ item, m, poly, hole, slot, shelf, face, across, ring, 
     const link = item('baySillLinks', [100 + 633 * s, 4, -599]);
     box(link, m.steel, 0, 0, 0, 256, 54, 112, 7);
     box(link, m.al, s * 62, 65, 0, 90, 144, 14, 4);
-    const tower = item('bayTowers', [100 + s * 615, 440, -210]);
-    const top = poly(
-      [
-        [-131, -162],
-        [108, -154],
-        [129, 21],
-        [98, 138],
-        [-103, 137],
-        [-140, 42],
-      ],
-      21,
-    );
-    hole(top, 0, 0, 80, 80, 34);
-    for (const k of sides) for (const d of sides) hole(top, k * 81, d * 106, 9, 9, 10);
-    shelf(tower, m.al, top, -5, 9);
-    ring(tower, m.milled, 0, 1, 0, 95, 80, 12, 'y', 28);
-    // The inside of the tower is open down to the spring seat.
-    for (const t of sides) {
-      const upright = poly(
-        [
-          [8, -11],
-          [83, -11],
-          [76, -188],
-          [-115, -188],
-          [-100, -133],
-          [-9, -71],
-        ].map(([x, y]) => [s * x, y]),
-        11,
-      );
-      slot(upright, s * 42, -72, 29, 71, 11);
-      hole(upright, -58 * s, -151, 14);
-      face(tower, m.al, upright, 125 * t, 8);
-      box(tower, m.steel, -55 * s, -178, 125 * t, 172, 18, 35, 4);
-    }
-    const arch = poly(
-      [
-        [-299, -173],
-        [-150, -6],
-        [138, -6],
-        [267, -173],
-        [223, -184],
-        [109, -64],
-        [-109, -64],
-        [-220, -184],
-      ],
-      16,
-    );
-    across(tower, m.steel, arch, -112 * s, 29);
+    tower(api, item('bayTowers', [100 + s * 615, 440, -210]), s);
     const hose = item('bayHoseTabs', [x + 52 * s, 188, 115]);
     ring(hose, m.steel, 22 * s, 0, 0, 17, 9, 6, 'y', 14);
     box(hose, m.steel, 0, 0, 0, 32, 6, 33);
-    for (const y of [191, 232]) fastener('bayYBolts', [x - 54 * s, y, 427], [-s, 0, 0], 12, 80);
+    for (const y of [185, 232]) fastener('bayYBolts', [x - 54 * s, y, 427], [-s, 0, 0], 12, 80);
     const plate = item(s > 0 ? 'bayNutPlate' : 'bayScrewPlate', [x - 50 * s, 210, 426]);
     const pad = poly(
       [
-        [-54, -32],
-        [39, -36],
+        [-54, -38],
+        [39, -40],
         [39, 35],
         [-38, 39],
       ],
       6,
     );
-    for (const y of [-19, 22]) hole(pad, 1, y, 6.6);
+    for (const y of [-25, 22]) hole(pad, 1, y, 6.6);
+    if (s < 0) slot(pad, -3, -4, 40, 23, 9);
     across(plate, m.steel, pad, 0, 8);
   }
 }
@@ -516,7 +504,8 @@ function bumper({ item, m, box, poly, hole, across, shelf, fastener }: Tools) {
 // windscreen towards the nose while the bonnet is down.
 const opening = 1.09;
 const pivot: Point3 = [100, 528, -451];
-function bonnet({ T, m, box, cyl, ring, pipe, item, fastener }: Tools) {
+function bonnet(api: Tools) {
+  const { T, m, box, cyl, ring, pipe, item, fastener } = api;
   function onLid(id: MeshId) {
     const g = item(id, pivot);
     g.rotation.x = -opening;
@@ -568,20 +557,8 @@ function bonnet({ T, m, box, cyl, ring, pipe, item, fastener }: Tools) {
   shell.setIndex(indices);
   shell.computeVertexNormals();
   hood.add(new T.Mesh(shell, m.al));
-  // Reinforcing channels sit against the inside of the folded panel.
-  function bead(u0: number, v0: number, u1: number, v1: number, r: number) {
-    const points: Point3[] = [];
-    for (let i = 0; i <= 6; i++) {
-      const [x, y, z] = skin(u0 + ((u1 - u0) * i) / 6, v0 + ((v1 - v0) * i) / 6);
-      points.push([x, y - 24, z]);
-    }
-    pipe(hood, m.steel, points, r);
-  }
-  for (const v of [0.062, 0.56, 0.915]) bead(-0.9, v, 0.9, v, 12);
-  for (const u of [-0.9, -0.51, 0.51, 0.9]) bead(u, 0.06, u, 0.915, 14);
+  bonnetInner(api, hood, skin);
   for (const s of sides) {
-    bead(0.51 * s, 0.09, 0, 0.56, 10);
-    bead(0, 0.56, 0.51 * s, 0.915, 10);
     const x = 100 + 620 * s;
     const hinge = item('hoodHinges', [x, 494, -451]);
     box(hinge, m.steel, 0, -13, 28, 58, 14, 164, 5);

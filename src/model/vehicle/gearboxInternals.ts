@@ -11,6 +11,9 @@ function clutch({ part, m, sub, ring, box, cyl, screw, circle, poly, across, hol
   ring(drum, m.steel, 345, 0, 0, 112, 107, 38, 'x', 44);
   ring(drum, m.dark, 364, 0, 0, 111, 24, 5, 'x', 44);
   ring(drum, m.milled, 337, 0, 0, 29, 18, 53, 'x', 32);
+  // Two independent spline lands carry the concentric clutch hubs.
+  ring(drum, m.steel, 325, 0, 0, 18, 13, 28, 'x', 32);
+  ring(drum, m.milled, 352, 0, 0, 18, 17, 23, 'x', 32);
   ring(drum, m.steel, 362, 0, 0, 41, 26, 31, 'x', 32);
   ring(drum, m.al, 331, 0, 0, 108, 27, 5, 'x', 40);
   ring(drum, m.dark, 330, 0, 0, 82, 75, 7, 'x', 32);
@@ -87,18 +90,19 @@ function gears({ part, m, sub, ring, cyl, box, circle, poly, across, hole, dy, d
     r: number,
     bore: number,
     width: number,
-    hand = 1,
+    teeth: number,
+    phase: number,
+    hand: number,
   ) {
-    const teeth = Math.round(r * 0.62),
-      profile: Point2[] = [];
+    const profile: Point2[] = [];
     for (let i = 0; i < teeth; i++) {
       for (const [offset, d] of [
-        [0, -2],
-        [0.24, 2],
-        [0.58, 2],
-        [0.84, -2],
+        [-0.32, -2.35],
+        [-0.115, 1.8],
+        [0.115, 1.8],
+        [0.32, -2.35],
       ]) {
-        const a = ((i + offset) * 2 * PI) / teeth;
+        const a = ((i + offset) * 2 * PI) / teeth + phase;
         profile.push([(r + d) * cos(a), (r + d) * sin(a)]);
       }
     }
@@ -107,9 +111,9 @@ function gears({ part, m, sub, ring, cyl, box, circle, poly, across, hole, dy, d
     const member = sub(parent, x, y, z);
     const gear = across(member, m.steel, contour, 0, width);
     const pos = gear.geometry.attributes.position;
-    const a = (hand * 0.33 * width) / r;
+    const twist = (hand * 0.33) / r;
     for (let i = 0; i < pos.count; i++) {
-      if (pos.getZ(i) < width * 0.5) continue;
+      const a = twist * (pos.getZ(i) - width / 2);
       const u = pos.getX(i),
         v = pos.getY(i);
       pos.setXY(i, u * cos(a) - v * sin(a), u * sin(a) + v * cos(a));
@@ -117,25 +121,61 @@ function gears({ part, m, sub, ring, cyl, box, circle, poly, across, hole, dy, d
     gear.geometry.computeVertexNormals();
     ring(member, m.light, 0, 0, 0, bore + 4, bore, width + 1.6, 'x', 16);
   }
+  // Derive both pitch circles from a common module and the actual
+  // centre distance. A tooth faces the opposing space at mid-width.
+  type Seat = [Group, number, number, number];
+  function pair(x: number, first: Seat, second: Seat, nominal: number, width: number, hand = 1) {
+    const y = second[1] - first[1],
+      z = second[2] - first[2];
+    const distance = Math.hypot(y, z),
+      phase = Math.atan2(y, z);
+    const total = Math.round(distance * 0.62),
+      teeth = Math.round((nominal * total) / distance);
+    const radius = (distance * teeth) / total;
+    wheel(first[0], x, first[1], first[2], radius, first[3], width, teeth, phase, hand);
+    wheel(
+      second[0],
+      x,
+      second[1],
+      second[2],
+      distance - radius,
+      second[3],
+      width,
+      total - teeth,
+      phase + PI + PI / (total - teeth),
+      -hand,
+    );
+  }
   const gears = part('gearboxShafts');
   cyl(gears, m.milled, 397, 0, 0, 12.9, 258, 'x', 22);
-  ring(gears, m.steel, 411, 0, 0, 17, 13, 142, 'x', 22);
+  ring(gears, m.steel, 397.5, 0, 0, 17, 13, 115, 'x', 32);
+  for (const x of [386, 454]) {
+    ring(gears, m.dark, x, 0, 0, 19, 17, 3, 'x', 24);
+    ring(gears, m.steel, x, -74, -38, 18, 14, 3, 'x', 20);
+  }
   cyl(gears, m.steel, 453, -74, -38, 14, 146, 'x', 22);
   for (const [i, r] of [24, 28, 33, 38, 43, 47, 50].entries()) {
     const x = 397 + i * 16;
-    wheel(gears, x, 0, 0, r, 17, 12, i % 2 ? -1 : 1);
-    wheel(gears, x, -74, -38, 83 - r, 14, 12, i % 2 ? 1 : -1);
+    pair(x, [gears, 0, 0, i < 4 ? 17 : 13], [gears, -74, -38, 14], r, 12, i % 2 ? -1 : 1);
   }
   // The final reduction sits on a parallel axis next to the differential.
   cyl(gears, m.steel, 446, -87, -112, 13, 144, 'x', 18);
-  wheel(gears, 508, -74, -38, 35, 14, 12);
-  wheel(gears, 508, -87, -112, 40, 13, 12, -1);
-  wheel(gears, 384, -87, -112, 34, 13, 11);
+  const idler: Seat = [gears, -87, -112, 13];
+  pair(508, [gears, -74, -38, 14], idler, 35, 12);
   const diff = part('gearboxDiff');
-  wheel(diff, 384, dy, dz, 66, 45, 11, -1);
-  ring(diff, m.steel, 365, dy, dz, 34, 19, 179, 'x', 32);
+  pair(384, idler, [diff, dy, dz, 45], 34, 11);
+  // A 53 mm land surrounds the take-off sleeve. Keep the 34 mm through
+  // shaft and the retaining clip on the opposite output unobstructed.
+  ring(diff, m.milled, 265.5, dy, dz, 26.5, 25, 11, 'x', 36);
+  ring(diff, m.steel, 295.75, dy, dz, 26.5, 19, 30.5, 'x', 32);
+  ring(diff, m.steel, 317, dy, dz, 26.5, 19, 12, 'x', 32);
+  // The axle circlip seats in a wider internal groove between the two shoulders.
+  ring(diff, m.steel, 366, dy, dz, 34, 19, 86, 'x', 32);
+  ring(diff, m.light, 411, dy, dz, 34, 20.2, 4, 'x', 32);
+  ring(diff, m.steel, 424, dy, dz, 34, 19, 22, 'x', 32);
+  ring(diff, m.steel, 445, dy, dz, 31, 17.2, 20, 'x', 36);
   for (const x of [347, 405]) {
-    ring(diff, m.dark, x, dy, dz, 51, 31, 12, 'x', 32);
+    ring(diff, m.dark, x, dy, dz, 51, 42, 12, 'x', 32);
     ring(diff, m.light, x, dy, dz, 42, 34, 16, 'x', 28);
     circle(8, (a) => cyl(diff, m.steel, x, dy + 47 * cos(a), dz + 47 * sin(a), 3.7, 18, 'x', 8));
   }
@@ -159,8 +199,7 @@ function gears({ part, m, sub, ring, cyl, box, circle, poly, across, hole, dy, d
     for (const x of [394, 488]) box(g, m.copper, x, 37, 0, 13, 7, 9, 2);
   });
   for (const x of [385, 496]) ring(rotor, m.milled, x, 0, 0, 31, 13, 5, 'x', 24);
-  wheel(rotor, 511, 0, 0, 51, 13, 12);
-  wheel(gears, 511, 0, 0, 46, 13, 11, -1);
+  pair(511, [motor, 78, -58, 13], [gears, 0, 0, 13], 51, 11);
 }
 
 export function gearboxInternals(api: GearboxTools) {

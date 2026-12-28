@@ -35,8 +35,8 @@ function steeringGear({
   const bolts = part('rackFix');
   for (const x of [-120, 100, 320]) {
     ring(rack, m.al, x, -146, -493, 18, 6.3, 25, 'y', 18);
-    box(rack, m.dark, x, -137, -493, 32, 12, 35, 3);
-    screw(bolts, [x, -159, -493], [0, -1, 0], 12, 45);
+    ring(rack, m.dark, x, -137, -493, 20, 6.5, 12, 'y', 16);
+    screw(bolts, [x, -189, -493], [0, -1, 0], 12, 45);
   }
   const housing = local(rack, [292, -116, -493], [90, 155, -111]);
   cyl(housing, m.al, 0, 66, 0, 32, 146, 'y', 20);

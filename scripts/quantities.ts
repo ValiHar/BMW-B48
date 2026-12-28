@@ -266,4 +266,8 @@ export const vehicleCounted = new Set<MeshId>([
   'ductSideAdapters',
   'ductFasteners',
   'ductNuts',
+  'freshNuts',
+  'extractorVents',
+  'grilleScrews',
+  'centreScrews',
 ]);

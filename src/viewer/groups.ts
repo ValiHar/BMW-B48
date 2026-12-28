@@ -41,7 +41,11 @@ const systems: Record<Family, Sections<AssemblyId>> = {
     Abgas: ['tailpipe', 'heatFloor'],
   },
   Karosserie: { Aufbau: ['engineBay'], Front: ['frontPanel'], Haube: ['hood'] },
-  Klimaanlage: { Kältemittel: ['refrigerant'], Heizung: ['climate'], Luftkanäle: ['airDucts'] },
+  Klimaanlage: {
+    Kältemittel: ['refrigerant'],
+    Heizung: ['climate', 'heaterCircuit'],
+    Luftkanäle: ['airDucts', 'ventilation'],
+  },
   Steuertrieb: { Kette: ['chain', 'timingcase'], VANOS: ['vanos', 'solenoids'] },
   'Luft und Kraftstoff': {
     Ansaugung: ['airbox', 'hotpipe', 'intercooler', 'coldpipe', 'intake'],
@@ -228,6 +232,7 @@ const remoteParts = new Set<AssemblyId>([
   'rearAxle',
   'propShaft',
   'airDucts',
+  'ventilation',
   ...families['Tank und Abgas'],
 ]);
 const expand = (ids: AssemblyId[]) => ids.flatMap((id) => members[id]);

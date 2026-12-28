@@ -121,14 +121,14 @@ export const suspension = {
       '31_2286',
       '01, 02, 04',
       [880, 360, 0],
-      'Der vordere Geber tastet über Hebel und Koppelstange die Bewegung des Querlenkers ab. Die Zeichnung zeigt zusätzlich die Hinterachse.',
+      'Der vordere Geber tastet über Hebel und Koppelstange die Bewegung des Querlenkers ab. Der zweite Geber ist am Hinterachsantrieb anwählbar.',
     ),
     rideSensorFix: placed(
       'Sensorbefestigung vorn',
       '31_2286',
       '06, 07',
       [880, 120, 0],
-      'Gezeigt sind die vorderen Schrauben für Sensor, Stange und Halter. Die Mengen der Zeichnung umfassen beide Achsen.',
+      'Zwei Linsenschrauben und zwei gewindeformende Schrauben M6 × 16 sitzen vorn. Der Katalog nennt die Gesamtmenge für beide Achsen.',
     ),
   },
   struts: {

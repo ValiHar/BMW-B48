@@ -172,11 +172,21 @@ export function frontMounts({
   slot(pad, 491, -30, 42, 28, 8);
   shelf(gear, m.al, pad, 150, 15);
   for (const z of [-56, -10]) rod(gear, [456, 159, -30], [543, 187, z], 9, m.al);
-  box(gear, m.al, 587, 181, -27, 80, 52, 113, 11);
+  const casing = poly(
+    [
+      [-83, 155],
+      [29, 155],
+      [29, 207],
+      [-83, 207],
+    ],
+    11,
+  );
+  hole(casing, -27, 171, 4.2, 4.2, 16);
+  across(gear, m.al, casing, 587, 80);
   box(gear, m.rubber, 588, 209, -27, 67, 26, 99, 10);
   box(gear, m.steel, 588, 220, -27, 47, 10, 74, 5);
   for (const z of [-49, -5]) cyl(gear, m.dark, 588, 226, z, 10, 6, 'y', 6);
   for (const y of [186, 194, 202]) box(gear, m.steel, 587, y, -27, 84, 4, 117, 2);
-  cyl(gear, m.al, 624, 171, -27, 11, 13, 'x', 14);
+  ring(gear, m.al, 624, 171, -27, 11, 4.2, 13, 'x', 14);
   screw(fasteners, [631, 171, -27], [1, 0, 0], 8, 20);
 }

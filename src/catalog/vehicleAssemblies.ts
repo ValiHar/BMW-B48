@@ -104,7 +104,7 @@ export const vehicleAssemblies = {
     callout: '01–07',
     fact: 'Batterie und DC/DC-Wandler',
     description:
-      'Die Batterie speichert zurückgewonnene Energie. Über den Wandler ist das 48-V-System mit dem 12-V-Bordnetz verbunden.',
+      'Der Speicher liegt hinter der Hinterachse unter dem Gepäckraumboden. Über den Wandler ist das 48-V-System mit dem 12-V-Bordnetz verbunden.',
     target: [535, 720, 0],
   },
   lowVoltage: {
@@ -198,11 +198,11 @@ export const vehicleAssemblies = {
   },
   refrigerant: {
     title: 'Kältemittelkreislauf',
-    plates: ['64_2806'],
+    plates: ['64_2806', '64_2841'],
     callout: '01',
     fact: 'Kondensator und Leitungen',
     description:
-      'Der Verdichter fördert Kältemittel zum Kondensator im Frontmodul. Hinter dem Expansionsventil nimmt der Verdampfer Wärme aus der Innenraumluft auf.',
+      'Vom Verdichter gelangt das Kältemittel zum Kondensator und über das Expansionsventil zum Verdampfer. Die dickere Saugleitung schließt den Kreislauf zum Verdichter.',
     target: [-680, 400, 0],
   },
   climate: {
@@ -213,6 +213,24 @@ export const vehicleAssemblies = {
     description:
       'Das Gebläse fördert Luft durch das Klimagerät hinter der Stirnwand. Stellmotoren verstellen die Klappen im Gehäuse.',
     target: [505, 480, 0],
+  },
+  heaterCircuit: {
+    title: 'Heizungskreislauf',
+    plates: ['64_2842', '64_2797'],
+    callout: '01–02',
+    fact: 'Wärmetauscher und Kühlmittelschläuche',
+    description:
+      'Das Kühlmittel gibt Motorwärme an den Innenraum ab. Der zweigeteilte Vorlauf und der verzweigte Rücklauf treffen an der Stirnwand auf die beiden Rohre des Wärmetauschers.',
+    target: [-1260, 50, 0],
+  },
+  ventilation: {
+    title: 'Einlässe und Ausströmer',
+    plates: ['64_2799', '64_2844', '64_2839', '64_2891'],
+    callout: '01–07',
+    fact: 'Vom Außenlufteinlass bis zur Heckentlüftung',
+    description:
+      'Das Gebläse saugt Luft über den Innenraumfilter an. Die verstellbaren Ausströmer verteilen sie im Innenraum. Im Heck entweicht Luft über zwei Klappen.',
+    target: [1200, 110, 0],
   },
   airDucts: {
     title: 'Luftkanäle',

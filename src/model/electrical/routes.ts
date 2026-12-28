@@ -1,3 +1,4 @@
+import { gearboxSockets } from '../vehicle/gearboxInterfaces.ts';
 import type { Point3 } from '../types.ts';
 import type { WiringTools } from './index.ts';
 import { knockSeats } from '../castings/oilPorts.ts';
@@ -215,36 +216,53 @@ export function injectionCables({ m, ring, cyl, bolt, part, mate, run, outlets, 
   }
 }
 
-export function gearboxCable({ m, part, run, outlets, box }: WiringTools) {
+export function gearboxCable({ T, m, part, run, outlets, box, cyl }: WiringTools) {
   const g = part('gearboxLead');
-  const fork: Point3 = [408, 138, 88];
+  const fork: Point3 = [284, 299, 46];
   run(
     g,
     m.gearboxTeal,
-    [
-      outlets.gearboxLead,
-      [362, 381, 48],
-      [389, 354, 64],
-      [401, 260, 89],
-      fork,
-      [405, 91, 36],
-      [399, 62, -55],
-      [397, 21, -113],
-    ],
+    [outlets.gearboxLead, [350, 380, 48], [311, 414, 77], [295, 350, 29], fork],
     5.6,
-    [0.23, 0.42, 0.69, 0.89],
+    [0.29, 0.68],
   );
-  for (const [x, y, z] of [
-    [397, 21, -113],
-    [421, 30, 131],
-    [429, 191, -47],
-  ]) {
-    if (x !== 397) run(g, m.gearboxTeal, [fork, [x, 131, z * 0.72], [x, y, z]], 3.8, [0.52]);
-    box(g, m.black, x, y, z, 25, 28, 20, 3);
-    box(g, m.dark, x + 10, y, z, 8, 32, 24, 2);
-    box(g, m.void, x + 14, y, z, 2, 26, 19, 1);
-    for (const dy of [-7, 0, 7]) for (const dz of [-4, 4]) box(g, m.brass, x + 15, y + dy, z + dz, 3, 2, 2);
+  function branch(i: number, [x, y, z]: Point3, bends: Point3[]) {
+    run(
+      g,
+      m.gearboxTeal,
+      [fork, ...bends, [x - (i === 2 ? 39 : 52), y, z], [x - 33, y, z]],
+      4.1,
+      [0.28, 0.72],
+    );
+    const plug = new T.Group();
+    plug.position.set(x, y, z);
+    plug.name = 'plug:dct-harness-' + i;
+    g.add(plug);
+    for (const dx of [-33, -29, -25]) cyl(plug, m.rubber, dx, 0, 0, dx === -29 ? 6 : 7, 4, 'x', 14);
+    box(plug, m.black, -13, 0, 0, 22, 25, 19, 2);
+    box(plug, m.dark, -3, 0, 0, 6, 29, 23, 1.5);
+    box(plug, m.void, 0, 0, 0, 0.4, 24, 17);
+    box(plug, m.black, -9, 14, 0, 14, 3, 9, 1);
+    box(plug, m.gearboxTeal, -12, 16, 0, 6, 2, 10, 0.5);
+    for (const dy of [-7, 0, 7]) for (const dz of [-4, 4]) box(plug, m.brass, 1.5, dy, dz, 3, 2, 2);
   }
+  branch(0, gearboxSockets.back, [
+    [282, 286, -49],
+    [275, 212, -128],
+    [288, 149, -136],
+    [281, 99, -155],
+  ]);
+  branch(1, gearboxSockets.front, [
+    [254, 252, 92],
+    [252, 236, 132],
+    [249, 191, 157],
+    [267, 135, 194],
+    [253, 73, 190],
+  ]);
+  branch(2, gearboxSockets.top, [
+    [260, 282, 38],
+    [247, 271, 24],
+  ]);
 }
 
 export function powerCables({ T, part, m, ring, box, bolt, run }: WiringTools) {

@@ -1,10 +1,11 @@
+import { heightSensor } from './frontHeight.ts';
 import type { Point2 } from '../types.ts';
 import type { FrontTools } from './suspension.ts';
 
 export function frontAxle(api: FrontTools) {
-  crossMember(api);
+  const frontSeats = crossMember(api);
   stabilizer(api);
-  levelSensor(api);
+  heightSensor(api, frontSeats);
 }
 
 // 31_2285. Pressed cross member with an opening behind the torque arm,
@@ -12,6 +13,7 @@ export function frontAxle(api: FrontTools) {
 function crossMember({
   item,
   part,
+  across,
   poly,
   slot,
   shelf,
@@ -20,12 +22,11 @@ function crossMember({
   box,
   screw,
   cyl,
-  pipe,
   rod,
   m,
-  face,
 }: FrontTools) {
   const frame = item('axleCarrier');
+  const arms = [item('lowerArms'), item('lowerArms')];
   const cross = poly(
     [
       [-320, -459],
@@ -48,6 +49,10 @@ function crossMember({
   for (const x of [-202, 398]) slot(cross, x, -373, 78, 111, 19);
   for (const x of [-71, 49, 275]) hole(cross, x, -335, 12);
   hole(cross, 162, -285, 6.7);
+  for (const s of [-1, 1]) {
+    hole(cross, 100 + s * 384, -367, 5.3);
+    hole(cross, 100 + s * 402, -334, 6.3);
+  }
   shelf(frame, m.black, cross, -211, 52);
   shelf(frame, m.trim, cross, -215, 5);
   for (const z of [-453, -423, -365, -302]) {
@@ -55,7 +60,19 @@ function crossMember({
   }
   for (const x of [-120, 100, 320]) {
     ring(frame, m.dark, x, -171, -493, 20, 6.5, 24, 'y', 16);
-    box(frame, m.black, x, -176, -466, 67, 28, 91, 6);
+    const seat = poly(
+      [
+        [x - 33, -485],
+        [x - 33, -421],
+        [x + 33, -421],
+        [x + 33, -485],
+        [x + 23, -511],
+        [x - 23, -511],
+      ],
+      6,
+    );
+    hole(seat, x, -493, 6.6);
+    shelf(frame, m.black, seat, -189, 27);
   }
   for (const sign of [-1, 1]) {
     const x = (d: number) => 100 + sign * d;
@@ -80,49 +97,41 @@ function crossMember({
       ],
       18,
     );
-    hole(side, x(442), -488, 7.3);
-    hole(side, x(457), -48, 6.4);
+    hole(side, x(426), -445, 7.3);
+    hole(side, x(402), -334, 6.3);
+    hole(side, x(384), -367, 5.3);
     slot(side, x(407), -242, 37, 96, 10);
-    shelf(frame, m.black, side, -192, 42);
-    shelf(frame, m.trim, side, -149, 5);
-    for (const z of [-203, -284, -407]) ring(frame, m.dark, x(421), -142, z, 15, 7, 9, 'y', 16);
-    // Reinforcing webs flank the rising mounting towers.
-    for (const z of [-90, -43]) {
-      const tower = poly(
-        [
-          [x(457), -155],
-          [x(510), -164],
-          [x(542), -47],
-          [x(534), 108],
-          [x(507), 201],
-          [x(473), 195],
-          [x(499), 82],
-          [x(505), -42],
-        ],
-        12,
-      );
-      face(frame, m.dark, tower, z, 8);
-    }
-    pipe(
-      frame,
-      m.black,
+    shelf(frame, m.black, side, -192, 36);
+    shelf(frame, m.trim, side, -156, 5);
+    for (const z of [-203, -284, -407]) ring(frame, m.dark, x(421), -147, z, 15, 7, 9, 'y', 16);
+    // The upper return clears both powertrain mounts. Keep the
+    // bolt channel open between two pressed cheek plates.
+    const horn = poly(
       [
-        [x(475), -151, -61],
-        [x(513), -96, -61],
-        [x(522), -12, -61],
-        [x(517), 94, -61],
-        [x(489), 190, -61],
+        [-88, -147],
+        [-88, -22],
+        [-47, 73],
+        [16, 185],
+        [38, 194],
+        [92, 194],
+        [42, 108],
+        [-5, 37],
+        [-37, -31],
+        [-37, -147],
       ],
-      24,
+      13,
     );
-    ring(frame, m.dark, x(487), 184, -61, 27, 6.4, 37, 'y', 20);
+    for (const d of [474, 498]) across(frame, m.dark, horn, x(d), 7);
+    for (const d of [474, 498]) rod(frame, [x(d), -134, -65], [x(d), 145, 35], 7, m.black);
+    box(frame, m.black, x(487), -128, -61, 47, 63, 38, 5);
+    ring(frame, m.dark, x(487), 184, 59, 27, 6.4, 37, 'y', 20);
     const frameFix = part('carrierFix');
-    screw(frameFix, [x(487), 165, -61], [0, -1, 0], 12, 100);
-    screw(frameFix, [x(442), -192, -488], [0, -1, 0], 14, 61);
-    ring(frameFix, m.steel, x(442), -140, -488, 10, 7, 21, 'y', 12);
-    cyl(frameFix, m.dark, x(487), 213, -61, 7, 18, 'y', 12);
+    screw(frameFix, [x(487), 165, 59], [0, -1, 0], 12, 100);
+    screw(frameFix, [x(426), -192, -445], [0, -1, 0], 14, 61);
+    ring(frameFix, m.steel, x(426), -140, -445, 10, 7, 21, 'y', 12);
+    ring(frameFix, m.dark, x(487), 213, 59, 8, 6.2, 18, 'y', 12);
 
-    const arm = item('lowerArms'),
+    const arm = arms[sign === 1 ? 1 : 0],
       bush = item('armBushes');
     const wishbone = outline(
       [
@@ -135,9 +144,9 @@ function crossMember({
         [734, -141],
         [684, -118],
         [581, -84],
-        [469, -74],
-        [450, -129],
-        [492, -144],
+        [502, -74],
+        [502, -129],
+        [503, -144],
         [494, -188],
         [443, -266],
       ],
@@ -165,9 +174,30 @@ function crossMember({
       [10, 6.4, m.light],
     ] as const)
       ring(arm, mat, x(459), -144, -101, r, ri, 53, 'x', 16);
-    for (const d of [426, 491]) box(frame, m.dark, x(d), -155, -101, 10, 56, 62, 4);
+    const ear = poly(
+      [
+        [-131, -183],
+        [-71, -183],
+        [-71, -126],
+        [-131, -126],
+      ],
+      5,
+    );
+    hole(ear, -101, -144, 6.4);
+    for (const d of [426, 491]) across(frame, m.dark, ear, x(d), 10);
+    for (const h of [-130, -158]) box(arm, m.dark, x(496), h, -105, 48, 9, 25, 3);
     screw(frameFix, [x(497), -144, -101], [sign, 0, 0], 12, 100);
-    box(item('armFix'), m.steel, x(415), -144, -101, 12, 21, 21, 2);
+    const nut = poly(
+      [
+        [-112, -155],
+        [-90, -155],
+        [-90, -133],
+        [-112, -133],
+      ],
+      2,
+    );
+    hole(nut, -101, -144, 6.2);
+    across(item('armFix'), m.steel, nut, x(415), 12);
     cyl(arm, m.steel, x(439), -149, -351, 12, 95, 'z', 16);
     for (const [r, ri, mat] of [
       [38, 31, m.al],
@@ -176,13 +206,24 @@ function crossMember({
     ] as const)
       ring(bush, mat, x(439), -149, -368, r, ri, 50, 'z', 18);
     for (const d of [384, 494]) {
-      box(bush, m.al, x((439 + d) / 2), -134, -367, 62, 16, 33, 7);
+      box(bush, m.al, x((439 + d) / 2), -134, -367, 37, 16, 30, 4);
       ring(bush, m.al, x(d), -133, -367, 17, 5.3, 18, 'y', 16);
       screw(fixes, [x(d), -124, -367], [0, 1, 0], 10, 40);
     }
-    box(frame, m.black, x(474), -160, -367, 85, 32, 38, 5);
-    screw(fixes, [x(396), -193, -301], [0, -1, 0], 12, 79);
+    const brace = outline(
+      [
+        [438, -386],
+        [512, -386],
+        [512, -348],
+        [438, -348],
+      ],
+      5,
+    );
+    hole(brace, x(494), -367, 5.3);
+    shelf(frame, m.black, brace, -176, 32);
+    screw(fixes, [x(402), -193, -334], [0, -1, 0], 12, 79);
   }
+  return { frame, arm: arms[1] };
 }
 
 function stabilizer({ m, item, part, box, pipe, ring, cyl, rod, screw, nut }: FrontTools) {
@@ -237,25 +278,4 @@ function stabilizer({ m, item, part, box, pipe, ring, cyl, rod, screw, nut }: Fr
       nut(part('dropLinkNuts'), [mount + offset * 8, y, z], 'x', 10, offset);
     }
   }
-}
-
-function levelSensor({ item, part, m, cyl, rod, box, screw, ring }: FrontTools) {
-  // 31_2286 also depicts the rear axle. Only the front linkage is shown.
-  const sensor = item('rideSensor');
-  box(sensor, m.dark, 581, -109, -47, 85, 6, 29, 3);
-  box(sensor, m.dark, 614, -72, -47, 7, 73, 28, 3);
-  box(sensor, m.black, 626, -59, -48, 32, 38, 32, 5);
-  box(sensor, m.trim, 633, -59, -26, 19, 21, 21, 3);
-  cyl(sensor, m.steel, 644, -56, -49, 11, 12, 'x', 14);
-  rod(sensor, [648, -56, -49], [669, -58, -100], 6, m.trim);
-  rod(sensor, [669, -58, -100], [668, -138, -100], 5, m.black);
-  for (const [x, y] of [
-    [669, -58],
-    [668, -138],
-  ])
-    ring(sensor, m.trim, x, y, -100, 10, 3.3, 15, 'x', 14);
-  const screws = part('rideSensorFix');
-  for (const y of [-48, -73]) screw(screws, [610, y, -47], [-1, 0, 0], 6, 16);
-  screw(screws, [554, -106, -47], [0, 1, 0], 6, 16);
-  screw(screws, [668, -131, -100], [0, 1, 0], 6, 16);
 }

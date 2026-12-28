@@ -96,13 +96,16 @@ export function individualLabels(pose: Pose) {
 export function initialPose(route: Route, portrait = false) {
   const vehicle = route.kind === 'fahrzeug';
   const running = route.kind === 'kurbeltrieb';
+  // The trim and the defrost controls face the occupants. Start on
+  // the cabin side so the driver sees the adjustable vanes and keys.
+  const detailYaw = route.kind === 'assembly' && route.id === 'ventilation' ? initYaw - Math.PI : initYaw;
   return {
     progress: running
       ? 45 / 360
       : vehicle || route.kind === 'gehaeuse' || route.kind === 'innenleben'
         ? 0
         : 1,
-    yaw: running ? 0.38 : vehicle ? (portrait ? 0.26 : 1.05) : initYaw,
+    yaw: running ? 0.38 : vehicle ? (portrait ? 0.26 : 1.05) : detailYaw,
     pitch: running ? 0.2 : vehicle ? (portrait ? 0.99 : 0.55) : initPitch,
     zoom: 1,
     panX: 0,

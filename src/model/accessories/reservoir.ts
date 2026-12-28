@@ -1,4 +1,5 @@
 import type { Group } from 'three';
+import { gearboxPorts } from '../vehicle/interfaces.ts';
 import type { ModelTools } from '../model.ts';
 import type { Point3 } from '../types.ts';
 
@@ -165,7 +166,7 @@ function vessels(api: ModelTools) {
   box(small, m.black, 410, 291, 122, 86, 5, 81, 2);
   for (let y = 249; y <= 285; y += 6) box(small, m.black, 410, y, 122, 83, 2, 79, 1);
   for (const x of [395, 425]) box(small, m.trim, x, 270, 162, 3, 46, 3);
-  ring(small, m.black, 358, 311, 122, 9, 6, 26, 'x', 16);
+  ring(small, m.black, 358, 311, 133, 9, 6, 26, 'x', 16);
   ring(small, m.black, 410, 215, 122, 10, 7, 22, 'y', 16);
   for (const [tank, x, y, z] of [
     [main, 455, 380, 275],
@@ -240,20 +241,35 @@ function auxiliaryPump(api: ModelTools) {
   const line = item(api, part('gearboxCoolant'));
   const route: Point3[] = [
     [245, 192, 226],
-    [270, 192, 226],
-    [278, 155, 232],
-    [270, 110, 231],
-    [264, 72, 218],
-    [284, 72, 188],
-    [299, 69, 159],
-    [307, 69, 132],
-    [328, 69, 132],
+    [252, 215, 244],
+    [267, 255, 255],
+    [291, 273, 236],
+    [315, 271, 197],
+    [302, 261, 151],
+    [297, 250, 101],
+    [297, 220, 75],
+    [283, 190, 57],
+    [265, 184, 16],
+    [261, 185, -51],
+    [277, 188, -85],
+    [301, 194, -93],
+    [301, 188, -72],
+    gearboxPorts.back,
   ];
   pipe(line, m.rubber, route, 8.5);
-  for (const [x, y, z] of [route[0], route.at(-1)!]) {
-    cyl(line, m.trim, x, y, z, 12, 20, 'x', 16);
-    cyl(line, m.steel, x, y, z, 13, 4, 'x', 16);
-  }
+  // The sleeve crosses the exact joint with the heater pump hose.
+  const [x, y, z] = route[0];
+  const sleeve = item(api, line);
+  sleeve.position.set(x, y, z);
+  sleeve.quaternion.setFromUnitVectors(
+    new api.T.Vector3(0, 1, 0),
+    new api.T.Vector3(18, 47, -21).normalize(),
+  );
+  cyl(sleeve, m.trim, 0, 0, 0, 12, 20, 'y', 16);
+  cyl(sleeve, m.steel, 0, 0, 0, 13, 4, 'y', 16);
+  const [px, py, pz] = gearboxPorts.back;
+  cyl(line, m.trim, px, py, pz - 9, 12, 18, 'z', 16);
+  cyl(line, m.steel, px, py, pz - 13, 13, 4, 'z', 16);
 }
 
 export function reservoir(api: ModelTools) {

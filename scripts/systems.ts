@@ -10,8 +10,7 @@ const counts = [53, 73, 92, 13, 84, 107, 599, 92, 1516, 134];
 
 function classify(
   kind: string,
-  plate: string,
-  position: string,
+  applicability: string,
   numbered: boolean,
   mapped: boolean,
   quantityMatches: boolean,
@@ -21,8 +20,10 @@ function classify(
   if (kind === 'Consumable') return 'Betriebsstoff';
   if (!numbered) return mapped ? 'Form ohne Teilenummer' : 'VIN erforderlich';
   if (!mapped) return 'Offen';
+  if (applicability === 'Earlier build') return 'Früherer Bauzeitraum';
+  if (applicability === 'Ended') return 'Entfallen';
+  if (applicability === 'Other version') return 'Andere Ausführung';
   if (!quantityMatches) return 'Menge abweichend';
-  if (plate === '31_2286' && ['01', '06', '07'].includes(position)) return 'Nur Vorderachse';
   return 'Modellposition';
 }
 
@@ -38,7 +39,7 @@ export function checkSystems(check: boolean) {
   for (const line of lines) {
     const fields = line.split('\t');
     assert.equal(fields.length, 13);
-    const [system, index, plate, position, number, qty, , , kind] = fields;
+    const [system, index, plate, position, number, qty, , , kind, applicability, options] = fields;
     const i = Number(system.slice(0, 2)) - 1;
     assert.equal(Number(index), 2 + totals[i]++, line);
     assert.match(plate, /^\d{2}_[A-Z0-9]{4}$/);
@@ -63,11 +64,19 @@ export function checkSystems(check: boolean) {
       pos === '–' && number && (kind === 'Companion' || kind === 'Engine list') && !matches.length
         ? views.filter(({ row }) => row.variants.some((v) => v.number === number))
         : [];
-    const candidates = selected.length ? selected : matches.length ? matches : related;
+    // The pair of plain vents replaces both handed absorber inserts. The
+    // service-cover undertray uses three TS5 screws instead of thirteen.
+    // Neither alternative has an installed mesh or an independent 3D link.
+    const optional =
+      (plate === '64_2799' && position === '05' && ['64229315933', '64229315934'].includes(number)) ||
+      (plate === '51_Z649' && position === '06' && number === '07149126886' && options === 'S8SDA No');
+    const candidates = optional ? [] : selected.length ? selected : matches.length ? matches : related;
     const ids = [...new Set(candidates.map((v) => v.id))];
-    const status = related.length
-      ? 'Beistellverweis'
-      : classify(kind, plate, position, !!number, ids.length > 0, selected.length > 0);
+    const status = optional
+      ? 'Ausstattungsvariante'
+      : related.length
+        ? 'Beistellverweis'
+        : classify(kind, applicability, !!number, ids.length > 0, selected.length > 0);
     statusCounts.set(status, (statusCounts.get(status) ?? 0) + 1);
     if (status === 'Modellposition') lookup.set(system, (lookup.get(system) ?? 0) + 1);
     if (matches.length && kind !== 'Connector') for (const id of ids) linked.add(id);

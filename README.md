@@ -2,7 +2,7 @@
 
 [Motor ansehen](https://valihar.github.io/BMW-B48/) · [Fahrzeug ansehen](https://valihar.github.io/BMW-B48/#fahrzeug) · [Innenleben](https://valihar.github.io/BMW-B48/#innenleben) · [Motorgehäuse ansehen](https://valihar.github.io/BMW-B48/#gehaeuse) · [Kurbeltrieb bewegen](https://valihar.github.io/BMW-B48/#kurbeltrieb) · [Motorkabelbaum](https://valihar.github.io/BMW-B48/#harness) · [Schwungrad](https://valihar.github.io/BMW-B48/#flywheel) · [Abgasnachbehandlung](https://valihar.github.io/BMW-B48/#aftertreatment) · [Wärmemanagement](https://valihar.github.io/BMW-B48/#thermostat) · [Fahrzeugkühlung](https://valihar.github.io/BMW-B48/#gruppe-radiator) · [Teileliste](docs/parts.csv)
 
-Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Motorübersicht zeigt 41 Baugruppen. Zusammen mit der Fahrzeugkühlung und den angrenzenden Systemen umfasst das Modell 70 Baugruppen, 66 Detailansichten und 683 auswählbare Teile oder Teilesätze. Die Suche findet 929 BMW-Nummern auf 119 Tafeln.
+Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 61EE). Die Motorübersicht zeigt 41 Baugruppen. Zusammen mit der Fahrzeugkühlung und den angrenzenden Systemen umfasst das Modell 72 Baugruppen, 68 Detailansichten und 712 auswählbare Teile oder Teilesätze. Die Suche findet 959 BMW-Nummern auf 126 Tafeln.
 
 [![BMW B48 in der Explosionsansicht mit Beschriftungen und Katalogpositionen](docs/engine.jpg)](https://valihar.github.io/BMW-B48/)
 
@@ -16,6 +16,10 @@ Ein interaktives Three.js-Modell des BMW B48A20P im X1 xDrive23i (U11, Europa, 6
 - **Antrieb** legt den Weg vom [Doppelkupplungsgetriebe](https://valihar.github.io/BMW-B48/#transmission) über das [Winkelgetriebe](https://valihar.github.io/BMW-B48/#transfer) und die [Gelenkwelle](https://valihar.github.io/BMW-B48/#propShaft) zur [Hinterachse](https://valihar.github.io/BMW-B48/#rearAxle) frei. Im [Getriebekabelbaum](https://valihar.github.io/BMW-B48/#gearboxWiring) lassen sich Geber und Leitungen einzeln untersuchen.
 - **Versorgung** zeigt die [48-V-Batterie](https://valihar.github.io/BMW-B48/#energy), das [12-V-Netz](https://valihar.github.io/BMW-B48/#lowVoltage), die [Kraftstoffförderung](https://valihar.github.io/BMW-B48/#delivery) und den [Abgasweg](https://valihar.github.io/BMW-B48/#tailpipe).
 - **Aufbau** trennt die [Karosserie](https://valihar.github.io/BMW-B48/#gruppe-engineBay) und die [Klimaanlage](https://valihar.github.io/BMW-B48/#gruppe-refrigerant) vom Antriebsstrang.
+
+Den [Heizungskreislauf](https://valihar.github.io/BMW-B48/#heaterCircuit) kannst du von den Kühlmittelschläuchen durch die Stirnwand bis zum Wärmetauscher verfolgen. Im [Klimagerät](https://valihar.github.io/BMW-B48/#climate) sitzen außerdem der Verdampfer und der elektrische Zuheizer. Die [Luftkanäle](https://valihar.github.io/BMW-B48/#airDucts) führen zu den [Ausströmern](https://valihar.github.io/BMW-B48/#ventilation) vorn und im Fond.
+
+Das [BMW-Rettungsblatt für den X1 U11](https://euroncaprescuesheets.blob.core.windows.net/rescuesheets/BMW/BMW_X1__SUV_2022_5d_GD_EN.pdf#page=1) zeigt die 12-V-Batterie im Vorderwagen, den Tank vor der Hinterachse und den 48-V-Speicher dahinter. Der Verlauf der [Kühlleitungen](https://valihar.github.io/BMW-B48/#batteryLines) und die Position des Wandlers sind rekonstruiert. Die untere Anbindung der [hinteren Regelstange](https://valihar.github.io/BMW-B48/#teil-rearRideLink) bleibt offen, da der zugehörige Lenker in den vorliegenden Tafeln fehlt.
 
 Die Einbaulagen orientieren sich an den Katalogtafeln und [BMWs Beschreibung des U11](https://www.press.bmwgroup.com/global/article/attachment/T0393974EN/567418#page=22). Das [7HDT400](https://www.magna.com/docs/default-source/tech-shows/nissan-2026/04_product_storyboards_hdt_7hdt400_48v.pdf) zeigt den Kraftfluss schematisch. Zahnzahlen, Gehäusekonturen, Behältervolumen, Leitungswege und Abstände sind angenähert. Der Tank orientiert sich an der 54-Liter-Ausführung, die Bodenplatte an der Variante mit Wartungsdeckel. Die beiden vorderen Schraubenfedern sind ohne VIN nicht eindeutig zuordenbar.
 
@@ -67,21 +71,23 @@ Die [Fahrzeugliste mit 3D-Links](docs/systems.csv) erhält die Reihenfolge aller
 
 | System | Quellzeilen | Mit passender Modellposition |
 | --- | ---: | ---: |
-| Getriebe | 53 | 50 |
-| Mildhybrid | 73 | 70 |
-| xDrive | 92 | 66 |
+| Getriebe | 53 | 44 |
+| Mildhybrid | 73 | 62 |
+| xDrive | 92 | 60 |
 | Aggregatelager | 13 | 13 |
-| Kraftstoff | 84 | 77 |
-| Abgas | 107 | 53 |
+| Kraftstoff | 84 | 71 |
+| Abgas | 107 | 47 |
 | Vorderwagen | 599 | 114 |
-| Klimaanlage | 92 | 63 |
-| Bordelektrik | 1.516 | 83 |
-| Vorderachse | 134 | 102 |
-| **Gesamt** | **2.763** | **691** |
+| Klimaanlage | 92 | 90 |
+| Bordelektrik | 1.516 | 73 |
+| Vorderachse | 134 | 101 |
+| **Gesamt** | **2.763** | **675** |
 
-**Modellposition** bedeutet, dass Tafel, Position, BMW-Nummer und Katalogmenge übereinstimmen. Darunter sind auch frühere Ausführungen und bereits im Motormodell enthaltene Teile. Varianten teilen sich häufig eine Geometrie. Bei 130 weiteren Teilegruppen im Fahrzeugmodell prüft der Test die Anzahl der dargestellten Exemplare.
+Für eine **Modellposition** müssen Tafel, Position, BMW-Nummer und Katalogmenge übereinstimmen. Mehrere Nummern können sich eine Geometrie teilen. Die Tabelle zählt deshalb zugeordnete Katalogzeilen. Welche Ausführung in einem konkreten Fahrzeug steckt, hängt unter anderem von Produktionsmonat und Ausstattung ab. Die Modelltests zählen die Exemplare von 134 Teilegruppen am Fahrzeug.
 
-**Beistellverweis** verlinkt in 51 Zeilen dieselbe Nummer an einer anderen Position. 1.211 Zeilen sind **Offen**, dazu kommen 788 offene Anschlusseinträge. Die übrigen 22 Zeilen betreffen Betriebsstoffe, Kataloghinweise, fehlende VIN-Zuordnungen, eine abweichende Schraubenzahl am Unterboden und den nur vorn dargestellten Höhenstandssensor. Der Anschlusscode allein legt weder Leitungsweg noch Pinbelegung fest.
+Der Abgleich weist 30 frühere Bauzeiträume, 17 entfallene Einträge, zwei andere Ausführungen und drei Ausstattungsvarianten separat aus. Bei der Klimaanlage sind das die beiden Entlüftungsklappen mit Absorber. Das Modell zeigt die beiden gleichen Klappen ohne Absorber. Beim Unterboden gilt die Schraubenzahl für die Variante mit Wartungsdeckel.
+
+51 **Beistellverweise** führen zur selben Nummer an einer anderen Position. Es bleiben 1.179 offene Zeilen und 788 offene Anschlusseinträge. Ein Anschlusscode allein legt weder Leitungsweg noch Pinbelegung fest. Die übrigen 18 Zeilen betreffen Betriebsstoffe, Kataloghinweise, fehlende VIN-Zuordnungen und eine Form ohne Teilenummer.
 
 ## Abgleich der Motorliste
 
@@ -168,13 +174,15 @@ Die Ölstandsonde sitzt in [sump.ts](src/model/castings/sump.ts). Dort legt `soc
 
 Die Maße sind Millimeter. Die X-Achse folgt der Kurbelwelle zum Schwungrad, Y zeigt nach oben, die Einlassseite liegt bei positivem Z. Alle Teilmodelle entstehen in Einbaulage. Erst der Viewer verschiebt sie für die Explosionsansicht.
 
-[Die Modelltests](tests/model.ts) prüfen mit 402 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen am Saugkorb, an den vorderen Radnaben und im Tunnel unter dem Tank. Sie kontrollieren außerdem die Ausrichtung von 45 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
+[Die Modelltests](tests/model.ts) prüfen mit 482 beidseitigen Strahltests ausgewählte Freiräume, unter anderem an den Laufbahnen, Flanschen, Schraubdurchgängen am Saugkorb, an den vorderen Radnaben und im Tunnel unter dem Tank. Die [Prüfung der Leitungen](tests/thermal.ts) erfasst 15 Schlauchverbindungen und 18 Anschlüsse. Weitere Tests prüfen [Achsen und Lenkung](tests/axles.ts), [Karosserie](tests/bodywork.ts) und [Getriebe](tests/gearbox.ts). Die Tests kontrollieren außerdem die Ausrichtung von 53 Steckerpaaren und den Geometrie-Decoder. Für jede Explosionsbahn prüfen sie 101 Positionen. In der Standardperspektive kontrollieren sie außerdem die Abstände der projizierten Teile in den Detailansichten und in der geöffneten Gehäuseansicht. Die [Katalogtests](tests/catalog.ts) prüfen die Suche nach allen erfassten Teilenummern und ausgewählte Stückzahlen. Der [Bewegungstest](tests/crankMotion.ts) kontrolliert bei jedem Grad die Lage von Hubzapfen und Kolbenbolzen.
 
-Die [Navigationstests](tests/navigation.ts) prüfen 52 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
+Die [Navigationstests](tests/navigation.ts) prüfen 86 Ansichten, die zugehörigen Direktlinks, sieben Kamerawinkel und die Rückkehr zur vorherigen Ansicht. Die [Tests zu Gruppen und Beschriftungen](tests/explorer.ts) prüfen, ob alle Teile genau einmal zugeordnet sind, die Sichtbarkeit beim Wechsel erhalten bleibt und die Beschriftungen auch bei schmalen und hohlen Teilen auf sichtbare Flächen zeigen.
 
 ## Quellen und Grenzen
 
 Die Maße und Formen basieren auf [BMW-Daten](https://www.press.bmwgroup.com/deutschland/article/attachment/T0393974DE/567408#page=3) und Teilezeichnungen der Variante [U11 23iX, 61EE](https://www.realoem.com/bmw/enUS/partgrp?id=61EE-EUR---U11-BMW-X1+23iX). Die Vergleichszeichnungen stammen aus den Bereichen [Motor](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/silnik), [Motorelektrik](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/silnik-elektryka) und [Kraftstoff und Luft](https://czesci.bmwsklep.pl/bmw-x1/u11-sav/x1-23ix-ece-neutralna/mieszanka-paliwowa). Die Zeichnungen sind extern verlinkt. Die Geometrie entsteht im Projekt aus eigenen 3D-Formen.
+
+Für die Haube dienten die [Innenansicht einer U11-Motorhaube](https://www.ebay.com/itm/267206319723) und der [Umriss des Ersatzteils 41 00 9 629 102](https://aletoparts.com/detail/the-bare-hood-of-the-bmw-x1-u11-24-25-2023-25/) als Vergleich. Die Heizungsrohre orientieren sich an [Tafel 64_2842](https://www.realoem.com/bmw/enUS/showparts?diagId=64_2842&id=61EE-EUR---U11-BMW-X1+23iX), der verzweigte Rücklauf an [64_2797](https://www.realoem.com/bmw/enUS/showparts?diagId=64_2797&id=61EE-EUR---U11-BMW-X1+23iX) und die Ausströmer an [64_2799](https://www.realoem.com/bmw/enUS/showparts?diagId=64_2799&id=61EE-EUR---U11-BMW-X1+23iX).
 
 Für die Gussformen dienen Fotos der [Einlassseite mit Zylinderlaufbahnen](https://a.allegroimg.com/original/113ddd/a98847ae4931829bdf5368e831f4/BMW-2-U06-X1-U11-SILNIK-BLOK-DOL-TLOK-KORBOWOD-WAL-KORBOWY-B48N-B48A20P) und der [Abgasseite mit Zylinderkopf](https://a.allegroimg.com/original/114de0/5440e98b49909231e93883be6fdb/SILNIK-B48A20P-218-204-KM-BMW-X1-U11-2-U06-MINI-F65-F66-F67-2-0-COOPER-S) des B48A20P als Vergleich. Für die Unterseite und die Haube wurden Fotos der [Ölwanne 11 13 5 A6F 189](https://camp-parts.com/article/DYKQ/Original-BMW-Oelwanne-5A6F189-11135A6F189-NEU) und der [Motorabdeckung 11 14 7 935 407](https://prussianmotors.com/2023-2025-bmw-x1-u11-x2-u10-28i-228-engine-acoustic-plastic-trim-cover-oem/) mit den Katalogtafeln abgeglichen. Die Fotos bleiben bei den jeweiligen Anbietern.
 

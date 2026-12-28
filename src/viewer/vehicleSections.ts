@@ -65,6 +65,7 @@ export const vehicleSections = {
     Gelenk: ['propSleeve', 'propDisc', 'propDiscBolts', 'propNuts', 'propAsaBolts', 'propRing', 'propGasket'],
   },
   rearAxle: {
+    Höhenstand: ['rearRideSensor', 'rearRideBracket', 'rearRideLink', 'rearRideScrews', 'rearRideClip'],
     Differenzial: [
       'rearDiff',
       'rearFrontBolt',
@@ -268,7 +269,15 @@ export const vehicleSections = {
     ],
   },
   refrigerant: {
-    Kreislauf: ['acCondenser', 'acSuctionRear', 'acSuctionFront', 'acLiquid', 'acDischarge'],
+    Kreislauf: [
+      'acCondenser',
+      'expansionValve',
+      'expansionKit',
+      'acSuctionRear',
+      'acSuctionFront',
+      'acLiquid',
+      'acDischarge',
+    ],
     Anschlüsse: [
       'acServiceValves',
       'acPressure',
@@ -305,6 +314,23 @@ export const vehicleSections = {
     ],
     Luftstrom: ['hvacBlower', 'hvacEvaporator', 'hvacHeater'],
     Regelung: ['hvacEvapSensor', 'hvacAirSensors', 'hvacActuators', 'hvacRegulator', 'hvacLoom'],
+  },
+  heaterCircuit: {
+    Heizung: ['waterMatrix', 'heaterTubes'],
+    Schläuche: ['heatSupplyFront', 'heatSupplyRear', 'heatReturn'],
+    Halter: ['heatEnd', 'heatStay', 'heatPlug', 'heatClip', 'heatMount'],
+  },
+  ventilation: {
+    Außenluft: ['freshIntake', 'freshNuts', 'pollenFilter', 'airQuality', 'airSwitch'],
+    Ausströmer: [
+      'driverGrille',
+      'passengerGrille',
+      'centreGrille',
+      'rearGrille',
+      'grilleScrews',
+      'centreScrews',
+    ],
+    Entlüftung: ['extractorVents'],
   },
   airDucts: {
     Vorn: ['ductColdLeft', 'ductColdRight', 'ductFootLeft', 'ductFootRight', 'ductFasteners'],

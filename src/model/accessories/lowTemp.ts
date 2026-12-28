@@ -1,3 +1,4 @@
+import { rearPorts, gearboxPorts } from '../vehicle/interfaces.ts';
 import type { ModelTools } from '../model.ts';
 import type { Point3 } from '../types.ts';
 import type { lowTemp as catalog } from '../../catalog/components/lowTemp.ts';
@@ -84,18 +85,25 @@ function cooler({ m, box, ring, cyl }: ModelTools, { item }: Fittings) {
 }
 
 function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings) {
-  line('ltDctHose', [
+  const supply = line('ltDctHose', [
     [318, 43, 620],
     [349, 43, 620],
     [379, 51, 588],
     [382, 75, 488],
     [382, 75, 407],
-    [382, 75, 300],
-    [372, 84, 219],
-    [342, 97, 131],
-    [301, 110, 85],
-    [278, 110, 85],
+    [382, 75, 343],
+    [382, 75, 325],
+    [367, 113, 296],
+    [353, 184, 257],
+    [345, 202, 210],
+    [334, 205, 172],
+    [294, 191, 157],
+    [268, 180, 134],
+    [268, 180, 111],
+    gearboxPorts.cold,
   ]);
+  cyl(supply, m.black, 268, 188, 111, 10, 22, 'y', 16);
+  ring(supply, m.steel, 268, 198, 111, 11, 8, 4, 'y', 16);
   const dct = clip('ltDctClip', [382, 75, 447], [0], 10);
   box(dct, m.dark, 0, -17, 0, 12, 10, 9);
   line('ltCoreHose', [
@@ -111,9 +119,10 @@ function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings)
   // Upper and lower branches share the expansion tank on 17_1818.
   const tank = line('ltTankHose', [
     [410, 204, 122],
-    [410, 179, 122],
-    [410, 143, 158],
-    [410, 115, 208],
+    [410, 189, 122],
+    [429, 188, 171],
+    [435, 165, 208],
+    [420, 115, 221],
     [410, 75, 227],
     [381, 60, 237],
     [315, 39, 256],
@@ -127,17 +136,17 @@ function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings)
   line(
     'ltDctTank',
     [
-      [278, 155, 85],
-      [297, 155, 85],
-      [304, 178, 88],
-      [304, 223, 88],
-      [304, 282, 94],
-      [314, 311, 122],
-      [345, 311, 122],
+      [268, 199, 111],
+      [268, 222, 111],
+      [268, 270, 111],
+      [271, 306, 105],
+      [288, 322, 118],
+      [314, 311, 133],
+      [345, 311, 133],
     ],
     7.5,
   );
-  const hanger = clip('ltTankClip', [304, 201, 88], [0], 7.7);
+  const hanger = clip('ltTankClip', [268, 239, 111], [0], 7.7);
   hanger.rotation.x = Math.PI / 2;
   box(hanger, m.dark, 0, -14, 0, 12, 8, 13);
   box(hanger, m.black, 0, -19, 0, 17, 3, 12);
@@ -147,31 +156,41 @@ function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings)
     'ltPumpIn',
     [
       [47, 69, 206],
-      [47, 69, 183],
-      [69, 43, 159],
-      [137, 31, 158],
-      [226, 22, 154],
-      [299, 27, 112],
-      [346, 22, 64],
-      [346, 22, 45],
-      [346, 22, 11],
-      [346, 22, -64],
-      [346, 22, -139],
+      [47, 69, 190],
+      [49, 85, 188],
+      [53, 106, 223],
+      [63, 122, 247],
+      [113, 146, 265],
+      [188, 162, 291],
+      [264, 158, 310],
+      [348, 156, 338],
+      [416, 154, 325],
+      [436, 136, 278],
+      [488, 102, 246],
+      [566, 98, 214],
+      [624, 99, 168],
+      [656, 113, 119],
+      [656, 113, 61],
+      [656, 113, -79],
+      [656, 113, -139],
     ],
     7.5,
   );
-  ring(inlet, m.trim, 346, 22, -5, 9.9, 7.5, 91, 'z', 12);
-  for (const z of [24, -32]) clip('ltPipeClips', [346, 22, z], [0], 10);
+  ring(inlet, m.trim, 656, 113, -5, 9.9, 7.5, 91, 'z', 12);
+  for (const z of [24, -32]) clip('ltPipeClips', [656, 113, z], [0], 10);
   const outlet = line(
     'ltPumpOut',
     [
-      [346, 22, -139],
-      [346, 22, -167],
-      [362, 11, -186],
-      [371, -4, -208],
-      [371, -4, -223],
-      [371, -4, -263],
-      [371, -4, -276],
+      [656, 113, -139],
+      [656, 113, -181],
+      [604, 124, -230],
+      [547, 93, -219],
+      [519, 68, -203],
+      [519, 68, -224],
+      [519, 68, -263],
+      [519, 68, -280],
+      [484, 22, -309],
+      [391, 12, -293],
       [357, -34, -316],
       [357, -68, -341],
       [357, -68, -374],
@@ -183,41 +202,56 @@ function frontLines({ box, m, cyl, ring }: ModelTools, { line, clip }: Fittings)
     [
       [291, -68, -374],
       [291, -68, -341],
-      [300, -22, -300],
-      [343, -4, -276],
-      [343, -4, -263],
-      [343, -4, -223],
-      [319, 34, -189],
-      [312, 83, -146],
-      [313, 110, -69],
-      [278, 110, -69],
+      [310, 2, -291],
+      [399, 52, -290],
+      [473, 68, -281],
+      [491, 68, -263],
+      [491, 68, -224],
+      [490, 54, -197],
+      [552, 32, -170],
+      [605, 23, -134],
+      [642, 20, -28],
+      [637, 32, 55],
+      [604, 78, 101],
+      [570, 98, 138],
+      [569, 116, 138],
+      gearboxPorts.coolant,
     ],
     7.5,
   );
-  clip('ltLineClip', [346, 22, -98], [0], 7.7);
-  const stem = clip('ltMountClip', [371, -4, -221], [0], 7.7);
+  clip('ltLineClip', [656, 113, -98], [0], 7.7);
+  const stem = clip('ltMountClip', [519, 68, -227], [0], 7.7);
   box(stem, m.black, 0, -16, 0, 5, 11, 8);
   box(stem, m.dark, 0, -20, 0, 11, 4, 8);
-  ring(outlet, m.trim, 371, -4, -250, 9.9, 7.5, 22, 'z', 12);
-  ring(back, m.trim, 343, -4, -250, 9.9, 7.5, 22, 'z', 12);
-  clip('ltDoubleClip', [357, -4, -250], [-14, 14], 10);
+  ring(outlet, m.trim, 519, 68, -247, 9.9, 7.5, 22, 'z', 12);
+  ring(back, m.trim, 491, 68, -247, 9.9, 7.5, 22, 'z', 12);
+  clip('ltDoubleClip', [505, 68, -247], [-14, 14], 10);
 }
 
 function floorLines({ T, m, box, ring, cyl, shelf, hole }: ModelTools, { item, line, clip, nut }: Fittings) {
-  // The rigid pair steps down at the cowl, then rises around the fuel tank.
+  // Dive under the steering rack and stay outside the exhaust heat shield.
+  // The first two saddles on each six-way clip hold the rigid pair.
+  const rail = 400;
   for (const s of [-1, 1]) {
-    const x = 324 + 33 * s;
+    const inlet = 324 + 33 * s;
+    const run = rail - 44 + 11 * s;
+    const x = 341 + 11 * s;
     line(
       s > 0 ? 'btFeed' : 'btReturn',
       [
-        [x, -68, -374],
-        [x, -68, -410],
-        [x, -83, -458],
-        [x, -134, -533],
-        [x, -141, -587],
-        [x, -141, -840],
-        [x, -141, -1120],
-        [x, -141, -1405],
+        [inlet, -68, -374],
+        [inlet, -68, -406],
+        [inlet, -96, -434],
+        [inlet, -138, -461],
+        [inlet, -149, -483],
+        [inlet, -149, -504],
+        [inlet, -149, -529],
+        [run, -151, -593],
+        [run, -151, -621],
+        [run, -151, -705],
+        [run, -151, -1120],
+        [run, -151, -1358],
+        [run, -151, -1405],
         [x, -126, -1476],
         [x, -126, -1515],
       ],
@@ -228,38 +262,46 @@ function floorLines({ T, m, box, ring, cyl, shelf, hole }: ModelTools, { item, l
       s > 0 ? 'btFeedHose' : 'btReturnHose',
       [
         [x, -126, -1515],
-        [x, -126, -1550],
+        [x, -126, -1546],
+        [x, -126, -1589],
         [x, -126, -1598],
-        [x, -108, -1660],
-        [x, -74, -1707],
-        [x, -74, -1780],
-        [x, -47, -1830],
-        [x, 18, -1910],
-        [x, 18, -1967],
-        [x, 18, -2014],
-        [x, 18, -2060],
-        [324 + 15 * s, 18, -2120],
-        [324 + 15 * s, 20, -2143],
-        [324 + 15 * s, 30, -2155],
+        [x, -82, -1660],
+        [x, -64, -1707],
+        [x, -64, -1730],
+        [x, -64, -1771],
+        [x, -64, -1785],
+        [x, -29, -1840],
+        [x, -2, -1908],
+        [x, 56, -1950],
+        [x, 56, -1967],
+        [x, 56, -2014],
+        [x, 56, -2060],
+        [x, 63, -2320],
+        [x, 68, -2450],
+        [367 + 21 * s, 147, -2590],
+        [401 + 15 * s, 179, -2705],
+        [401 + 15 * s, 180, -2860],
+        [401 + 15 * s, 189, -2925],
+        s > 0 ? rearPorts.floorIn : rearPorts.floorOut,
       ],
       7.5,
     );
   }
   for (let i = 0; i < 7; i++) {
     const z = -644 - i * 119;
-    const bar = clip('btSixClips', [324, -141, z], [-55, -33, -11, 11, 33, 55], 7.7);
+    const bar = clip('btSixClips', [rail, -151, z], [-55, -33, -11, 11, 33, 55], 7.7);
     box(bar, m.dark, 0, -12, 0, 95, 3, 9);
     cyl(bar, m.black, 0, -11.5, 0, 9, 7, 'y', 12);
-    nut('btCapNuts', [324, -156, z], true);
+    nut('btCapNuts', [rail, -166, z], true);
   }
-  for (const z of [-1570, -1780, -1967]) {
+  for (const z of [-1570, -1751, -1976]) {
     const lead = z === -1570;
-    const y = lead ? -126 : z === -1967 ? 18 : -74;
-    const bar = clip(lead ? 'btTripleClip' : 'btTripleClips', [324, y, z], [-33, 0, 33], 7.7);
+    const y = lead ? -126 : z === -1976 ? 56 : -64;
+    const bar = clip(lead ? 'btTripleClip' : 'btTripleClips', [352, y, z], [-22, 0, 22], 7.7);
     box(bar, m.dark, 16, -11, 0, 15, 7, 15);
-    if (lead) box(bar, m.black, -32, -14, 0, 9, 6, 41);
+    if (lead) box(bar, m.black, -22, -14, 0, 9, 6, 41);
   }
-  const seal = item('btGrommet', [324, 30, -2155]);
+  const seal = item('btGrommet', [401, 222, -2925]);
   const diaphragm = new T.Shape();
   diaphragm.absarc(0, 0, 33, 0, Math.PI * 2, false);
   for (const x of [-15, 15]) hole(diaphragm, x, 0, 11.1, 11.1, 16);
@@ -276,50 +318,61 @@ function floorLines({ T, m, box, ring, cyl, shelf, hole }: ModelTools, { item, l
   ]) {
     ring(seal, m.black, x, 0, z, 9, 3.2, 6, 'y', 12);
     cyl(seal, m.steel, x, -6, z, 3, 17, 'y', 10);
-    nut('btNuts', [324 + x, 27, -2155 + z]);
+    nut('btNuts', [401 + x, 219, -2925 + z]);
   }
   line(
     'btBatteryIn',
     [
-      [339, 30, -2155],
-      [339, 67, -2155],
-      [300, 84, -2137],
-      [217, 85, -2134],
-      [65, 85, -2134],
-      [-107, 85, -2134],
-      [-181, 84, -2135],
-      [-210, 85, -2170],
-      [-208, 86, -2220],
-      [-180, 86, -2220],
+      rearPorts.floorIn,
+      [416, 254, -2925],
+      [416, 281, -2960],
+      [416, 285, -2974],
+      [416, 285, -2981],
+      [416, 285, -3020],
+      [416, 285, -3068],
+      [416, 285, -3100],
+      [433, 304, -3170],
+      [428, 320, -3248],
+      [416, 320, -3267],
+      rearPorts.batteryIn,
     ],
     7.5,
   );
   line(
     'btConverterIn',
     [
-      [-114, 86, -2220],
-      [-114, 86, -2191],
-      [-80, 85, -2158],
-      [-24, 85, -2158],
-      [68, 85, -2158],
-      [213, 85, -2158],
-      [236, 85, -2181],
-      [236, 85, -2217],
+      rearPorts.batteryOut,
+      [410, 320, -3333],
+      [421, 293, -3312],
+      [435, 250, -3280],
+      [470, 250, -3170],
+      [521, 265, -3128],
+      [574, 288, -3116],
+      [592, 320, -3135],
+      rearPorts.converterIn,
     ],
     7.5,
   );
   line(
     'btConverterOut',
     [
-      [293, 85, -2217],
-      [293, 85, -2193],
-      [309, 74, -2176],
-      [309, 54, -2155],
-      [309, 30, -2155],
+      rearPorts.converterOut,
+      [649, 320, -3129],
+      [621, 321, -3084],
+      [528, 321, -3074],
+      [431, 314, -3088],
+      [386, 285, -3078],
+      [386, 285, -3066],
+      [386, 285, -3018],
+      [386, 285, -2981],
+      [386, 285, -2972],
+      [386, 281, -2960],
+      [386, 254, -2925],
+      rearPorts.floorOut,
     ],
     7.5,
   );
-  for (const x of [0, 84, 168]) clip('btDoubleClips', [x, 85, -2146], [-12, 12], 7.7, true);
+  for (const z of [-3050, -3018, -2986]) clip('btDoubleClips', [401, 285, z], [-15, 15], 7.7);
 }
 
 export function lowTemp(api: ModelTools) {
