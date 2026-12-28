@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0e1618" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNhOWU4ZDgiIC8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjkgMzIpIHJvdGF0ZSgzNikgc2NhbGUoLjg1KSIgZmlsbD0iIzA5MjYyYiIgZmlsbC1ydWxlPSJldmVub2RkIj4KICAgIDxlbGxpcHNlIGN5PSItMjMiIHJ4PSIyMiIgcnk9IjYuNSIgLz4KICAgIDxwYXRoIGQ9Ik0tMjItMTYgQy0xNS0xMCAxNS0xMCAyMi0xNiBWMyBRMjIgNyAxMyA4IEM4IDAgNi0xIDAtMSBRLTktMSAtMTMgOCBRLTIyIDcgLTIyIDMgWiIgLz4KICAgIDxwYXRoIGQ9Ik0tNiAzIEg2IEw3LjUgMTQgYTEyIDEyIDAgMSAxIC0xNSAwIFoKICAgICAgICAgICAgIE0wIDE3LjUgYTYgNiAwIDEgMCAwIDEyIGE2IDYgMCAxIDAgMC0xMiBaIiAvPgogIDwvZz4KPC9zdmc+Cg==" />
     <title>BMW B48 · Interaktive Explosionsansicht</title>
     <style>
       @font-face {
@@ -227,7 +227,7 @@ h1 {
   display: flex;
 }
 #home {
-  gap: 12px;
+  gap: 10px;
   color: var(--blush);
   text-align: left;
   background: none;
@@ -236,7 +236,9 @@ h1 {
   color: var(--clay);
 }
 .logo {
-  color: var(--accent);
+  height: auto;
+  flex: none;
+  pointer-events: none;
 }
 .brand {
   font-size: 23px;
@@ -1047,7 +1049,7 @@ dd {
     font-size: 10px;
   }
   .logo {
-    width: 28px;
+    width: 32px;
   }
   nav {
     gap: 16px;
@@ -1187,14 +1189,14 @@ dd {
     font-size: clamp(11px, 3.3vw, 14px);
   }
   #home {
-    gap: 8px;
+    gap: 6px;
   }
   #list span {
     display: inline;
   }
   #list {
     width: auto;
-    padding-inline: 11px;
+    padding-inline: 10px;
     font-size: 12px;
     gap: 7px;
     height: 36px;
@@ -1208,7 +1210,7 @@ dd {
     max-height: min(46%, 395px);
   }
 }
-@media (max-width: 379px) {
+@media (max-width: 385px) {
   #list span {
     display: none;
   }
@@ -1236,7 +1238,7 @@ dd {
     font-size: 18px;
   }
   .logo {
-    width: 24px;
+    width: 30px;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -1260,9 +1262,14 @@ dd {
   .brand {
     font-size: 18px;
   }
-  .brand small,
-  .logo {
+  .brand small {
     display: none;
+  }
+  #home {
+    gap: 6px;
+  }
+  .logo {
+    width: 26px;
   }
   #list {
     width: var(--size);
@@ -1312,6 +1319,9 @@ dd {
   }
 }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 660px) {
+  .logo {
+    width: 24px;
+  }
   .brand {
     font-size: 14px;
   }
@@ -1341,6 +1351,14 @@ dd {
   }
   #travel {
     font-size: 9px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 500px) {
+  .brand {
+    display: none;
+  }
+  nav {
+    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1957,22 +1975,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <header id="header">
         <h1>
           <button id="home" aria-label="BMW B48 – Modell zurücksetzen">
-            <svg
-              class="logo"
-              width="36"
-              height="38"
-              viewBox="0 0 36 38"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.85"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M2 11 18 2l16 9-16 9Z" />
-              <path d="M2 18.5 18 27.5l16-9" opacity=".8" />
-              <path d="M2 26 18 35l16-9" opacity=".55" />
-            </svg>
+            <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im1pbnQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIuNjUiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZGRmZmY2IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9Ii40NCIgc3RvcC1jb2xvcj0iI2E5ZTdkNiIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjViN2EzIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjkgMzMpIHJvdGF0ZSgzNikgc2NhbGUoLjk0KSIgZmlsbD0idXJsKCNtaW50KSIgZmlsbC1ydWxlPSJldmVub2RkIj4KICAgIDxlbGxpcHNlIGN5PSItMjciIHJ4PSIyMSIgcnk9IjUuNiIgZmlsbD0iI2QyZmZmMSIgLz4KICAgIDxwYXRoIGQ9Ik0tMjEtMjMgQy0xNC0xNyAxNC0xNyAyMS0yMyB2NCBDMTQtMTMgLTE0LTEzIC0yMS0xOSBaIiAvPgogICAgPHBhdGggZD0iTS0yMS0xNiBDLTE0LTEwIDE0LTEwIDIxLTE2IFY1IFEyMSA4IDEzIDkgQzEwIDQgOCAyIDAgMiBTLTEwIDQgLTEzIDkgUS0yMSA4IC0yMSA1IFoKICAgICAgICAgICAgIE0wLTkgYTQgNCAwIDEgMCAwIDggYTQgNCAwIDEgMCAwLTggWiIgLz4KICAgIDxwYXRoIGQ9Ik0tNSA1IEg1IEw2IDE1IGExMSAxMSAwIDEgMSAtMTIgMCBaCiAgICAgICAgICAgICBNMCAxOSBhNS40IDUuNCAwIDEgMCAwIDEwLjggYTUuNCA1LjQgMCAxIDAgMC0xMC44IFoiIC8+CiAgPC9nPgo8L3N2Zz4K" width="42" height="42" alt="" />
             <span class="brand">BMW B48<small>X1 xDrive23i · U11</small></span>
           </button>
         </h1>
